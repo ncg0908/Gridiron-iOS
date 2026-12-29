@@ -35980,14 +35980,16 @@ function yearByYear(p,showAll,lc){
   const live=G.phase==='regular'&&p.s&&p.s.gp>0;
   if(!rows.length&&!live)return '';
   const shown=rows;   /* every season, no tap to reveal */
-  const noO=p.pos==='OL',tr=(yr,tm,ovr,st,cls)=>`<tr class="${cls||''}"><td>${yr}</td><td class="yt">${tm}</td>${noO?'':`<td>${ovr}</td>`}${cols.map(c=>`<td>${c[1](st)}</td>`).join('')}</tr>`;
+  const y0=G.hx?lg0():0,early=h=>h.y<y0,LOST=({OL:'SA SA/G',DL:'TFL Hur FF PD Int',LB:'TFL Hur FF PD Int',CB:'FF Sck',S:'FF TFL Sck',WR:'Tgt Lng Drop',TE:'Tgt Lng Drop',RB:'Tgt Lng Fum',QB:'Lng Sckd Fum Car RuYd RuTD',K:'Lng'}[p.pos]||'').split(' ');
+  const cell=(c,st,old)=>{const v=c[1](st);return old&&LOST.includes(c[0])&&!parseFloat(v)&&!(c[0]==='RuTD'&&st.car)?'—':v;},kept=rows.filter(h=>!early(h)),keptGp=kept.reduce((a,h)=>a+(h.s?.gp||0),0)+(live?p.s.gp:0);
+  const tr=(yr,tm,ovr,st,cls,old)=>`<tr class="${cls||''}"><td>${yr}</td><td class="yt">${tm}</td><td>${ovr}</td>${cols.map(c=>`<td>${cell(c,st,old)}</td>`).join('')}</tr>`;
   const car=Object.fromEntries([...new Set([...Object.keys(blankStats()),...Object.keys(p.car||{}),...Object.keys(p.s||{})])].map(k=>[k,MAXK.has(k)?Math.max((p.car&&p.car[k])||0,G.phase==='regular'&&p.s?(p.s[k]||0):0):careerVal(p.car,p,k)]));
   const untracked=p.car&&p.car.seasons>(p.hist||[]).length?p.car.seasons-(p.hist||[]).length:0;
   return `<div><div class="card-h" style="margin-bottom:4px"><span class="eyebrow">Year by year</span><span class="eyebrow">${rows.length+(live?1:0)} season${rows.length+(live?1:0)===1?'':'s'}</span></div>
-    <div class="tw yw"><table class="tbl yby"><thead><tr><th>Year</th><th class="yt">Team</th>${noO?'':'<th>Ovr</th>'}${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
+    <div class="tw yw"><table class="tbl yby"><thead><tr><th>Year</th><th class="yt">Team</th><th>Ovr</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
     ${live?tr(`${G.year}`,stmLabel(p),p.ovr,p.s,'cur'):''}
-    ${shown.map(h=>tr(`${h.y}${h.ch&&!(veilGB()&&h.y===G.year)?` ${gbCup('pcup')}`:''}${h.ru&&!h.ch&&!(veilGB()&&h.y===G.year)?` <svg class="cup${h.ch?'':' ru'}" viewBox="0 0 24 24" aria-label="${h.ch?`Won the ${CUP}`:`Lost the ${CUP}`}"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/></svg>`:''}`,h.tm==='MUL'&&histClubs(h).length?histClubs(h).join('/'):h.tm||h.t,h.o,Object.assign(blankStats(),h.s))).join('')}
-    ${p.car||live?`<tr class="tot"><td>Career</td><td colspan="${noO?1:2}" class="yt">${untracked?`<small>${untracked} early yr not itemized</small>`:''}</td>${cols.map(c=>`<td>${c[1](car)}</td>`).join('')}</tr>`:''}
+    ${shown.map(h=>tr(`${h.y}${h.ch&&!(veilGB()&&h.y===G.year)?` ${gbCup('pcup')}`:''}${h.ru&&!h.ch&&!(veilGB()&&h.y===G.year)?` <svg class="cup${h.ch?'':' ru'}" viewBox="0 0 24 24" aria-label="${h.ch?`Won the ${CUP}`:`Lost the ${CUP}`}"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/></svg>`:''}`,h.tm==='MUL'&&histClubs(h).length?histClubs(h).join('/'):h.tm||h.t,h.o,Object.assign(blankStats(),h.s),'',early(h))).join('')}
+    ${p.car||live?`<tr class="tot"><td>Career</td><td colspan="2" class="yt">${untracked?`<small>${untracked} early yr not itemized</small>`:''}</td>${cols.map(c=>`<td>${c[0]==='SA/G'&&keptGp?((car.sa||0)/keptGp).toFixed(2):cell(c,car,!keptGp)}</td>`).join('')}</tr>`:''}
     </tbody></table></div></div>`;
 }
 /* progression model: mirrors the real in-season development rules (yearly target spread over the season) */
@@ -36691,8 +36693,8 @@ const jukebox=(()=>{
   /* the game's own song belongs to the way in: the start screen, your GM's desk and the wheel of teams. The menu tracks begin with the menu itself. */
   const THEME=['Start Your Dynasty','start-your-dynasty',80],THEME_GAIN=.82;let intro=false,spare=0;
   const setup=()=>typeof G==='undefined'||!G||G.user==null||!!UI.menu,song=()=>intro?THEME:TRACKS[i],want0=()=>!paused&&!document.hidden;
-  /* name, file, seconds, album, level: one of them was mastered well above the rest */
-  const TRACKS=[['Guest List','guest-list',147],['Missed My Exit','missed-my-exit',156],['Night Deposit','night-deposit',152,'',.71],['Sick of the Silence','sick-of-the-silence',139],['Tinted Glass','tinted-glass',152],['Valet Ticket','valet-ticket',139]],BARS=44;
+  /* name, file, seconds, album, level: some were mastered well above the rest */
+  const TRACKS=[['Guest List','guest-list',147],['Missed My Exit','missed-my-exit',156],['Night Deposit','night-deposit',152,'',.71],['Sick of the Silence','sick-of-the-silence',139],['Tinted Glass','tinted-glass',152],['Valet Ticket','valet-ticket',139],['Empty Suites','empty-suites',152,'',.91],['Half Truth','half-truth',143,'',.74],['On Read','on-read',136,'',.81],['Only You Knew','only-you-knew',148,'',.67]],BARS=44;
   let ctx,out,ear,src=null,srcGain=null,buf=null,i=0,at=0,began=0,vol=.6,paused=false,wasLive=false,loading=0,runs=0,failed=0,ahead=null,drag=false,raf=0,away=false,made=0,beat=-1,still=0,rest=0,seen9=-1,good9=0;
   try{const s=JSON.parse(localStorage.getItem('gfl.music2')||'{}');i=Math.max(0,TRACKS.findIndex(t=>t[1]===s.song));paused=!!s.paused;if(s.vol>=0&&s.vol<=1)vol=s.vol;}catch(e){}
   const keep=()=>{try{localStorage.setItem('gfl.music2',JSON.stringify({song:TRACKS[i][1],paused,vol}));}catch(e){}};
