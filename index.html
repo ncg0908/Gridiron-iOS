@@ -422,11 +422,10 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .adm .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:62px;padding:10px 16px;text-align:left}
 .adm .btn b{font-size:16px}
 /* the front office menu, with the music player at the foot of it */
-.sheet-panel:has(>.wrap>.jk){height:min(var(--sheetH),calc(100% - 50px),800px);box-sizing:border-box;display:flex;flex-direction:column}
-.sheet-panel>.wrap:has(>.jk){flex:1 0 auto;width:100%;box-sizing:border-box}
-.sheet-panel>.wrap>.adm .btn{min-height:66px}
-.jk{flex:1 0 auto;display:flex;flex-direction:column;padding:16px 16px 12px;border-radius:20px;background:color-mix(in srgb,var(--ink) 6%,var(--surface));color:var(--ink)}
-.jk canvas{display:block;width:100%;height:auto;flex:1 1 92px;min-height:92px;color:var(--ink)}
+.sheet-panel>.wrap>.adm>.btn{min-height:66px}
+.adm>.btn:has(>.adm-ic){position:relative;padding-right:72px}.adm-ic{position:absolute;right:17px;top:50%;width:36px;height:36px;margin-top:-18px;fill:none;stroke:var(--ink);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}.adm-ic .f{fill:var(--ink);stroke:none}
+.jk{flex:none;display:flex;flex-direction:column;padding:16px 16px 12px;border-radius:20px;background:color-mix(in srgb,var(--ink) 6%,var(--surface));color:var(--ink)}
+.jk canvas{display:block;width:100%;height:84px;flex:none;color:var(--ink)}
 .jk-t{display:flex;flex-direction:column;gap:1px;margin-top:10px;min-width:0}
 .jk-t b{font:800 24px/1.15 var(--display);text-transform:uppercase;letter-spacing:.01em}
 .jk-t span{font-size:14px;color:var(--muted)}
@@ -905,8 +904,6 @@ to{transform:translateY(60%);opacity:0}}
 .yby tr.tot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0;background:var(--surface2)}
 .yby tr.tot td small{display:inline;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
 .cup{width:14px;height:14px;vertical-align:-2px;fill:none;stroke:#F4F6F9;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-/* made the Gridiron Bowl and lost it: the runner-up's silver cup */
-.cup.ru{stroke:#A9B4C0}
 /* logos & history */
 .badge.logo{background:none;border-radius:0;display:inline-block}
 .badge.logo svg{width:100%;height:100%;display:block}
@@ -971,6 +968,7 @@ to{transform:translateY(60%);opacity:0}}
 /* the Gridiron Bowl trophy as a small icon (team and player history) */
 svg.gbcup,.tt-t svg.gbcup,.fr-cups svg.gbcup{display:inline-block;width:auto;height:26px;overflow:visible;vertical-align:middle;flex:none;fill:initial;stroke:none}
 svg.gbcup.pcup{height:20px;margin-top:-4px}
+svg.ccup{height:20px;width:auto;margin:-4px 0 0 1px;vertical-align:-4px}
 .fr-cups svg.gbcup{height:23px}
 .yby td.gold b{color:var(--gold)}
 .flgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
@@ -1015,9 +1013,6 @@ svg.gbcup.pcup{height:20px;margin-top:-4px}
 @keyframes pulse{0%,100%{opacity:1}
 50%{opacity:.25}}
 /* hall of fame */
-.hofr{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--v)*1%),var(--line) 0)}
-.hofr i{width:35px;height:35px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--display);font-weight:800;font-size:14px;line-height:1}
-.hofr i small{font-size:8px}
 /* player card: the team as a real label */
 .ps-tm{display:flex;align-items:center;min-width:0;gap:10px}
 .ps-tm .badge{flex:none;/* player / GM card: a bigger name and team label so the header fills its row */width:42px;height:42px}
@@ -1046,11 +1041,8 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
 .pf-meta{display:flex;align-items:center;gap:10px;margin-top:-6px;container-type:inline-size}
 .pf-vit{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 min(13.5px,calc((100cqw - 74px) * 1.85 / var(--n,30)))/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
 .pf-vit b{color:var(--ink);font-weight:800}
-.pf-hof{flex:none;display:inline-flex;align-items:center;gap:5px;padding:2px 2px 2px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 10%,transparent);font:800 11.5px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
-.pf-hof .hofr{width:26px;height:26px}
-.pf-hof .hofr i{width:20px;height:20px;font-size:9.5px}
-.pf-hof .hofr i small{font-size:6px}
-.pf-hof.gold{padding:5px 10px;color:var(--gold)}
+.pf-hof{flex:none;display:inline-flex;align-items:center;gap:7px;font:800 12px var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.pf-hof svg{display:block;width:28px;height:28px;flex:none}.pf-hof svg text{font-family:var(--display);font-weight:800;font-size:10.5px;letter-spacing:0;fill:var(--ink)}
 .pf-ct{display:grid;grid-template-columns:repeat(var(--c,3),1fr);margin-top:-4px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
 .pf-ct.c2{--c:2}
 .pf-ct.c3{--c:3}
@@ -2539,7 +2531,6 @@ to{opacity:1;transform:none}}
 .tc{background:var(--surface2);border-radius:9px;padding:6px 8px 7px;min-width:0}
 .tc span{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tc b{display:block;font-family:var(--display);font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
-.tlg{margin-top:7px;font-size:11.5px;color:var(--muted);line-height:1.35}
 .stt{display:inline-block;font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.05em;padding:1px 5px;border-radius:4px;margin-right:6px;vertical-align:1px;color:#FFFFFF}
 .stt.inj{background:var(--loss)}
 .stt.sus{background:var(--gold)}
@@ -9116,7 +9107,7 @@ function* hxGen2(){
           q=q0(7);S(k,'gp',1);S(k,'fg',b.fg);S(k,'fga',b.fg+(q.r()<.28?1:0));S(k,'xpm',b.xp);S(k,'xpa',b.td);S(k,'fgL',b.fl,1);}}}
     /* the men beside them: a second great on the same line, a great man's last year behind the next one, the blockers */
     for(const t of C)for(const p of xtra[t]){const q=rng(y*5003+p.ci*31),[v,v2]=p.goal[y],o=({QB:()=>({gp:8,pY:Math.round(v*.5),pT:Math.round(v2*.5),pI:4+q.int(6),att:Math.round(v*.5/7),cmp:Math.round(v*.5/7*.57)}),RB:()=>({gp:13+q.int(3),rY:v,rT:v2,car:Math.round(v/4.2),c:20+q.int(14),cY:150+q.int(120)}),WR:()=>({gp:15,c:Math.round(v/13.5),cY:v,cT:v2}),TE:()=>({gp:15,c:Math.round(v/11),cY:v,cT:v2}),DL:()=>({gp:15,sk:v,tk:v2}),LB:()=>({gp:15,tk:v,sk:v2,dI:q.int(3)}),CB:()=>({gp:15,dI:v,pd:v2,tk:30+q.int(25)}),S:()=>({gp:15,tk:v,dI:v2}),K:()=>({gp:15,fg:v,fga:v+4+q.int(5),xpm:v2,xpa:v2+1}),OL:()=>({gp:13+q.int(3)})}[p.pos])();for(const k in o)add(p,y,t,k,o[k]);}
-    if(y%2)yield 1;
+    yield 1;
   }
   if(O9){/* from the book's calendar to the league's */
     const mv=o=>Object.fromEntries(Object.entries(o).map(([y,v])=>[+y+O9,v]));
@@ -9438,12 +9429,10 @@ function ratingsPanel(p){
   const isAwareness=x=>x.k==='awr'&&x.l==='Awareness';
   const awareness=[...a.list,...a.phys,...(a.ext||[])].find(isAwareness);
   const traits=[...PHYS.map(([k])=>a.list.find(x=>x.k===k)||a.phys.find(x=>x.k===k)).filter(Boolean),...(a.ext||[]).filter(x=>!isAwareness(x)),...(awareness?[awareness]:[])];
-  const legend=[traits.some(x=>x.k==='tgh')&&'Tough: injuries',traits.some(x=>x.k==='dsc')&&'Discipline: flags',traits.some(x=>x.k==='ret')&&'Returns: kicks'].filter(Boolean);
   return `<div><div class="ahd"><span class="eyebrow">${p.pos} ratings${prospect?' (scouted)':''}</span>${prospect?'':profilePeerRank(p)}</div>
     ${tgrid(a.list.filter(x=>!PHYS_K.has(x.k)&&!isAwareness(x)).map(x=>[x.l.length<=11?x.l:(ATTR_S[x.k]||x.l),x.v,x.l==='Ball skills'?null:ATTR_S[x.k]]),fill)}</div>
     <div class="ratingsTraits" role="group" aria-label="Traits"><div class="eyebrow" style="margin-bottom:6px">Traits</div>
-    ${tgrid(traits.map(x=>[TRAIT_S[x.k]||x.l,x.v]),fill)}
-    ${legend.length?oneLine(legend.join(' · '),'tlg','11.5',2.05):''}</div>`;
+    ${tgrid(traits.map(x=>[TRAIT_S[x.k]||x.l,x.v]),fill)}</div>`;
 }
 
 /* ===================== game sim (play by play) ===================== */
@@ -12324,7 +12313,7 @@ function gmSheet(s){const g=gmById(s.id);if(!g)return '';const t=g.tid!=null?T(g
   const fin=y=>y.res==='Won Cup'?'<b class="hofgold">Won Gridiron Bowl</b>':y.res==='Lost title game'?'Lost Gridiron Bowl':y.res==='Lost conf. final'?'Lost conference final':y.res==='Lost wild card'?'Lost wild card round':y.res==='Lost divisional'?'Lost divisional round':y.res==='Missed playoffs'?"Didn't make playoffs":y.res||'—';
   return `<div class="pf-top" style="--tp:${t?teamPop(t):'#8A94A2'}"><span class="pf-ph"><span class="fw xl">${faceSVG(gmFaceObj(g))}</span></span><div class="pf-id">${t?`<div class="ps-tm" style="--tp:${teamPop(t)}">${badge(t)}<span><small>${t.city}</small><b>${t.name}</b></span></div>`:`<div class="eyebrow">${g.ret?'Retired':'Available'}</div>`}<h2 class="ps-nm" style="--n:${gmName(g).length}">${gmName(g)}</h2></div>
       <div class="pf-ovr">${g.user?`<b class="${repCls(repOf(g))}">${repOf(g)}</b><span class="eyebrow">Reputation</span>`:`<b class="${ovrCls(g.ovr)}">${g.ovr}</b><span class="eyebrow">Overall</span>`}</div></div>
-    <div class="pf-meta">${(()=>{const t=`General manager${g.user?' · <b>You</b>':''} · Age <b>${g.age}</b>${g.vu&&!g.user?` · Vs you <b>${g.vu[0]}–${g.vu[1]}</b>`:''}`;return `<span class="pf-vit" style="--n:${t.replace(/<[^>]+>/g,'').length}">${t}</span>`;})()}${(()=>{const h=gmHofOf(g.id);return h?`<span class="pf-hof gold">HOF · ${h.y}</span>`:'';})()}</div>
+    <div class="pf-meta">${(()=>{const t=`General manager${g.user?' · <b>You</b>':''} · Age <b>${g.age}</b>${g.vu&&!g.user?` · Vs you <b>${g.vu[0]}–${g.vu[1]}</b>`:''}`;return `<span class="pf-vit" style="--n:${t.replace(/<[^>]+>/g,'').length}">${t}</span>`;})()}${(()=>{const h=gmHofOf(g.id);return h?`<span class="pf-hof">Hall of Fame ${h.y}${hofRing(1)}</span>`:'';})()}</div>
     ${g.user?''
       :t?`<div class="gms"><div class="gms-h"><span class="eyebrow">Job security</span><b class="${secCls(sec)}">${secLabel(sec)}</b></div><div class="gms-bar"><i style="width:${Math.max(4,sec)}%;background:var(--${secCls(sec)})"></i></div></div>`:''}
     ${(()=>{const c=g.user&&t&&g.tid===G.user?userCtr():null;if(!c)return '';const left=ctrLeft(c),end=ctrEnd(c);
@@ -27500,6 +27489,9 @@ function statPts(pos,c){c=c||{};const z=k=>c[k]||0;
     DL:z('sk')*.38+z('tk')*.012,LB:z('sk')*.3+z('tk')*.02+z('dI')*.8,CB:z('dI')*1.2+z('tk')*.02,S:z('dI')*1+z('tk')*.02,K:z('fg')*.1,OL:0,P:0}[pos]||0;}
 /* only what a player did in this league counts: nothing is credited for years before it existed */
 function hofScore(p,cm){let s=0;(p.hist||[]).forEach(h=>s+=seasonPts(h.o,p.pos));(p.aw||[]).forEach(a=>s+=AWP[a.k]||0);return s+ringsOf(p,cm)*7+statPts(p.pos,p.car);}
+/* how far along a Hall of Fame record is: a ring that fills, then a solid disc with a check in the middle of it */
+function hofRing(v){if(v>=1)return '<svg viewBox="0 0 28 28" role="img" aria-label="Yes"><circle cx="14" cy="14" r="13" fill="var(--ink)"/><path d="M8 14.300L12.300 18.600L20.200 10.200" fill="none" stroke="var(--surface)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const pc=Math.min(99,Math.round(v*100)),c=2*Math.PI*12;return `<svg viewBox="0 0 28 28" role="img" aria-label="${v<.01?'Under 1':pc} percent"><circle cx="14" cy="14" r="12" fill="none" stroke="var(--line)" stroke-width="2.600"/>${pc?`<circle cx="14" cy="14" r="12" fill="none" stroke="var(--ink)" stroke-width="2.600" stroke-dasharray="${(c*pc/100).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 14 14)"/>`:''}<text x="14" y="18" text-anchor="middle">${v<.01?'0':pc}<tspan style="font-size:6.500px">%</tspan></text></svg>`;}
 function hofProg(p){if((G.hof||[]).some(h=>h.p.id===p.id))return 1;let sc=hofScore(p);if(G.phase==='regular'&&p.s&&p.s.gp)sc+=statPts(p.pos,p.s)+seasonPts(p.ovr,p.pos)*Math.min(1,p.s.gp/G.sched.length);return clamp(sc/HOF_LINE,0,1);}
 function hofOdds(p,cm){
   if((G.hof||[]).some(h=>h.p.id===p.id))return 1;
@@ -28226,6 +28218,8 @@ function renderWelcome(){let el=$('welc');
    Opens once, the moment the title is yours (after the live game closes, or right after a quick sim), and remembers it in G.celeb. */
 const champCeleb=()=>G.phase==='done'&&G.user>=0&&G.champ===G.user&&!UI.live&&!(sbRun&&!sbRun.closing)&&   /* wait for the quick-sim board to finish */!(G.celeb||{})[G.year]&&!!(G.po&&G.po.rounds[3]&&G.po.rounds[3][0]);
 /* the bracket's small Gridiron Bowl trophy: the same statuette, still (no shine), cropped to the trophy itself */
+/* the trophy a conference champion takes home: a silver ball on a base in the conference's colour */
+const confCup=ab=>{const t=G.teams.find(t=>t.abbr===ab),c=t?.conf===1?'#2F6FE0':'#D8303F';return uniqSVG(`<svg class="ccup" viewBox="0 0 34 48" role="img" aria-label="Won the conference, lost the ${CUP}"><defs><linearGradient id="ccS" x2="1" y2=".25"><stop offset="0" stop-color="#8EA0B4"/><stop offset=".35" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#C4D0DC"/><stop offset="1" stop-color="#66788C"/></linearGradient></defs><path d="M13 27H21L23 38H11Z" fill="url(#ccS)"/><path d="M17 1C28 8 28 23 17 30C6 23 6 8 17 1Z" fill="url(#ccS)"/><path d="M17 9V22M13.500 12H20.500M13.500 15.500H20.500M13.500 19H20.500" stroke="#2B3A4A" stroke-width="1.900" stroke-linecap="round"/><path d="M7 37H27L31 47H3Z" fill="${c}"/><path d="M7 37H27L28 39.500H6Z" fill="#fff" opacity=".75"/></svg>`);};
 const gbCup=(c='')=>bzTrophy().replace('class="bzb-tro"',`class="gbcup ${c}"`);
 const bzTrophy=()=>uniqSVG(`<svg viewBox="40 5 80 214" class="bzb-tro" aria-hidden="true">${bowlSilver(false,false)}</svg>`);
 function champTrophy(){
@@ -36082,7 +36076,7 @@ function txView(){
 }
 function txPickRow(k,sender){
   const orig=tradePickOrigin(k,sender),team=orig==null?null:G.teams[orig],n=tradePickOverall(k,orig);
-  const logo=`<span class="pkb">R${pressEsc(String(k.rd))}</span>`;
+  const logo=`<span class="pkb"${pickSty(orig)}>R${pressEsc(String(k.rd))}</span>`;
   const meta=[team&&orig!==sender?"Via "+team.city:"",n!=null?`Pick No. ${n}`:""].filter(Boolean).join(" · ");
   return `<div class="row prow tx-pick">${logo}<div style="min-width:0"><div class="nm">${pressEsc(`${k.y} Round ${k.rd}`)}</div>${meta?`<div class="meta">${pressEsc(meta)}</div>`:""}</div></div>`;
 }
@@ -36111,7 +36105,7 @@ function renderHistory(){
     const top=`<div class="seg">${[['honors','Honors'],['covers','Covers'],['bowls','Bowls']].map(([k,l])=>`<button class="${av===k?'on':''}" data-act="awView" data-v="${k}">${l}</button>`).join('')}</div>`;
     if(av==='bowls')return b+top+bowlList();
     if(av==='covers'){
-      return b+top+(covs.length?`<div class="covlist">${covs.map(y=>{const c=CB[y],p=pm.get(c.pid);return `<button class="card covmini" data-act="coverYear" data-v="${y}">${ph(historyUniform(p||covFP(c),c.tid,c.pos,c.editionNumber),'sm')}<div style="min-width:0"><div class="eyebrow">Gridiron ${String((+y)%100).padStart(2,'0')} cover athlete${c.n2?'s':''}</div><div class="nm">${c.n}${c.n2?' and '+c.n2:''}<small> · ${c.pos}</small></div></div>${badge(T(c.tid),'sm')}</button>`;}).join('')}</div>`:'<div class="card"><div class="empty">The first cover athlete is named before Week 1.</div></div>');}
+      return b+top+(covs.length?`<div class="covlist">${covs.map(y=>{const c=CB[y],p=pm.get(c.pid);return `<button class="card covmini" data-act="coverYear" data-v="${y}">${ph(historyUniform(p||covFP(c),c.tid,c.pos,c.editionNumber),'sm')}<div style="min-width:0"><div class="eyebrow">Gridiron ${String((+y)%100).padStart(2,'0')} cover athlete</div><div class="nm">${c.n}<small> · ${c.pos}</small></div></div>${badge(T(c.tid),'sm')}</button>`;}).join('')}</div>`:'<div class="card"><div class="empty">The first cover athlete is named before Week 1.</div></div>');}
     const inHof=id=>(G.hof||[]).some(h=>h.p.id===id&&h.unv);
     const rows=yrs.map(y=>{const a=G.awards[y].list.find(x=>x.k===ak);if(!a)return '';const c=a.c.find(x=>x.pid===a.win);if(!c)return '';const p=pm.get(c.pid);
       const t=T(c.tid),nm=(AWARD_DEFS.find(d=>d[0]===ak)||[])[1]||'';
@@ -36227,10 +36221,15 @@ let sheetCloseT=null,sheetSwapT=null;
 /* the front-office menu's third choice: Retire from league, which asks once, then ends your career and plays the wrap-up */
 function retireBtn(){const g=userGM();if(!g)return '';const last=(g.age||0)>=GM_RET_AGE-1;
   if(UI.retAsk)return `<div class="adm-ret ask-in"><b>Retire from the league?</b><span>Your career ends here and the league stops. You'll see your career wrap-up, and the save keeps it. This can't be undone.</span><div class="btns"><button class="btn danger" data-act="retireYes">Retire</button><button class="btn" data-act="retireNo">Not yet</button></div></div>`;
-  return `<button class="btn adm-rb" data-act="retireAsk"><b>Retire from league</b><small>${last?`Every GM retires at ${GM_RET_AGE}: this season is your last`:'End your career and see your career wrap-up'}</small></button>`;}
+  return `<button class="btn adm-rb" data-act="retireAsk"><b>Retire from league</b><small>${last?`Every GM retires at ${GM_RET_AGE}: this season is your last`:'End your career and see your career wrap-up'}</small>${admIc('retire')}</button>`;}
+/* a memory card, a headset hung up for good, a door with the way out */
+const ADM_IC={save:'<path d="M9 5h17l9 9v26a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" transform="translate(3.500 0)"/><path d="M15 11v7M20.500 11v7M26 11v7M31.500 15v3" stroke-width="2.800"/><rect x="15" y="25" width="18" height="12" rx="2" class="f"/>',
+ retire:'<path d="M10 27v-5a14 14 0 0 1 28 0v5"/><rect x="6" y="25" width="8" height="13" rx="3.500" class="f"/><rect x="34" y="25" width="8" height="13" rx="3.500" class="f"/><path d="M10 38c0 4 4 6 10 6"/><circle cx="22.500" cy="44" r="2" class="f"/>',
+ exit:'<path d="M27 6H11a3 3 0 0 0-3 3v30a3 3 0 0 0 3 3h16"/><path d="M8 7l12 5v32L8 41Z" class="f"/><path d="M26 24h17M36 16.500l7.500 7.500-7.500 7.500" stroke-width="3.200"/>'};
+const admIc=k=>`<svg class="adm-ic" viewBox="0 0 48 48" aria-hidden="true">${ADM_IC[k]}</svg>`;
 function adminSheet(){
   return `<div style="display:flex;gap:14px;align-items:center">${badge(T(G.user),'lg')}<div><div class="eyebrow">${G.year} · ${recStr(T(G.user))}</div><h2 style="margin-top:4px">${T(G.user).city} ${T(G.user).name}</h2></div></div>
-    <div class="adm"><button class="btn" data-act="exportSave"><b>Export save</b><small>Save a backup file to your phone</small></button><button class="btn" data-act="toMenu"><b>Save and exit to main menu</b><small>Your dynasty is saved automatically</small></button>${retireBtn()}</div>${jukebox.html()}`;
+    <div class="adm"><button class="btn" data-act="exportSave"><b>Export save</b><small>Save a backup file to your phone</small>${admIc('save')}</button>${retireBtn()}<button class="btn" data-act="toMenu"><b>Save and exit to main menu</b><small>Your dynasty is saved automatically</small>${admIc('exit')}</button></div>${jukebox.html()}`;
 }
 /* Keep renderer lookup separate from sheet navigation, transitions and focus. */
 const SHEET_RENDERERS=Object.assign(Object.create(null),{
@@ -36382,7 +36381,7 @@ function yearByYear(p,showAll,lc){
   return `<div><div class="card-h" style="margin-bottom:4px"><span class="eyebrow">Year by year</span><span class="eyebrow">${rows.length+(live?1:0)} season${rows.length+(live?1:0)===1?'':'s'}</span></div>
     <div class="tw yw"><table class="tbl yby"><thead><tr><th>Year</th><th class="yt">Team</th><th>Ovr</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
     ${live?tr(`${G.year}`,stmLabel(p),p.ovr,p.s,'cur'):''}
-    ${shown.map(h=>tr(`${h.y}${h.ch&&!(veilGB()&&h.y===G.year)?` ${gbCup('pcup')}`:''}${h.ru&&!h.ch&&!(veilGB()&&h.y===G.year)?` <svg class="cup${h.ch?'':' ru'}" viewBox="0 0 24 24" aria-label="${h.ch?`Won the ${CUP}`:`Lost the ${CUP}`}"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/></svg>`:''}`,h.tm==='MUL'&&histClubs(h).length?histClubs(h).join('/'):h.tm||h.t,h.o,Object.assign(blankStats(),h.s),'',early(h))).join('')}
+    ${shown.map(h=>tr(`${h.y}${h.ch&&!(veilGB()&&h.y===G.year)?` ${gbCup('pcup')}`:''}${h.ru&&!h.ch&&!(veilGB()&&h.y===G.year)?` ${confCup(h.t)}`:''}`,h.tm==='MUL'&&histClubs(h).length?histClubs(h).join('/'):h.tm||h.t,h.o,Object.assign(blankStats(),h.s),'',early(h))).join('')}
     ${p.car||live?`<tr class="tot"><td>Career</td><td colspan="2" class="yt">${untracked?`<small>${untracked} early yr not itemized</small>`:''}</td>${cols.map(c=>`<td>${c[0]==='SA/G'&&keptGp?((car.sa||0)/keptGp).toFixed(2):cell(c,car,!keptGp)}</td>`).join('')}</tr>`:''}
     </tbody></table></div></div>`;
 }
@@ -36514,7 +36513,7 @@ function playerSheet(s){
     :[[`${money(p.salary)} / yr`,'Salary'],['Expiring','Contract']];
   return `<div class="pf-top" style="--tp:${team?teamPop(team):'#8A94A2'}"><span class="pf-ph">${ph(p,'xl')}</span><div class="pf-id">${team?`<div class="ps-tm" style="--tp:${teamPop(team)}">${badge(team)}<span><small>${team.city}</small><b>${team.name}</b></span></div>`:`<div class="eyebrow">${prospect?`${G.year} draft prospect`:'Free agent'}</div>`}<h2 class="ps-nm" style="--n:${fname(p).length}">${fname(p)}</h2>${awardChips(p)}</div>
       <div class="pf-ovr"><b class="${prospect?'':ovrCls(p.ovr)}">${prospect?p.lo+'–'+p.hi:ovrS(p)}</b><span class="eyebrow">${prospect?'Scouted OVR':'Overall'}</span></div></div>
-    <div class="pf-meta">${(()=>{const t=`Age <b>${p.age}</b> · <b>${pfHt}</b> · <b>${pfA.wt}</b> lb${pfDr?` · ${pfDr}`:prospect?` · <b>${G.year}</b> prospect`:''}`;return `<span class="pf-vit" style="--n:${t.replace(/<[^>]+>/g,'').length}">${t}</span>`;})()}${prospect?'':(()=>{const v=hofProg(p),pc=Math.min(99,Math.round(v*100));return `<span class="pf-hof" title="How much of a Hall of Fame record he has built" data-x="" style="--v:${Math.max(2,pc)}">Hall of Fame<span class="hofr"><i>${v>=1?'✓':v<.01?'&lt;1':pc}<small>${v>=1?'':'%'}</small></i></span></span>`;})()}</div>
+    <div class="pf-meta">${(()=>{const t=`Age <b>${p.age}</b> · <b>${pfHt}</b> · <b>${pfA.wt}</b> lb${pfDr?` · ${pfDr}`:prospect?` · <b>${G.year}</b> prospect`:''}`;return `<span class="pf-vit" style="--n:${t.replace(/<[^>]+>/g,'').length}">${t}</span>`;})()}${prospect?'':(()=>{const v=hofProg(p);return `<span class="pf-hof" title="How much of a Hall of Fame record he has built">Hall of Fame${hofRing(v)}</span>`;})()}</div>
     <div class="pf-ct c${pfCells.length}">${pfCells.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
     ${p.req?'<div class="loss" style="font-weight:700;font-size:14px">Has requested a trade</div>':''}
     ${status?`<div class="stl ${shownStatus.inj?.wks>0?'inj':'sus'}">${status}</div>`:''}
@@ -37088,7 +37087,7 @@ const jukebox=(()=>{
   const THEME=['Start Your Dynasty','start-your-dynasty',80],THEME_GAIN=.82;let intro=false,spare=0;
   const setup=()=>typeof G==='undefined'||!G||G.user==null||!!UI.menu,song=()=>intro?THEME:TRACKS[i],want0=()=>!paused&&!document.hidden;
   /* name, file, seconds, album, level: some were mastered well above the rest */
-  const TRACKS=[['Guest List','guest-list',147],['Missed My Exit','missed-my-exit',156],['Night Deposit','night-deposit',152,'',.71],['Sick of the Silence','sick-of-the-silence',139],['Tinted Glass','tinted-glass',152],['Valet Ticket','valet-ticket',139],['Empty Suites','empty-suites',152,'',.91],['Half Truth','half-truth',143,'',.74],['On Read','on-read',136,'',.81],['Only You Knew','only-you-knew',148,'',.67],['Blackout Drive','blackout-drive',150,'',.91],['Dead Money','dead-money',145,'',.93],['Redline','redline',144,'',.92]],BARS=44;
+  const TRACKS=[['Guest List','guest-list',147],['Missed My Exit','missed-my-exit',156],['Night Deposit','night-deposit',152,'',.71],['Sick of the Silence','sick-of-the-silence',139],['Tinted Glass','tinted-glass',152],['Valet Ticket','valet-ticket',139],['Empty Suites','empty-suites',152,'',.91],['On Read','on-read',136,'',.81],['Only You Knew','only-you-knew',148,'',.67],['Dead Money','dead-money',145,'',.93]],BARS=44;
   let ctx,out,ear,src=null,srcGain=null,buf=null,i=0,at=0,began=0,vol=.6,paused=false,wasLive=false,loading=0,runs=0,failed=0,ahead=null,drag=false,raf=0,away=false,made=0,beat=-1,still=0,rest=0,seen9=-1,good9=0;
   try{const s=JSON.parse(localStorage.getItem('gfl.music2')||'{}');i=Math.max(0,TRACKS.findIndex(t=>t[1]===s.song));paused=!!s.paused;if(s.vol>=0&&s.vol<=1)vol=s.vol;}catch(e){}
   const keep=()=>{try{localStorage.setItem('gfl.music2',JSON.stringify({song:TRACKS[i][1],paused,vol}));}catch(e){}};
@@ -37150,7 +37149,7 @@ const jukebox=(()=>{
     try{
       if(ctx&&(ctx.state==='closed'||away||still>2||ctx.state!=='running'&&performance.now()-made>1500))drop();
       if(!ctx){
-        ctx=new (window.AudioContext||window.webkitAudioContext)();made=performance.now();out=ctx.createGain();out.gain.value=loud(vol);
+        ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});made=performance.now();out=ctx.createGain();out.gain.value=loud(vol);
         ear=ctx.createAnalyser();ear.fftSize=2048;ear.smoothingTimeConstant=.6;ear.minDecibels=-82;ear.maxDecibels=-20;ear.connect(out);out.connect(ctx.destination);ctx.onstatechange=tick;
       }
       if(ctx.state!=='running'&&!document.hidden)ctx.resume().then(tick,()=>{});
@@ -37205,8 +37204,20 @@ const jukebox=(()=>{
   document.addEventListener('click',e=>{const b=e.target.closest?.('[data-jk]');if(b)press(b.dataset.jk);});
   document.addEventListener('input',e=>{if(e.target.id==='jkPos'){drag=true;paint();}else if(e.target.id==='jkVol')level(e.target.value/100);});
   document.addEventListener('change',e=>{if(e.target.id!=='jkPos')return;drag=false;const p=e.target.value/1000*len();hush(.05);at=p;tick();});
+  /* A phone slows the page down before it says the page is hidden, and starved sound buzzes. So the music dips at the first sign of
+     leaving: the page losing its focus, being put away, or the swipe up from the bottom edge. If nobody left, it comes straight back. */
+  let dipT=0;const phone=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches;
+  function dip(){
+    if(!phone||!ctx||!src||ctx.state!=='running')return;const c=ctx.currentTime,g=out.gain;
+    g.cancelScheduledValues(c);g.setValueAtTime(g.value,c);g.linearRampToValueAtTime(0,c+.03);clearTimeout(dipT);
+    dipT=setTimeout(()=>{if(document.hidden||!ctx)return;const n=ctx.currentTime;out.gain.cancelScheduledValues(n);out.gain.setTargetAtTime(loud(vol),n,.08);},900);
+  }
+  let low=false;
+  document.addEventListener('touchstart',e=>{low=e.touches[0]?.clientY>innerHeight-34;},{capture:true,passive:true});
+  document.addEventListener('touchcancel',()=>{if(low)dip();},{capture:true,passive:true});
+  addEventListener('blur',e=>{if(e.target===window&&document.activeElement?.tagName!=='IFRAME')dip();});addEventListener('pagehide',dip);
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){tick();away=!!ctx;seen9=-1;good9=0;if(loading){loading=0;runs++;}if(ahead&&!ahead.ok)ahead=null;if(ctx&&ctx.state==='running'){const k=ctx,c=k.currentTime;
+    if(document.hidden){clearTimeout(dipT);tick();away=!!ctx;seen9=-1;good9=0;if(loading){loading=0;runs++;}if(ahead&&!ahead.ok)ahead=null;if(ctx&&ctx.state==='running'){const k=ctx,c=k.currentTime;
       /* a phone that is frozen mid-note keeps repeating its last few milliseconds, which is a buzz: fade to nothing, then stop */
       try{out.gain.cancelScheduledValues(c);out.gain.setValueAtTime(out.gain.value,c);out.gain.linearRampToValueAtTime(0,c+.02);}catch(e){}
       setTimeout(()=>{if(document.hidden&&k===ctx)k.suspend().catch(()=>{});},90);}return;}
@@ -50993,24 +51004,23 @@ function runSpotlight(){
 
 /* ---------- cover athlete ---------- */
 /* Every edition before the league was yours. The men are in the league's own books, so each reason is read from the season he had. */
-const COVERS_PAST=[[2001,'Eddy Georges','NAS'],[2002,'','MIN','QB'],[2003,'Marcus Falkner','LAC'],[2004,'','ATL','QB'],[2005,'Raymond Lewiston','BAL'],[2006,'Donnell McNally','PHI'],[2007,'Shane Alexandre','SEA'],[2008,'Vaughn Younger','NAS'],[2009,'Bret Lefebvre','GBL'],[2010,'Tavita Palamo','PIT','','Leroy Fitzhugh'],[2011,'Drew Breslin','NOL'],[2012,'','CLE','RB'],[2013,'Calloway Jonson','DET'],[2014,'Barrett Sandoval','DET','','Anders Pedersen'],[2015,'Rashad Shermer','SEA'],[2016,'Odin Beckett','NYE'],[2017,'Rock Gronowski','BOS'],[2018,'Tim Grady','BOS'],[2019,'Antoine Brower','PIT'],[2020,'Patton Mahoney','KCT'],[2021,'Lamont Jacoby','BAL'],[2022,'Tim Grady','TBC','','Patton Mahoney'],[2023,'Cooper Kopp','LAC'],[2024,'Josiah Alden','BUF'],[2025,'Colin McCafferty','SFF'],[2026,'Sekou Barclay','PHI']];
+const COVERS_PAST=[[2001,'Eddy Georges','NAS'],[2002,'','MIN','QB'],[2003,'Marcus Falkner','LAC'],[2004,'','ATL','QB'],[2005,'Raymond Lewiston','BAL'],[2006,'Donnell McNally','PHI'],[2007,'Shane Alexandre','SEA'],[2008,'Vaughn Younger','NAS'],[2009,'Bret Lefebvre','GBL'],[2010,'Tavita Palamo','PIT'],[2011,'Drew Breslin','NOL'],[2012,'','CLE','RB'],[2013,'Calloway Jonson','DET'],[2014,'Barrett Sandoval','DET'],[2015,'Rashad Shermer','SEA'],[2016,'Odin Beckett','NYE'],[2017,'Rock Gronowski','BOS'],[2018,'Tim Grady','BOS'],[2019,'Antoine Brower','PIT'],[2020,'Patton Mahoney','KCT'],[2021,'Lamont Jacoby','BAL'],[2022,'Tim Grady','TBC'],[2023,'Cooper Kopp','LAC'],[2024,'Josiah Alden','BUF'],[2025,'Colin McCafferty','SFF'],[2026,'Sekou Barclay','PHI']];
 let COVB=null;
 function coversPast(){
   if(!G?.hx||typeof PAST==='undefined')return {};if(COVB&&COVB.G9===G&&COVB.s===G.hx.s)return COVB.o;
   const o={};
   try{const H=hxPlay(),W=n=>n<10?nWord(n):n.toLocaleString('en-US'),sl=(p,y)=>{const z=p.s[y];return z&&z[z.t];},vol=(p,s)=>s?(s.pY||0)+(s.rY||0)+(s.cY||0)+(s.tk||0):0;
     const did=(p,s,y)=>{const z=k=>s[k]||0,td=(n,w='touchdown')=>n?' and '+plzW(n,w):'';return {QB:()=>'threw for '+W(z('pY'))+' yards'+td(z('pT')),RB:()=>'ran for '+W(z('rY'))+' yards'+td(z('rT')),WR:()=>'had '+W(z('cY'))+' receiving yards'+td(z('cT')),TE:()=>'had '+W(z('cY'))+' receiving yards'+td(z('cT'))}[p.pos]?.()||(p.pos==='LB'?'made '+W(z('tk'))+' tackles':z('dI')>1?'had '+W(z('dI'))+' interceptions':'made '+W(z('tk'))+' tackles')+(p.pos==='LB'&&z('dI')>1?' and had '+W(z('dI'))+' interceptions':'');};
-    for(const [y,nm,ab,pos,nm2] of COVERS_PAST){
+    for(const [y,nm,ab,pos] of COVERS_PAST){
       if(y<=G.hx.y0+1||y>G.hx.y1)continue;const t=G.teams.find(t=>t.abbr===ab),old=y===2014;if(!t)continue;
       const L=H.P.filter(p=>nm?p.n===nm:p.pos===pos&&p.s[y-1]?.t===t.id),p=L.sort((a,b)=>vol(b,sl(b,y-1))-vol(a,sl(a,y-1)))[0];if(!p)continue;
       const by=old?Object.keys(p.s).map(Number).filter(k=>p.s[k].t===t.id).sort((a,b)=>vol(p,sl(p,b))-vol(p,sl(p,a)))[0]:y-1,s=sl(p,by);if(!s||p.s[by].t!==t.id)continue;
-      const R=PAST.seasons(t.id).find(r=>r.y===by),aw=(G.awards?.[by]?.list||[]).filter(a=>a.win===p.id).map(a=>({mvp:'MVP',opoy:'Offensive Player of the Year',dpoy:'Defensive Player of the Year'})[a.k]).filter(Boolean),p2=nm2&&H.P.find(q=>q.n===nm2),nx=p.s[y],n1=nx&&sl(p,y),J=[];
+      const R=PAST.seasons(t.id).find(r=>r.y===by),aw=(G.awards?.[by]?.list||[]).filter(a=>a.win===p.id).map(a=>({mvp:'MVP',opoy:'Offensive Player of the Year',dpoy:'Defensive Player of the Year'})[a.k]).filter(Boolean),nx=p.s[y],n1=nx&&sl(p,y),J=[];
       if(old)J.push('It was the 25th anniversary edition, so the cover went to a legend. '+p.n+' '+did(p,s,by)+' for '+dkThe(t)+' in '+by+'.');
       else J.push(p.n+' '+did(p,s,by)+' in '+by+(aw.length?' and was named '+andList(aw):'')+'.',R?.ch?dkThe(t,1)+' won the '+CUP+'.':R?.t?dkThe(t,1)+' made it to the '+CUP+'.':'');
-      if(p2){const f=R?.fin,z2=p2.s[by]?.t,met=f&&(f.a===z2||f.h===z2)&&z2!=null;J.push('He shared the cover with '+p2.n+(old?', who '+did(p2,sl(p2,y-1),y-1)+' the season before.':met?', the '+cn(T(z2))+' '+posW(p2.pos)+' he beat in that game.':', the '+cn(T(z2))+' '+posW(p2.pos)+'.'));}
       if(!old&&nx&&nx.t!==t.id)J.push('He was playing for '+dkThe(T(nx.t))+' by the time the season started.');
       else if(!old&&n1&&n1.gp>0&&n1.gp<=8)J.push('He played only '+plzW(n1.gp,'game')+' the year the cover came out.');
-      o[y]={pid:p.id,tid:t.id,age:old?28:y-p.b,n:p.n,n2:p2?p2.n:'',pos:p.pos,why:J.filter(Boolean).join(' '),seen:true,past:1,ls:awardLine(p,s),ly:by};
+      o[y]={pid:p.id,tid:t.id,age:old?28:y-p.b,n:p.n,pos:p.pos,why:J.filter(Boolean).join(' '),seen:true,past:1,ls:awardLine(p,s),ly:by};
     }}catch(e){softErr('coversPast',e);}
   COVB={G9:G,s:G.hx.s,o};return o;
 }
