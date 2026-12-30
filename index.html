@@ -4475,8 +4475,8 @@ main:has(>.wb){padding-bottom:0}
 .press-dateline b.t-weekly-awards{border-left-color:#C4B5FD}
 .pill.t-awards{background:#5B21B6;color:#FFFFFF;box-shadow:none}
 .press-dateline b.t-awards{border-left-color:#8B5CF6}
-.pill.t-catch-up{background:#2563EB;color:#FFFFFF;box-shadow:none}
-.press-dateline b.t-catch-up{border-left-color:#2563EB}
+.pill.t-gfl-pulse{background:#1CF18F;color:#03150D;box-shadow:none}
+.press-dateline b.t-gfl-pulse{border-left-color:#1CF18F}
 .cu svg{display:block;width:100%;height:auto}
 .cu h5{margin:0 0 6px;font:800 14px/1 var(--display);letter-spacing:.02em}
 .cu button{color:inherit;font:inherit;border:0;text-align:left}
@@ -20309,7 +20309,7 @@ function catchStory(){
   for(const x of nxt){if(gm.length>=4)break;if(gm.filter(y=>[y.g.a,y.g.h].some(i=>i===x.g.a||i===x.g.h)).length>1||gm.some(y=>new Set([y.g.a,y.g.h,x.g.a,x.g.h]).size===2))continue;gm.push(x);}
   if(gm.length){const g=gm[0];gm.sort((a,b)=>a.w-b.w);fx.gm=gm.map(x=>[x.g.a,x.g.h,x.w,x.a.w,x.a.l,x.b.w,x.b.l,x.p,x.g.neutral?1:0,x.ra,x.rb]);
     L.h('The best games coming up');L.p(`The one to circle is ${C(g.a)} ${g.g.neutral?'against':'at'} ${C(g.b)} in Week ${g.w}. We rank them ${ord(g.ra)} and ${ord(g.rb)} in the league right now.`);L.b('cugm');}
-  return mkStory({k:'catch',tag:'Catch-up',s:120,wireIndependent:1,h,dek,body:L.body,lay:L.lay,quotes:[],tids:[U.t.id,B.t.id],act:null,fx,facts:[]});
+  return mkStory({k:'catch',tag:'GFL Pulse',s:120,wireIndependent:1,h,dek,body:L.body,lay:L.lay,quotes:[],tids:[U.t.id,B.t.id],act:null,fx,facts:[]});
 }
 function catchBlock(x,k){
   const F=x.fx||{},N=G.teams.length,box=(h,b,c='')=>`<div class="fx-card cu ${c}">${h?`<div class="fx-eb"><span>${h}</span></div>`:''}${b}</div>`,crest=(id,X,Y,s)=>svLo(T(id),X,Y,s);
@@ -20334,11 +20334,13 @@ function catchBlock(x,k){
   if(k==='cugm'&&F.gm)return box('',F.gm.map(([a,h,w,aw,al,hw,hl,wp,nt,ra,rh])=>{const A=T(a),H=T(h),q=Math.round((1-wp)*100),[ac,hc]=gwPair(A,H);return `<div class="cu-g"><em>Week ${w}</em><div><i>${logoSVG(A)}</i><span><b>${A.abbr}</b><small>No. ${ra} · ${aw}–${al}</small></span><u>${nt?'vs':'at'}</u><span class="r"><b>${H.abbr}</b><small>No. ${rh} · ${hw}–${hl}</small></span><i>${logoSVG(H)}</i></div><div class="fx-wp"><i style="width:${q}%;background:${ac}"></i><i style="width:${100-q}%;background:${hc}"></i></div><div class="fx-wl"><b>${q}%</b><span>Chance to win</span><b>${100-q}%</b></div></div>`;}).join(''));
   return '';
 }
-/* cover: one team going up, one going down, each in its own colors */
+/* cover: the name, the week and one clean heartbeat, always in the Pulse green */
 function catchCover(x,big){
-  const [a,b]=x.tids.map(T),W=big?400:214,H=214,[ca,cb]=LORE.pair(a,b),A=svPal(ca),B=svPal(cb),m=W/2,s=big?122:84,X=[big?98:56,big?302:158],e=big?22:14;
-  const ch=(cx,up,c)=>[0,1,2].map(i=>{const y=up?196-i*62:18+i*62,w=big?86:46,d=up?-44:44;return `<path d="M${cx-w} ${y}L${cx} ${y+d}L${cx+w} ${y}" fill="none" stroke="${c}" stroke-width="${big?20:13}" stroke-linejoin="miter" opacity="${(.2+i*.14).toFixed(2)}"/>`;}).join('');
-  return `<svg class="sv" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${pressEsc(cn(a)+' up, '+cn(b)+' down')}"><defs>${svG('cua',[[0,A.hi],[.5,A.c],[1,A.d1]])}${svG('cub',[[0,B.c],[.5,B.d1],[1,B.d2]])}<clipPath id="cu1"><path d="M0 0H${m+e}L${m-e} ${H}H0Z"/></clipPath><clipPath id="cu2"><path d="M${W} 0H${m+e}L${m-e} ${H}H${W}Z"/></clipPath></defs><g clip-path="url(#cu1)"><rect width="${W}" height="${H}" fill="url(#cua)"/>${ch(X[0],1,A.pale)}</g><g clip-path="url(#cu2)"><rect width="${W}" height="${H}" fill="url(#cub)"/>${ch(X[1],0,B.pale)}</g><path d="M${m+e} -4L${m-e} ${H+4}" stroke="#fff" stroke-width="${big?5:4}"/>${svLo(a,X[0],big?98:92,s)}${svLo(b,X[1],big?116:122,s)}</svg>`;
+  const W=big?400:214,H=214,P='#1CF18F',wk=x.fx?.wk??x.wk,y=big?163:158,f='style="font-family:var(--display)"';
+  const u=big?1:.62,m=W*(big?.68:.62),d=`M-6 ${y}H${m-62*u}l${9*u} ${-9*u}l${9*u} ${9*u}h${10*u}l${8*u} ${12*u}l${15*u} ${-46*u}l${16*u} ${66*u}l${11*u} ${-32*u}h${12*u}l${10*u} ${-11*u}l${10*u} ${11*u}H${W+6}`;
+  return `<svg class="sv" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="GFL Pulse, Week ${wk}"><defs><radialGradient id="pug" gradientUnits="userSpaceOnUse" cx="${m}" cy="${y-12}" r="${W*.72}"><stop offset="0" stop-color="#0C6B45"/><stop offset=".5" stop-color="#073524"/><stop offset="1" stop-color="#04130D"/></radialGradient><linearGradient id="pul" x1="0" x2="1" y1="0" y2="0" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="${P}" stop-opacity=".12"/><stop offset=".45" stop-color="${P}"/><stop offset="1" stop-color="${P}"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#pug)"/><path d="${d}" fill="none" stroke="${P}" stroke-width="${big?16:11}" stroke-linejoin="round" opacity=".13"/><path d="${d}" fill="none" stroke="url(#pul)" stroke-width="${big?5:3.6}" stroke-linejoin="round" stroke-linecap="round"/>
+    <g ${f} font-weight="900"><text x="${big?24:16}" y="${big?40:38}" font-size="${big?21:16}" letter-spacing=".08em" fill="${P}">GFL</text><text x="${W-(big?24:16)}" y="${big?40:38}" font-size="${big?21:16}" letter-spacing=".06em" text-anchor="end" fill="#FFFFFF">WEEK ${wk}</text><text x="${W/2}" y="${big?120:108}" text-anchor="middle" font-size="${big?92:70}" textLength="${big?352:182}" lengthAdjust="spacingAndGlyphs" fill="#FFFFFF">PULSE</text></g></svg>`;
 }
 /* ---------- GFL History: every few weeks, one question about the league's past. The cover hides the answer, the story gives it ---------- */
 const HIS_NAMES={BOS:'The team named after a lamp in a shop window',NYS:'The owner who counted the name vote himself',PHI:'The team that nobody ever named',BAL:'The fans who brought wrenches to a football game',ATL:'The team that was almost the Peaches',CLT:'The team named after a butterfly',MIA:'The team named after a boat won in a card game',DET:'The team named after the men who held the last streetcar',CHI:'The team that let the wind pick its name',DEN:'The drawing with one mountain too many',HOU:'The owner two leagues turned down',PHX:'The day a reporter fainted and a team got its name',LVH:'The team name that came down to a card game',GBL:'The team that was short a few fingers',LAS:'The team that settled for the water',SEA:'The team name that started as a boy’s joke',BUF:'The day cattle ran through football practice',CIN:'The night a big cat fell asleep on the 40-yard line',CLE:'The dog that bit two coaches and got a team named after him',PIT:'The thing in the front yard that nobody could move',IND:'The team that was almost the Machinists',JAX:'The team that owes its name to a closed reptile park',NAS:'The coach who was fired over a team name',KCT:'The storm that named a football team',DAL:'The owner who found his first players at rodeos',NYE:'The team named after leftover stationery',WAS:'The 900 letters that did not name this team',MIN:'The radio contest where nobody could talk',NOL:'The team named after a year of work that is over in a day',TBC:'The cannon at the bottom of the bay',LAC:'The team named after a prop from a movie nobody saw',SFF:'The day 14 players practiced on the wrong field'};
@@ -22454,7 +22456,7 @@ function storyArt(x,big){
 }
 const tagCls=t=>'t-'+tagName(t).toLowerCase().replace(/\s+/g,'-');
 /* kinds that told the same story share one name; the old names live on only in issues already printed */
-const TAG_NOW={'Rumor Mill':'Trade rumors','Trade request':'Trade rumors','The Receipts':'Game of the Week','On This Day':'GFL History','Where Are They Now?':'Big day','Front office':'Trade'};
+const TAG_NOW={'Catch-up':'GFL Pulse','Rumor Mill':'Trade rumors','Trade request':'Trade rumors','The Receipts':'Game of the Week','On This Day':'GFL History','Where Are They Now?':'Big day','Front office':'Trade'};
 function tagName(t){return TAG_NOW[t]||t||'';}
 function storyTeamColor(x){if(x.k==='hist')return '#25313F';const pm=x.pid!=null?G.players.find(p=>p.id===x.pid):null;const tid=x.k==='champ'&&(x.tids||[]).length?x.tids[0]:wireIssueTeam(x,pm)??x.tids?.[0];return tid!=null&&G.teams[tid]?T(tid).color:'#1C2430';}
 // Keep short score, record and rank pairs together without modifying filed
