@@ -443,7 +443,12 @@ main{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .jk .jk-p,.jk .jk-p:active{width:64px;height:64px;background:var(--ink);color:var(--surface)}
 .jk-v{display:flex;align-items:center;gap:4px}.jk-v button{width:44px;height:44px;color:var(--muted)}
 .jk :is(button,input):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-height:740px){.jk{padding:10px 14px 6px}.jk canvas{min-height:52px;flex-basis:52px}.jk-t{margin-top:4px}.jk #jkPos{margin-top:0}.jk .jk-p,.jk .jk-p:active{width:56px;height:56px}.jk-b{margin:-6px 0 0}.sheet-panel>.wrap:has(>.jk)>.adm .btn{min-height:58px}}
+.jk{flex:none;padding:12px 14px 6px;border-radius:16px}
+.jk canvas{flex:none;height:34px;min-height:0}
+.jk-r{display:flex;align-items:center;gap:8px;margin-top:6px}
+.jk-r .jk-t{flex:1;margin:0}.jk-t b{font-size:18px}.jk-t span{font-size:12.5px}
+.jk-r .jk-b{gap:2px;margin:0;flex:none}.jk-b button{width:44px;height:44px}.jk .jk-p,.jk .jk-p:active{width:44px;height:44px}
+.jk #jkPos{margin-top:0}.jk input[type=range]{height:28px}.jk-c{margin-top:-6px;font-size:11.5px}.jk-v{margin-top:-4px}
 .adm .btn small{font:400 12.5px var(--body);letter-spacing:0;text-transform:none;opacity:.75}
 .btn.st-cont{display:flex;align-items:center;gap:12px;background:var(--tc,#C1272D)!important;box-shadow:0 10px 30px -10px var(--tc,#C1272D)!important;text-transform:none;letter-spacing:0;text-align:left;padding:0 22px}
 .st-cont span{display:flex;flex-direction:column;font-size:17px;text-transform:uppercase;letter-spacing:.04em}
@@ -3287,7 +3292,6 @@ button,.row,.btn{touch-action:manipulation}
 .po-cv.seen .rc-l u{animation:none;transform:rotate(-40deg) scaleX(1)}
 .po-cv.seen .rc-w i{animation:rcpulse 2.6s ease-in-out infinite}
 /* ---- Retire from league: the front-office menu's third choice and its one question ---- */
-.adm .adm-rb{background:transparent;border-style:dashed}
 .adm-ret{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid var(--loss);background:color-mix(in srgb,var(--loss) 9%,var(--surface))}
 .adm-ret b{font-family:var(--display);font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
 .adm-ret span{font-size:13.5px;color:var(--muted)}
@@ -4439,6 +4443,8 @@ main:has(>.wb){padding-bottom:0}
 .pill.t-gm-change{background:#DB2777;color:#FFFFFF;box-shadow:none}
 .pill.t-front-office{background:#F9A8D4;color:#500724;box-shadow:none}
 .pill.t-league{background:#CBD5E1;color:#1E293B;box-shadow:none}
+.pill.t-cap-trouble{background:#F9A8D4;color:#500724;box-shadow:none}
+.pill.t-playoff-bubble{background:#0E7490;color:#FFFFFF;box-shadow:none}
 .pill.t-trade{background:#2563EB;color:#FFFFFF;box-shadow:none}
 .pill.t-trade-request{background:#93C5FD;color:#172554;box-shadow:none}
 .pill.t-signing{background:#4338CA;color:#FFFFFF;box-shadow:none}
@@ -4860,25 +4866,13 @@ main:has(>.wb){padding-bottom:0}
 .bub-line{display:flex;align-items:center;gap:8px;margin:9px 0 5px;font:800 11px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--ink)}
 .bub-line:before,.bub-line:after{content:"";flex:1;height:2px;background:var(--ink);opacity:.75}
 /* general manager rankings in Gridiron IQ */
-.gq-gmr{display:grid;grid-template-columns:20px 44px minmax(0,1fr) 40px;gap:9px;align-items:center;width:100%;padding:8px 7px;border:0;border-radius:8px;margin-top:5px;color:inherit;text-align:left;font:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 20%,transparent),transparent 70%)}
-.gq-gmr.me{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 45%,transparent)}
-.gq-gmr>i{font:800 17px/1 var(--display);font-style:normal;text-align:center;color:var(--muted)}
-.gq-gmr .gq-f{width:44px;height:44px}
-.gq-gmr .n{min-width:0;display:flex;flex-direction:column;gap:3px}
-.gq-gmr .n b{font-size:15px;line-height:1.15}
-.gq-gmr .n small{font-size:12px;color:var(--muted);line-height:1.25}
-.gq-gmr>em{font:800 22px/1 var(--display);font-style:normal;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-variant-numeric:tabular-nums}
-.gq-gmr>em small{font:700 11px/1 var(--body)}.gq-gmr>em .u{color:var(--win)}.gq-gmr>em .d{color:var(--loss)}
-.gq-gmp{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:5px;margin-top:2px}
-.gq-gmp span{display:block;height:5px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--ink) 13%,transparent)}
-.gq-gmp span i{display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--tc) 60%,var(--ink))}
-.gq-gmk{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:5px;margin:8px 56px 2px 89px;font:600 11px/1.2 var(--body);color:var(--muted)}
-.gq-gmg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
-.gq-gmg button{display:grid;grid-template-columns:18px 22px minmax(0,1fr) auto;gap:5px;align-items:center;padding:4px 2px;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.gq-gmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 6px}
+.gq-gmg button{display:grid;grid-template-columns:17px 24px minmax(0,1fr) 34px;gap:5px;align-items:center;padding:3px 4px 3px 1px;border:0;background:none;color:inherit;font:inherit;text-align:left;min-width:0}
+.gq-gmg .gq-f{width:34px;height:34px}
 .gq-gmg button.me{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 45%,transparent);border-radius:6px}
 .gq-gmg i{font:700 12px/1 var(--display);font-style:normal;color:var(--muted);text-align:right}
-.gq-gmg .badge{width:22px;height:22px}
-.gq-gmg b{font:800 13px/1 var(--display)}.gq-gmg em{font:700 13px/1 var(--display);font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.gq-gmg .badge{width:24px;height:24px}
+.gq-gmg b{font:800 13px/1 var(--display)}
 /* Gridiron IQ: the print edition. Theme-driven, no hover required. */
 .gq-card{font-variant-numeric:tabular-nums}
 .gq-card .gq-n b,.gq-card .gq-t b{white-space:normal;overflow-wrap:anywhere;overflow:visible;text-wrap:balance}
@@ -12436,7 +12430,10 @@ const possT=t=>{const n=cn(t);return /s$/.test(n)?n+"'":n+"'s";};
    the text test suite fails if a slip gets through. */
 function fixTxt(s){if(typeof s!=='string'||!s)return s;
   return s.replace(/\s+([.,;:!?])(?!\d)/g,'$1').replace(/([.!?])\s*\.(?!\.)/g,'$1').replace(/,\s*\./g,'.').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').replace(/^\s*[.,;:]\s*/,'').trim();}
-function dropWeekly9(){if(!G||!G.weekly&&!G.recaps?.some(r=>r.stories?.some(z=>/^gw(?:follow|result)$/.test(z.k))))return;delete G.weekly;for(const r of [...(G.recaps||[])])if(r.stories)r.stories=r.stories.filter(z=>!/^gw(?:follow|result)$/.test(z.k));for(const p of G.players){delete p.conductLog;delete p.gwAcq;delete p.gwDraftGM;}}
+const TAG9={'Trade fallout':'Trade',Bargain:'Signing'};
+function tags9(){for(const x of [...(G?.recaps||[]).flatMap(q=>q.stories||[]),...(G?.offNews||[])])if(x&&TAG9[x.tag])x.tag=TAG9[x.tag];}
+function gmOld9(){const st=G?.ppi?.st;if(!st?.gq||!st.gq.includes('gq-gmk')||!G.ppi.gmr)return;const d=document.createElement('template');d.innerHTML=st.gq;const g=d.content.querySelector('.gq-gmg');if(!g)return;d.content.querySelectorAll('.gq-gmk,.gq-gmr,.gq-gmg~.gq-gap,.gq-gap:has(+.gq-gmr),.gq-gap:has(~.gq-gmg)').forEach(e=>e.remove());g.outerHTML=gmList9(G.ppi.gmr);st.gq=d.innerHTML;}
+function dropWeekly9(){tags9();try{gmOld9();}catch(e){softErr('gmOld9',e);}if(!G||!G.weekly&&!G.recaps?.some(r=>r.stories?.some(z=>/^gw(?:follow|result)$/.test(z.k))))return;delete G.weekly;for(const r of [...(G.recaps||[])])if(r.stories)r.stories=r.stories.filter(z=>!/^gw(?:follow|result)$/.test(z.k));for(const p of G.players){delete p.conductLog;delete p.gwAcq;delete p.gwDraftGM;}}
 function cleanStory(x){
   if(!x||x._c)return x;
   try{
@@ -16054,7 +16051,7 @@ function savvyStory(e){
     w&&endNew(join)?possN(w.n)+' contract runs through '+endNew(join)+', giving '+A+' '+plzW(join.yrs,'season')+' at '+w.pos+'.':w?A+' '+vb(W,'adds','add')+' '+aRated(w.ovr)+' '+roleIn+' in '+w.n+'.':N+' took '+wireAssets(got)+' in return.','The exchange',false]]
  ])();
  const money=fromPay||change<4?'':net>0?A+' '+vb(W,'clears','clear')+' '+moneyW(net)+' a year in salary.':A+' '+vb(W,'adds','add')+' '+moneyW(-net)+' a year in salary.';
-  return mkStory({k:'fo',foKind:'trade',shortH:prize?cn(T(prize.sell))+' '+vb(T(prize.sell),'trades','trade')+' '+tr_lastName(prize.star)+' for picks':null,nrHeads:{lead:fork,other:prize?'The rest of the deal':'The cost in '+W.city},tx:e.tx,tag:'Trade fallout',s:46+Math.min(20,e.net/40)+(sameDiv?6:0),h,dek:prize?prize.dek:!outgoing&&incoming&&!gaveP.length?B+' sent '+wireAssets(got)+' to '+A+' for no players or picks.':A+' sent '+wireAssets(gave)+' to '+B+' for '+wireAssets(got)+'.',
+  return mkStory({k:'fo',foKind:'trade',shortH:prize?cn(T(prize.sell))+' '+vb(T(prize.sell),'trades','trade')+' '+tr_lastName(prize.star)+' for picks':null,nrHeads:{lead:fork,other:prize?'The rest of the deal':'The cost in '+W.city},tx:e.tx,tag:'Trade',s:46+Math.min(20,e.net/40)+(sameDiv?6:0),h,dek:prize?prize.dek:!outgoing&&incoming&&!gaveP.length?B+' sent '+wireAssets(got)+' to '+A+' for no players or picks.':A+' sent '+wireAssets(gave)+' to '+B+' for '+wireAssets(got)+'.',
     body:[['lead',lead],['other',prize?[prize.money,prize.extra,prize.rest].filter(Boolean).join(' '):money]],quotes:[],facts:[['GM',Wg.l],['Trade grade','A']],tids:[W.id,L.id],act:'gm',v:Wg.id});}
 function wireFit(p,t){
   const n=POS[p.pos].start,at=roster(t.id).filter(q=>q.id!==p.id&&q.pos===p.pos&&q.yrs>0&&!out(q)).sort((a,b)=>b.ovr-a.ovr),q=at[n-1];
@@ -16071,7 +16068,7 @@ function stealStory(e){
   const p=G.players.find(q=>q.id===e.pid),t=T(e.tid),g=gmOf(e.tid);if(!p||!g)return null;
   const mk=e.market||askSalary(p),cheap=e.amt<=mk*.85,diff=r2(mk-e.amt),paid=G.players.filter(q=>q.id!==p.id&&q.tid!=null&&q.pos===p.pos&&q.yrs>0&&q.salary>e.amt&&q.ovr<=p.ovr).length;
   const report=pressTender(p,t,e.amt,e.yrs,null,!cheap&&!!wireSeasonLine(p));const value=nrOffice('bargain',p.id,[['discount',92,cheap,'Below the market'],['peers',80,paid,'The price at '+p.pos],['fit',55,true,'The opening in '+t.city]]);
-  return mkStory({k:'fo',foKind:'bargain',nrHeads:{lead:value,fit:'The depth chart'},desk:{rows:report.rows,pos:p.pos},tag:'Bargain',s:46+(p.ovr-74)+Math.min(15,Math.max(0,diff))+(e.tid===G.user?12:0),h:cheap?fname(p)+' signs in '+t.city+' at '+Math.round((1-e.amt/mk)*100)+'% below market estimate':gmName(g)+' signs '+p.age+'-year-old '+posW(p.pos)+' '+fname(p),
+  return mkStory({k:'fo',foKind:'bargain',nrHeads:{lead:value,fit:'The depth chart'},desk:{rows:report.rows,pos:p.pos},tag:'Signing',s:46+(p.ovr-74)+Math.min(15,Math.max(0,diff))+(e.tid===G.user?12:0),h:cheap?fname(p)+' signs in '+t.city+' at '+Math.round((1-e.amt/mk)*100)+'% below market estimate':gmName(g)+' signs '+p.age+'-year-old '+posW(p.pos)+' '+fname(p),
     dek:plzW(e.yrs,'year').replace(/^./,c=>c.toUpperCase())+', '+moneyW(e.amt*e.yrs)+' in all. '+cn(t)+' '+vb(t,'has','have')+' '+wireMoney(capRoom(t.id))+'.',
     body:[['lead',cheap?cn(t)+' signed '+p.l+' for '+moneyW(e.amt)+' a season. At that price, the club pays '+moneyW(diff)+' less per year than the Wire projected.':(wireSeasonLine(p)?wireSeasonLine(p)+' '+cn(t)+' signed the '+posW(p.pos)+' for '+plzW(e.yrs,'year')+'.':cn(t)+' committed '+plzW(e.yrs,'year')+' to '+fname(p)+', who is '+p.age+'.')],['val',paid?cap1(plzW(paid,'other '+posW(p.pos),'other '+posWs(p.pos)))+' '+(paid===1?'earns':'earn')+' more without a higher rating.':'The Wire’s estimate for '+possN(p.l)+' position, age and rating: '+moneyW(mk)+' a season.'],['fit',wireFit(p,t)],['val',report.context],['fit',report.whole]],quotes:[],
     facts:[['Contract',moneyW(e.amt)+' × '+e.yrs],['Market value',moneyW(mk)],['OVR',p.ovr]],pid:p.id,ptid:t.id,tids:[t.id],act:'player',v:p.id});}
@@ -21170,6 +21167,8 @@ function wireIqNewSigning(z,p,y){
 /* ---------- GM rankings: how all thirty-two front offices grade going into the season ----------
    Wins against expectation over his last three seasons 40, players signed or traded for 25, draft picks 20, cap room 15.
    A GM with no seasons behind him is graded on his rating until he has a record. */
+/* every general manager, best to worst: rank, club, face */
+const gmList9=ids=>`<div class="gq-gmg">${ids.map((id,i)=>{const g=gmById(id),t=g&&G.teams[g.tid];return t?`<button type="button" class="${t.id===G.user?'me':''}" data-act="gm" data-v="${g.id}" aria-label="No. ${i+1}, ${gmName(g)}, ${cn(t)}"><i>${i+1}</i>${badge(t,'sm')}<b>${t.abbr}</b><span class="gq-f">${faceSVG(gmFaceObj(g))}</span></button>`:'';}).join('')}</div>`;
 function gmRankings(){
   const now=G.year,exp=rd=>74-3*(rd||6),first=[];
   const R=G.teams.map(t=>{
@@ -21518,16 +21517,9 @@ function giqBuild(){
   /* ---- GM rankings: in every issue ---- */
   let gmr=null;const gmPrev=G.ppi?.y===y-1?G.ppi.gmr:G.ppi?.y===y?G.ppi.gmp:null;
   try{const Q=gmRankings();if(Q){
-    const {R,rook}=Q,lab=rook?['Rating','Cap room']:['Winning','Moves','Draft','Cap room'],parts=z=>rook?[z.p[0],z.p[3]]:z.p;gmr=R.map(z=>z.g.id);
-    const mv=(z,i)=>{const j=gmPrev?gmPrev.indexOf(z.g.id):-1,d=j<0?0:j-i;return d?`<small class="${d>0?'u':'d'}">${d>0?'▲':'▼'} ${Math.abs(d)}</small>`:'';},yrs=z=>{const w=z.Y.reduce((a,q)=>a+q.w,0),l=z.Y.reduce((a,q)=>a+q.l,0);return z.n?`${w}–${l} ${z.n===1?'last year':'in '+numW(z.n)+' years'}`:'First year';};
-    const row=(z,i)=>`<button type="button" class="gq-gmr${z.t.id===u?' me':''}" data-act="gm" data-v="${z.g.id}" style="--tc:${fxCol(z.t)}"><i>${i+1}</i><span class="gq-f">${faceSVG(gmFaceObj(z.g))}</span><span class="n"><b>${gmName(z.g)}</b><small>${cn(z.t)}${rook?'':' · '+yrs(z)}</small><span class="gq-gmp" style="--k:${lab.length}">${parts(z).map(v=>`<span><i style="width:${Math.max(3,Math.round(v))}%"></i></span>`).join('')}</span></span><em>${z.sc}${mv(z,i)}</em></button>`;
-    const me=R.findIndex(z=>z.t.id===u),show=R.slice(0,5).map(row).join('')+(me>=5?`<div class="gq-gap">• • •</div>${row(R[me],me)}`:'');
-    const grid=`<div class="gq-gmg">${R.map((z,i)=>i<5?'':`<button type="button" class="${z.t.id===u?'me':''}" data-act="gm" data-v="${z.g.id}" aria-label="No. ${i+1}, ${gmName(z.g)}, ${cn(z.t)}, ${z.sc}"><i>${i+1}</i>${badge(z.t,'sm')}<b>${z.t.abbr}</b><em>${z.sc}</em></button>`).join('')}</div>`;
-    const A=R[0],B=R[1],Me=R[me],deal=z=>{const b=z.best;if(!b||b.v<=0)return '';const p=b.p,L=z.g.l;return b.how==='drafted'?`${z.t.id===u?'Your':L+'’s'} best pick on the roster is ${posW(p.pos)} ${fname(p)}, ${an(ordW(p.org.rd)+'-round')} pick in ${p.org.y} who is now rated ${p.ovr}.`:`${z.t.id===u?'Your':L+'’s'} best move was adding ${posW(p.pos)} ${fname(p)}, who is rated ${p.ovr} and makes ${moneyW(p.salary)} a year.`;};
-    const weak=z=>{const k=z.p.map((v,i)=>[v,i]).filter(q=>!rook||q[1]===0||q[1]===3).sort((a,b)=>a[0]-b[0])[0];return k[0]<35?['The weak spot is winning: '+(z.Y.length?'the record trails what the roster should have done.':'there is no record yet.'),'The weak spot is outside help: few signings or trades have paid off.','The weak spot is the draft: the picks have not turned into good players yet.',`The weak spot is money, with ${moneyW(capRoom(z.t.id))} in cap room.`][k[1]]:'';};
-    const say=rook?`Nobody has a record yet, so the first list of the year goes by each general manager’s rating and the cap room he has to work with. ${gmName(A.g)} of ${iqName(A.t)} is on top at ${A.sc}, with ${gmName(B.g)} of ${iqName(B.t)} next at ${B.sc}. ${me===0?'That makes you the one to catch.':`You start at No. ${me+1}.`}`:
-      `${me===0?'You lead':gmName(A.g)+' of '+iqName(A.t)+' leads'} our list at ${A.sc}, ahead of ${me===1?'you':gmName(B.g)+' of '+iqName(B.t)} at ${B.sc}. ${deal(A)}${me>0?`</p><p>You rank No. ${me+1}.${me>1?' '+deal(Me):''}`:''} ${weak(me>=0?Me:A).replace('The weak','Your weak')}`.replace(/\s+/g,' ').trim();
-    M.gms=sec('The GM rankings',`All ${R.length} general managers`,`<div class="gq-gmk" style="--k:${lab.length}">${lab.map(q=>`<span>${q}</span>`).join('')}</div>${show}${grid}`,say);
+    const {R}=Q;gmr=R.map(z=>z.g.id);const me=R.findIndex(z=>z.t.id===u),was=gmPrev?gmPrev.indexOf(R[me]?.g.id):-1,d=was<0?0:was-me;
+    const say=(me===0?'You are the best general manager in the league, by our count. '+gmName(R[1].g)+' of '+iqName(R[1].t)+' is next.':gmName(R[0].g)+' of '+iqName(R[0].t)+' is the best general manager in the league, by our count. You are No. '+(me+1)+(d?', '+(d>0?'up':'down')+' from No. '+(was+1)+' a year ago':'')+'.');
+    M.gms=sec('The GM rankings','Best to worst',gmList9(gmr),me<0?'':say);
   }}catch(e){softErr('gmRankings',e);}
 
   /* ---- Assemble this year's edition: strong anti-repeat rotation across seasons ---- */
@@ -21627,13 +21619,13 @@ function ppiStory(){
   if(G.user==null||G.user<0||!G.teams[G.user])return null;
   /* the issue runs as the headliner of the final roster week; it stays live through that week, then is rebuilt once at kickoff and frozen */
   const reopen=G.ppi&&G.ppi.y===G.year&&(G.phase==='final'||G.ppi.ph==='final'&&G.phase==='regular'&&G.week===0&&!G.sched.some(w=>w.some(g=>g.played)));
-  if(!reopen&&G.ppi&&G.ppi.y===G.year&&G.ppi.st&&((G.ppi.v===15)||(G.week>0||G.phase!=='regular'||UI.live||G.sched.some(w=>w.some(g=>g.played))||(G.tx||[]).some(z=>z.y===G.year&&z.ph==='regular'))))return G.ppi.st;
+  if(!reopen&&G.ppi&&G.ppi.y===G.year&&G.ppi.st&&((G.ppi.v===16)||(G.week>0||G.phase!=='regular'||UI.live||G.sched.some(w=>w.some(g=>g.played))||(G.tx||[]).some(z=>z.y===G.year&&z.ph==='regular'))))return G.ppi.st;
   if(G.phase==='final'&&!G.nextSched)return null;
   let B;if(G.phase==='final'){const keep=G.sched;G.sched=G.nextSched;try{B=cached(giqBuild);}finally{G.sched=keep;}}else B=cached(giqBuild);
   GIQ_C={y:G.year,html:B.html,fav:B.fav3};
   const st={id:900000+G.year,k:'giq',tag:'Gridiron IQ',s:95,y:G.year,wk:1,by:'The Gridiron IQ desk',h:B.head,dek:B.dek,body:B.body,facts:B.facts,tids:[G.user],act:null,gq:B.html};   /* the issue keeps its own page, so reopening it later (or after a reload) shows the preseason numbers, not today's */
   const off=!!(G.ppi&&G.ppi.y===G.year&&G.ppi.off)||G.phase==='final';
-  G.ppi={y:G.year,v:15,st,segs:B.segs,prev:B.prev,gmr:B.gmr,gmp:B.gmp,off,ph:G.phase==='final'?'final':undefined};return st;
+  G.ppi={y:G.year,v:16,st,segs:B.segs,prev:B.prev,gmr:B.gmr,gmp:B.gmp,off,ph:G.phase==='final'?'final':undefined};return st;
 }
 function giqFav(){try{if(!GIQ_C||GIQ_C.y!==G.year){const b=cached(giqBuild);GIQ_C={y:G.year,html:b.html,fav:b.fav3};}return GIQ_C.fav||null;}catch(e){return null;}}
 function iqAgeCrests(raw){
@@ -22906,7 +22898,7 @@ const vivid=x=>{let v=[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)/255);const hx=v
     },
     /* what he costs next to the men he outplays */
     bargain(C){
-      const p=C.p;if(!p||!p.salary||p.ovr<74||!G.teams[p.tid])return null;const k=G.players.filter(q=>q.pos===p.pos&&q.tid>=0&&q.id!==p.id),more=k.filter(q=>q.salary>p.salary),less=more.filter(q=>q.ovr<p.ovr).sort((a,b)=>b.salary-a.salary);
+      const p=C.p;if(!p||!p.salary||p.ovr<74||!G.teams[p.tid])return null;const k=G.players.filter(q=>q.pos===p.pos&&q.tid!=null&&G.teams[q.tid]&&q.id!==p.id),more=k.filter(q=>q.salary>p.salary),less=more.filter(q=>q.ovr<p.ovr).sort((a,b)=>b.salary-a.salary);
       if(less.length<8)return null;const q=less[0];
       return {s:58+Math.min(28,less.length),h:'What he costs',p:['There are '+N(less.length)+' '+posWs(p.pos)+' in the league who make more than '+fname(p)+' and are rated lower. The best paid of them is '+fname(q)+' of '+nm(T(q.tid))+', at '+money(q.salary)+' a year. '+p.l+' makes '+money(p.salary)+(p.yrs>0?', and his deal has '+(p.yrs===1?'one year':W(p.yrs)+' years')+' on it.':'.')],art:list('Pay and rating',[q,...less.slice(1,3)].map(z=>({t:T(z.tid),a:fname(z),b:money(z.salary)+' a year',v:z.ovr,u:'OVR',pid:z.id})).concat({t:T(p.tid),a:fname(p),b:money(p.salary)+' a year',v:p.ovr,u:'OVR',on:1,pid:p.id}))};
     },
@@ -22975,10 +22967,6 @@ const vivid=x=>{let v=[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)/255);const hx=v
     if(r){q.rec={w:r.w,l:r.l};let k=0;for(const z of r.g.slice().reverse()){if(!k)k=z.won?1:-1;else if(z.won===k>0)k+=k>0?1:-1;else break;}q.st=k;if(C.p&&C.p.tid===C.t){const S=ARC_K[C.p.pos];q.tot=S?(I.by.get(C.p.id)||[]).reduce((a,z)=>a+(z.t===C.t?z.s[S[0]]||0:0),0):0;q.both9=(I.by.get(C.p.id)||[]).some(z=>z.t!==C.t);q.gp9=(I.by.get(C.p.id)||[]).filter(z=>z.t===C.t).length;}q.left=Math.max(0,G.sched.length-I.w);}
     return q;
   }
-  const inK=(...a)=>q=>a.includes(q.x.k),man9=['inj','trade','sign','resigned','retire','release','perf','fo','draftgrades','mill','req','race','mile','record','sus'];
-  const ALMK={series:q=>!!(q.g||q.next)||['gbpreview','popreview','champ','porecap'].includes(q.x.k),playoffs:q=>!!(q.g||q.next)||['gbpreview','popreview','champ','porecap'].includes(q.x.k),comeback:()=>1,day:inK('perf','record','upset','comeback','mile'),versus:q=>q.x.k!=='trade',score:()=>1,margin:inK('upset','perf','champ','record'),weather:()=>1,road:()=>1,
-    drought:inK('hotseat','coach','streak','clinch','gotw','upset','po','popreview','porecap','gbpreview','mill','fo','sign','trade'),champs:inK('hotseat','coach','clinch','gotw','streak','po','popreview','gbpreview','porecap','upset','mill'),decades:inK('hotseat','coach','streak','mill','po','clinch'),start:inK('gotw','race','streak','clinch','hotseat','upset'),run:inK('streak','hotseat','upset'),
-    great:inK(...man9),season:inK('race','perf','inj','resigned','mile','record'),rookie:inK('rookies','perf','sign'),both:inK('trade','fo','sign'),today:inK('sus','fo','mill','perf','streak','receipts','race','inj','req','hotseat'),then:inK('hotseat','coach','streak','mill','sign','resigned','fo','clinch','trade','req','release'),draft:inK('inj','trade','sign','resigned','release','perf','draftgrades','mill','req','race','fo','sus'),favorite:()=>1,title:()=>1,fill:inK('inj','sus'),career:inK(...man9),deal:inK('trade','mill','fo','hotseat','req','coach'),slot:inK('rookies','draftgrades','dtrade','perf','sign','trade','release'),climb:inK('perf','mile','retire','record','race','resigned','sign','trade','inj'),mvp:inK('race','awards'),exes:inK('perf','upset','comeback','record','mile'),roy:inK('rookies'),leaders:inK('race','perf','record','resigned','sign')};
   const almU=C=>({say:(k,a)=>say(C,k,a),titles:(t,y)=>titleArt(t,y),list,bars,final,table:(t,h,rows)=>h?g2Table(t,h.map(a=>g2A(T(a))),rows):''});
   const CITY_ST_N=tid=>({MA:'Massachusetts',MD:'Maryland',FL:'Florida',MI:'Michigan',IL:'Illinois',CO:'Colorado',TX:'Texas',AZ:'Arizona',NV:'Nevada',WI:'Wisconsin',CA:'California',WA:'Washington',NY:'New York',OH:'Ohio',PA:'Pennsylvania',IN:'Indiana',TN:'Tennessee',MO:'Missouri',GA:'Georgia',NC:'North Carolina',LA:'Louisiana',MN:'Minnesota',DC:'Washington'})[CITY_ST[T(tid).city]]||T(tid).city;
   /* ===== world ===== */
@@ -23019,7 +23007,7 @@ const vivid=x=>{let v=[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)/255);const hx=v
     return cap1(t.replace(/\bin \{T\}/g,'in '+city).replace(/\{T\} fans/g,cn(tm)+' fans').replace(/last great \{T\}/,'last great '+cn(tm)).replace(/\{T\}’s/g,nm(tm)+(pl?'’':'’s')).replace(/\{T\} (has|knows|remembers|picks|plays)\b/g,(m,v)=>nm(tm)+' '+V(v)).replace(/\{T\}/g,nm(tm)).replace(/\{O\}/g,C.o!=null?nm(T(C.o)):'').replace(/\{L\}/g,C.p?C.p.l:'').replace(/\{ps\}/g,C.p?posWs(C.p.pos):'').replace(/\{po\}/g,C.p?posW(C.p.pos):'').replace(/\{G\}/g,lgOf(tm)));
   }
   /* ===== choosing ===== */
-  const SKIP=new Set(['choice','giq','race0','scorigami0']),BIG={gotw:3,champ:3,gbpreview:3,porecap:2,popreview:2,awards:2,trade:2,perf:3,upset:3,comeback:3,record:3,retire:3,race:2,hotseat:2,streak:2,clinch:2,inj:2,rookies:2};
+  const SKIP=new Set(['choice','giq','race0','scorigami0']),BIG={gotw:2,champ:2,gbpreview:3,retire:2,hotseat:2,streak:2,clinch:2,race:2};
   /* a man who has left the game is still somebody: his Hall plaque, his place in the book, or his name in the kept seasons */
   function gone9(id){const h=(G.hof||[]).find(z=>z.p?.id===id)?.p;if(h)return {...h,tid:null,ret:1};const w=PAST.who(id);return w&&w.f?{id,f:w.f,l:w.l,pos:w.pos,age:35,tid:null,ret:1,hist:[],ovr:0}:null;}
   function ctx(x){
@@ -23033,14 +23021,29 @@ const vivid=x=>{let v=[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)/255);const hx=v
     C.I=at&&x.y===G.year&&at.w>0?ix(at.w):null;C.lost=x.k==='streak'&&/los|skid|slid|straight defeat/i.test((x.h||'')+(x.dek||''))||C.g&&C.t!=null&&C.g.w!==C.t;
     return C;
   }
-  const memOK=(C,k)=>(k==='day'&&C.x.k==='record'?false:{behind:1,ball:1,day:1}[k]?!!C.g:k==='faced'?!!(C.g||C.next):k==='bargain'?['perf','race','record','mile','rookies'].includes(C.x.k):k==='passed'||k==='school'?!!C.p&&!['release'].includes(C.x.k):k==='pace'?['perf','race','record','rookies'].includes(C.x.k):k==='without'?['inj','sus','race','perf'].includes(C.x.k):k==='boss'?['hotseat','coach'].includes(C.x.k):['close','quarters','lastyear','ahead','left'].includes(k)?['streak','hotseat','clinch','upset','comeback','gotw','race','mill','req','po','porecap','popreview','champ','gbpreview'].includes(C.x.k):true);
+  /* where each add-on belongs. Nothing else gets one: a story is allowed to be short */
+  const REL=(o=>{const m={};for(const k in o)m[k]=new Set(o[k].split(' '));return m;})({
+    'A.series':'gotw gbpreview','A.playoffs':'gotw gbpreview','A.road':'upset','A.comeback':'comeback','A.day':'perf record','A.versus':'perf','A.exes':'perf','A.margin':'champ',
+    'A.drought':'clinch streak hotseat coach gbpreview','A.champs':'clinch streak gbpreview','A.decades':'clinch','A.start':'streak hotseat gotw clinch','A.run':'streak',
+    'A.great':'retire resigned mile','A.season':'race record','A.climb':'mile retire record','A.career':'retire resigned','A.draft':'retire draftgrades','A.slot':'rookies draftgrades dtrade','A.rookie':'rookies','A.roy':'rookies','A.mvp':'race awards','A.leaders':'race',
+    'A.favorite':'gbpreview champ','A.title':'champ','A.fill':'inj','A.deal':'trade',
+    'M.behind':'comeback','M.ball':'upset comeback','M.day':'perf','M.close':'streak hotseat bubble','M.quarters':'streak hotseat','M.lastyear':'streak hotseat clinch','M.ahead':'streak hotseat bubble','M.left':'gotw clinch gbpreview popreview','M.passed':'race awards rookies retire','M.bargain':'trade sign resigned mill req','M.faced':'gotw gbpreview','M.pace':'race record perf','M.without':'inj sus','M.boss':'hotseat coach',
+    R:'gotw gbpreview',P:'mile retire rookies'});
+  function relOK(C,key){
+    const k=C.x.k,a=key.split('.');
+    if(a[0]==='A'||a[0]==='M'){if(!REL[a[0]+'.'+a[1]]?.has(k))return false;return !(C.lost&&k==='streak'&&/^A\.(champs|drought)$/.test(key));}
+    if(a[0]==='R'||a[0]==='P')return REL[a[0]].has(k);
+    if(a[0]==='K')return k==='inj'&&/^inj:(?!any)/.test(a[1]||'');   /* what the injury is, in the story about the injury */
+    const h=k==='gotw'&&C.next&&!C.next.neutral?T(C.next.h):null;      /* the building the big game is played in */
+    return !!h&&club(a[0])?.id===h.id&&/^(home|habit|voice|fans|snow|rain|fog|wind|heat|cold)/.test(a[1]||'');
+  }
   function plan(x){
     if(Array.isArray(x.lo))return x.lo;
     const C=ctx(x),n=BIG[x.k]||1,U=G.loU||(G.loU={}),keep=[];
     const fresh=k=>{const y=U[k];return y==null?0:C.x.y-y>=3?8:C.x.y===y?1e3:30-(C.x.y-y)*8;};
-    const M=[];for(const k in MEM)if(memOK(C,k)){const e=wireTry(()=>MEM[k](C));if(e){const cnt=U['m'+k+x.y]||0,own=['close','quarters','lastyear','ahead','left','boss','passed','school','bargain','without'].includes(k)&&U['m'+k+x.y+'|'+(C.p&&['passed','school','bargain','without'].includes(k)?'p'+C.p.id:C.t)];if(!own)M.push({key:'M.'+k,s:e.s-cnt*(k==='faced'?4:1.5)});}}
-    const Wd=worldFor(C).map(e=>({key:e.key,s:e.s-fresh(e.key)+(hash(x.id+e.key)%9)}));
-    const A=[],Q=almFor(C),QU=almU(C),MANK=['season','great','draft','career','versus','day','rookie','slot','climb','exes','leaders'],PAIR=['series','both','playoffs','road'],SLOW=['champs','decades','drought','fill','great','title','draft'],ownK=k=>'a'+k+(SLOW.includes(k)?'':x.y)+'|'+(MANK.includes(k)&&C.p?'p'+C.p.id:[C.t,PAIR.includes(k)?C.o:''].join('-'));for(const k in PAST.F)if(ALMK[k]?.(Q)){const e=wireTry(()=>PAST.F[k](Q,QU));if(e&&!(U[ownK(k)]&&(k==='draft'||!SLOW.includes(k)||x.y-U[ownK(k)]<3)))A.push({key:'A.'+k,s:e.s-(U['a'+k+x.y]||0)*1.1+(hash(x.id+k)%7)});}
+    const M=[];for(const k in MEM)if(relOK(C,'M.'+k)){const e=wireTry(()=>MEM[k](C));if(e){const cnt=U['m'+k+x.y]||0,own=['close','quarters','lastyear','ahead','left','boss','passed','school','bargain','without'].includes(k)&&U['m'+k+x.y+'|'+(C.p&&['passed','school','bargain','without'].includes(k)?'p'+C.p.id:C.t)];if(!own)M.push({key:'M.'+k,s:e.s-cnt*(k==='faced'?4:1.5)});}}
+    const Wd=worldFor(C).filter(e=>relOK(C,e.key)).map(e=>({key:e.key,s:e.s-fresh(e.key)+(hash(x.id+e.key)%9)}));
+    const A=[],Q=almFor(C),QU=almU(C),MANK=['season','great','draft','career','versus','day','rookie','slot','climb','exes','leaders'],PAIR=['series','both','playoffs','road'],SLOW=['champs','decades','drought','fill','great','title','draft'],ownK=k=>'a'+k+(SLOW.includes(k)?'':x.y)+'|'+(MANK.includes(k)&&C.p?'p'+C.p.id:[C.t,PAIR.includes(k)?C.o:''].join('-'));for(const k in PAST.F)if(relOK(C,'A.'+k)){const e=wireTry(()=>PAST.F[k](Q,QU));if(e&&!(U[ownK(k)]&&(k==='draft'||!SLOW.includes(k)||x.y-U[ownK(k)]<3)))A.push({key:'A.'+k,s:e.s-(U['a'+k+x.y]||0)*1.1+(hash(x.id+k)%7)});}
     A.sort((a,b)=>b.s-a.s);
     M.sort((a,b)=>b.s-a.s);Wd.sort((a,b)=>b.s-a.s);
     const take=(L,m)=>{for(const e of L){if(keep.length>=m||e.s<30)break;if(keep.includes(e.key)||e.key==='M.faced'&&keep.includes('A.exes')||e.key==='M.passed'&&keep.includes('A.draft'))continue;const g=e.key.split('.')[0];if(g!=='M'&&keep.some(k=>k.split('.')[0]===g))continue;keep.push(e.key);}};
@@ -23051,7 +23054,7 @@ const vivid=x=>{let v=[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)/255);const hx=v
     for(const k of keep){if(k.startsWith('A.')){const f=k.slice(2),q='a'+f+x.y;U[q]=(U[q]||0)+1;U[ownK(f)]=x.y;}else if(k.startsWith('M.')){const q=k.slice(2);U['m'+q+x.y]=(U['m'+q+x.y]||0)+1;U['m'+q+x.y+'|'+C.t]=1;if(C.p)U['m'+q+x.y+'|p'+C.p.id]=1;}else U[k]=x.y;}
     loreTold(keep);x.lo=keep;try{saveSoon();}catch(e){softErr('lore save',e);}return keep;
   }
-  function parts(x){const C=ctx(x),keys=plan(x).filter((k,i,L)=>!(k==='M.day'&&x.k==='record'||k==='M.faced'&&L.includes('A.exes')||k==='M.passed'&&L.includes('A.draft')||k==='A.today'&&!x.wk)),wd=keys.some(k=>!/^[AM]\./.test(k))?worldFor(C):[];return keys.map(k=>{const e=part9(C,k,wd);const T9=t=>typeof t==='string'?t.replace(/(\d+[–-]\d+) OT (over|against)/g,'$1 in overtime $2').replace(/([a-z]s)['’]s\b/g,'$1’'):t;return e&&{...e,h:T9(e.h),p:(e.p||[]).map(T9),key:k};}).filter(Boolean);}
+  function parts(x){const C=ctx(x),keys=plan(x).filter((k,i,L)=>relOK(C,k)&&!(k==='M.day'&&x.k==='record'||k==='M.faced'&&L.includes('A.exes')||k==='M.passed'&&L.includes('A.draft')||k==='A.today'&&!x.wk)),wd=keys.some(k=>!/^[AM]\./.test(k))?worldFor(C):[];return keys.map(k=>{const e=part9(C,k,wd);const T9=t=>typeof t==='string'?t.replace(/(\d+[–-]\d+) OT (over|against)/g,'$1 in overtime $2').replace(/([a-z]s)['’]s\b/g,'$1’'):t;return e&&{...e,h:T9(e.h),p:(e.p||[]).map(T9),key:k};}).filter(Boolean);}
   function part9(C,k,wd){if(k.startsWith('A.'))return wireTry(()=>PAST.F[k.slice(2)](almFor(C),almU(C)))||null;if(k.startsWith('M.')){return wireTry(()=>MEM[k.slice(2)](C))||null;}const e=wd.find(z=>z.key===k);if(!e)return null;const b=wireTry(()=>bridge(C,e));return b?{...e,p:[b+' '+e.p[0],...e.p.slice(1)]}:e;}
   function source(x){const L=[G.gotw?.s1,G.ppi?.st,...(G.offNews||[]),...(G.recaps||[]).flatMap(ed=>ed.stories||[])].filter(z=>z&&z.id===x.id&&z.y===x.y);if(L.length<2)return L[0]||null;const n=z=>['k','wk','ph','gid','pid','tx'].filter(k=>(z[k]??null)===(x[k]??null)).length*2+(fixTxt(z.h)===x.h||z.h===x.h?3:0);return L.sort((a,b)=>n(b)-n(a))[0];}
   /* a background section with no picture of its own gets one from the season it was filed in: the first of these the story does not already show */
@@ -27904,7 +27907,7 @@ function renderStart(){cached(()=>{
         <div class="slm-body"><div class="slm-win">${col(0)}${col(1)}${col(2)}</div>
           <button class="slm-lev" id="slLev" data-act="randTeam" aria-label="Pull the lever" ${win?'disabled':''}><i class="slm-rod"></i><i class="slm-knob"></i><i class="slm-hub"></i></button></div>
         <div class="slm-pay${offers?'':' go'}" id="slPay">${offers?slPayout(sel):`<button class="slm-go" data-act="randTeam" ${UI.spinning?'disabled':''}>Pull the lever</button>`}</div></div>
-      <div class="slx-list"><div class="slx-lh">On the reels</div><div class="slx-ops" id="stList">${chips}</div></div>${UI.spinning?'':'<button class="link slx-back" data-act="gmBack">Edit your GM</button>'}</div>`;slWire();fitSetupSoon();return;}
+      <div class="slx-list"><div class="slx-lh">On the reels</div><div class="slx-ops" id="stList">${chips}</div></div></div>`;slWire();fitSetupSoon();return;}
 });}
 /* scale a setup screen down (never up) so all of it fits between the notch and the home bar; skipped while the keyboard is up */
 function fitSetup(){const w=document.querySelector('#main>.wrap.slx');document.body.classList.toggle('fitpg',!!w);if(!w)return;
@@ -35987,7 +35990,7 @@ function retireBtn(){const g=userGM();if(!g)return '';const last=(g.age||0)>=GM_
   return `<button class="btn adm-rb" data-act="retireAsk"><b>Retire from league</b><small>${last?`Every GM retires at ${GM_RET_AGE}: this season is your last`:'End your career and see your career wrap-up'}</small></button>`;}
 function adminSheet(){
   return `<div style="display:flex;gap:14px;align-items:center">${badge(T(G.user),'lg')}<div><div class="eyebrow">${G.year} · ${recStr(T(G.user))}</div><h2 style="margin-top:4px">${T(G.user).city} ${T(G.user).name}</h2></div></div>
-    <div class="adm"><button class="btn" data-act="exportSave"><b>Export save</b><small>Save a backup file to your phone</small></button><button class="btn primary" data-act="toMenu"><b>Save and exit to main menu</b><small>Your dynasty is saved automatically</small></button>${retireBtn()}</div>${jukebox.html()}`;
+    <div class="adm"><button class="btn" data-act="exportSave"><b>Export save</b><small>Save a backup file to your phone</small></button><button class="btn" data-act="toMenu"><b>Save and exit to main menu</b><small>Your dynasty is saved automatically</small></button>${retireBtn()}</div>${jukebox.html()}`;
 }
 /* Keep renderer lookup separate from sheet navigation, transitions and focus. */
 const SHEET_RENDERERS=Object.assign(Object.create(null),{
@@ -36919,9 +36922,8 @@ const jukebox=(()=>{
   function html(){
     requestAnimationFrame(()=>{paint();spin();});
     return `<section class="jk" id="jk" aria-label="Music player"><canvas id="jkViz" aria-hidden="true"></canvas>
-      <div class="jk-t"><b id="jkName"></b><span id="jkSub"></span></div>
+      <div class="jk-r"><div class="jk-t"><b id="jkName"></b><span id="jkSub"></span></div><div class="jk-b"><button type="button" data-jk="prev" aria-label="Previous track">${ic(I.prev,22)}</button><button type="button" class="jk-p" id="jkPlay" data-jk="play"></button><button type="button" data-jk="next" aria-label="Skip to the next track">${ic(I.next,22)}</button></div></div>
       <input type="range" id="jkPos" min="0" max="1000" step="1" value="0" aria-label="Position in the track"><div class="jk-c"><span id="jkNow">0:00</span><span id="jkEnd">0:00</span></div>
-      <div class="jk-b"><button type="button" data-jk="prev" aria-label="Previous track">${ic(I.prev,28)}</button><button type="button" class="jk-p" id="jkPlay" data-jk="play"></button><button type="button" data-jk="next" aria-label="Skip to the next track">${ic(I.next,28)}</button></div>
       <div class="jk-v"><button type="button" data-jk="down" aria-label="Turn the music down">${spk('<path d="M16 9.5q2 2.5 0 5"/>')}</button><input type="range" id="jkVol" min="0" max="100" step="1" aria-label="Music volume"><button type="button" data-jk="up" aria-label="Turn the music up">${spk('<path d="M16 9q3 3 0 6m3-9q6 6 0 12"/>')}</button></div></section>`;
   }
   const put=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v;},fill=(e,v)=>e.style.setProperty('--v',v+'%');
@@ -36929,7 +36931,7 @@ const jukebox=(()=>{
     if(!$('jk'))return;
     const b=$('jkPlay'),k=paused?'play':'pause',p=$('jkPos'),v=$('jkVol'),d=len(),s=drag?p.value/1000*d:spot();
     put('jkName',song()[0]);put('jkSub',failed?'Could not load. Check your connection':`${song()[3]?song()[3]+' · ':''}Track ${i+1} of ${TRACKS.length}`);put('jkNow',clock(s));put('jkEnd',clock(d));
-    if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=ic(I[k],32);b.setAttribute('aria-label',paused?'Play':'Pause');}
+    if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=ic(I[k],24);b.setAttribute('aria-label',paused?'Play':'Pause');}
     if(!drag)p.value=Math.round(s/d*1000);fill(p,p.value/10);p.setAttribute('aria-valuetext',clock(s)+' of '+clock(d));
     if(document.activeElement!==v||!v.dataset.on){v.value=Math.round(vol*100);v.dataset.on=1;}fill(v,v.value);
   }
