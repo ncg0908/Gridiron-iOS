@@ -4467,6 +4467,7 @@ main:has(>.wb){padding-bottom:0}
 .pill.t-the-receipts{background:#FF806B;color:#34130D;box-shadow:none}
 .pill.t-rumor-mill{background:#A21CAF;color:#FFFFFF;box-shadow:none}
 .pill.t-where-are-they-now\?{background:#54E3AD;color:#082F26;box-shadow:none}
+.pill.t-gfl-history{background:#7C4A21;color:#FFFFFF;box-shadow:none}
 .pill.t-on-this-day{background:#194369;color:#FFFFFF;box-shadow:none}
 @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(6px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}}.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both!important}
 /* Results / playoff features: a shared round axis, player share, and a true common baseline. */
@@ -4847,6 +4848,23 @@ main:has(>.wb){padding-bottom:0}
 </style>
 <style id="iq-season-graphics">
 
+/* GFL History */
+.hi-sea{display:grid;gap:16px;margin-top:4px}
+.hi-sea p{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:9px;align-items:center;margin:0 0 8px!important}
+.hi-sea p .g2-lg{width:32px;height:32px;grid-row:1/3}.hi-sea p .g2-lg svg,.hi-sea p .g2-lg img{width:100%;height:100%;display:block}
+.hi-sea p b{font:800 17px/1.1 var(--display)}.hi-sea p em{font:800 20px/1 var(--display);font-style:normal;grid-row:1/3;grid-column:3;font-variant-numeric:tabular-nums}
+.hi-sea p small{font:600 13.5px/1.2 var(--display);color:var(--muted);grid-column:2}
+.hi-sea u{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;text-decoration:none}
+.hi-sea u i{font:800 11.5px/22px var(--display);font-style:normal;text-align:center;border-radius:4px;color:var(--muted);background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.hi-sea u .w{color:var(--ink);background:color-mix(in srgb,var(--tc) 55%,transparent)}
+.hi-sea u .on{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--ink)}
+.hi-bits{display:grid;gap:9px}.hi-bits .fx-card{margin:0;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 26%,var(--surface)),color-mix(in srgb,var(--tc) 7%,var(--surface)) 75%)}
+.hi-bits b,.hi-know b{display:block;font:800 19px/1.15 var(--display);margin-bottom:5px}
+.hi-bits span,.hi-know span{display:block;font-size:15.5px;line-height:1.5;color:color-mix(in srgb,var(--ink) 88%,transparent)}
+.hi-num{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hi-num>div{display:grid;align-content:start;gap:4px;padding:11px 6px;border-radius:12px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 28%,transparent),color-mix(in srgb,var(--tc) 7%,transparent))}
+.hi-num b{display:flex;align-items:center;justify-content:center;gap:5px;font:800 25px/1 var(--display);font-variant-numeric:tabular-nums}.hi-num b .g2-lg{width:25px;height:25px}.hi-num b .g2-lg svg,.hi-num b .g2-lg img{width:100%;height:100%;display:block}
+.hi-num span{font:700 13px/1.15 var(--display)}.hi-num small{font:600 12px/1.2 var(--display);color:var(--muted)}
 /* the playoff bubble */
 .bub-duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .bub-duo button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border:0;border-radius:10px;color:inherit;font:inherit;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 26%,transparent),color-mix(in srgb,var(--tc) 6%,transparent))}
@@ -13628,6 +13646,7 @@ function wireHero(x){
     if(f.k==='receipts'&&f.brief?.ledger?.actual&&f.brief.ledger.clubs){const q=f.brief.ledger,c=q.clubs.map(a=>G.teams.find(t=>t.abbr===a)),w=q.actual[0]>q.actual[1]?0:1;if(c[0]&&c[1])return whGame(f,c[w],c[1-w],[q.actual[w],q.actual[1-w]],'Final');}
     if(['upset','comeback','scorigami'].includes(f.k)&&A&&B&&fin)return whGame(f,A,B,fin,/overtime|\bOT\b/.test(f.h+f.dek)?'Final<br>OT':'Final');
     if(f.k==='bubble'&&A&&B)return whGame(f,A,B,null,'vs');
+    if(f.k==='hist'&&A&&B&&f.fx?.g){const [a,h,as,hs,ot]=f.fx.g;return whGame(f,A,B,[Math.max(as,hs),Math.min(as,hs)],'Final'+(ot?'<br>OT':''));}
     if(f.k==='gotw')return gwHero(f.fx?.a!=null?f:{...f,fx:{...f.fx,a:ids[0],h:ids[1]}});
     if(f.k==='gotw'||f.k==='gbpreview'){
       const g=f.gid!=null&&f.y===G.year?gameById(f.gid):null,a=f.k==='gbpreview'?A:T(f.fx?.a)||A,h=f.k==='gbpreview'?B:T(f.fx?.h)||B,w=g&&wxOf(g);
@@ -20067,6 +20086,125 @@ function bubbleBlock(x,k){
     return `<div class="fx-mu"><div class="fx-mt"><span class="fx-ms">${badge(A,'sm')}<b>${A.abbr}</b><small>${aw}–${al}</small></span><em>${nt?'vs':'at'}</em><span class="fx-ms r"><small>${hw}–${hl}</small><b>${H.abbr}</b>${badge(H,'sm')}</span></div><div class="fx-wp"><i style="width:${ap}%;background:${ac}"></i><i style="width:${100-ap}%;background:${hc}"></i></div><div class="fx-wl"><b>${ap}%</b><span>Win probability</span><b>${100-ap}%</b></div></div>`;}).join('')}</div>`;
   return '';
 }
+/* ---------- GFL History: one a week. A game from this week in another year, then the club that won it: its name, its stories, its numbers, its best men, and something about the league or the sport ---------- */
+const HIST_KNOW=['gotw','comeback','upset','streak','clinch','champ','rookies','draftgrades','record','retire','trade','perf'];
+function histStory(wk,rd){
+  if(typeof PAST==='undefined'||G.user==null||G.user<0)return null;
+  if(G.histS==null)G.histS=(qHash(G.user+'|'+G.players.slice(0,300).map(p=>p.id+p.ovr+(p.f||'')).join())>>>0)%1e6;   /* every league gets its own run of features */
+  const Z9=G.histS+'|',Y=G.year,B=PAST.base(),A=B.L.filter(g=>g.y<Y&&g.as!==g.hs),pool=A.filter(g=>rd?g.rd===rd:!g.rd&&g.wk===wk);if(pool.length<1)return null;
+  const past=(G.histL||[]).slice(-26),used=new Set(past.map(z=>z.c)),sim=PAST.lg0(),N=n=>n.toLocaleString('en-US'),W=n=>n<10?nWord(n):N(n),nm=id=>dkThe(T(id)),Nm=id=>dkThe(T(id),1),v=(id,s,p)=>vb(T(id),s,p),its=id=>v(id,'its','their');
+  const sd=(g,c)=>c===g.h?1:0,win=g=>g.hs>g.as?g.h:g.a,opp=(g,c)=>c===g.h?g.a:g.h,hl=g=>Math.max(g.as,g.hs)+'–'+Math.min(g.as,g.hs),cum=(g,c,n)=>g.q[sd(g,c)].slice(0,n).reduce((a,b)=>a+b,0);
+  const down=g=>{const c=win(g),o=opp(g,c);return Math.max(0,...[1,2,3].map(n=>cum(g,o,n)-cum(g,c,n)));};
+  /* what the game is remembered for */
+  const angle=g=>{const c=win(g),b=g.b[sd(g,c)],m=Math.abs(g.as-g.hs),t=g.as+g.hs,k=PAST.winner(g),d=down(g),lo=Math.min(g.as,g.hs),L=[];
+    if(d>=14)L.push([d*1.5,'back',d]);
+    if(k&&k.late&&g.win.t<3600)L.push([20+(3600-g.win.t<=20?12:0),'late',Math.round(3600-g.win.t)]);
+    if(g.ot)L.push([24,'ot']);
+    if(m>=35)L.push([m*.7,'rout',m]);if(!lo&&m>=10)L.push([22,'zero']);if(t>=85)L.push([t*.33,'high',t]);if(t<=12)L.push([28,'low',t]);
+    if(b.ry>=190&&PAST.who(b.rb))L.push([b.ry/6.2,'rb',b.ry]);if(b.py>=420&&PAST.who(b.qb))L.push([b.py/14,'qb',b.py]);if(b.wy>=200&&PAST.who(b.wr))L.push([b.wy/7,'wr',b.wy]);if(b.sk>=5&&PAST.who(b.dl))L.push([b.sk*5.5,'dl',b.sk]);
+    if(g.k==='s')L.push([21,'snow']);return L.sort((x,y)=>y[0]-x[0])[0]||[0,'plain'];};
+  const P=pool.map(g=>{const c=win(g),n=Y-g.y,a=angle(g);return {g,c,n,a,s:a[0]+(g.y>=sim?14:0)+(n%25===0?14:n%10===0?10:n%5===0?5:0)-(used.has(c)?90:0)+(c===G.user&&!(G.histL||[]).some(z=>z.c===c)?12:0)+(qHash(Z9+Y+'h'+wk+rd+g.y+c)>>>0)%26};}).sort((x,y)=>y.s-x.s)[0];
+  const {g,c,n,a}=P,o=opp(g,c),t=T(c),L=fxLay(),yr=y=>PAST.seasons(c).filter(r=>r.y<Y),S=yr(),r=S.find(z=>z.y===g.y),r2=PAST.seasons(o).find(z=>z.y===g.y),home=T(g.h),ago=n===1?'A year ago':cap1(PAST.Cw(n))+' years ago',when=rd?`the ${g.y} ${['','wild card round','divisional round','conference final',CUP][rd]}`:`Week ${g.wk} of ${g.y}`,whenC=rd?`${['','Wild card','Divisional round','Conference final',CUP][rd]}, ${g.y}`:`Week ${g.wk}, ${g.y}`;
+  const w=id=>PAST.who(id),b=g.b[sd(g,c)],bo=g.b[sd(g,o)],k=PAST.winner(g),C=cn(t),O=cn(T(o)),of=id=>/s$/.test(cn(T(id)))?'’':'’s';
+  /* ---- the headline ---- */
+  const H={back:()=>`The day ${C} came back from ${a[2]} down to beat ${O}`,late:()=>`${C} beat ${O} with ${plzW(Math.max(1,a[2]),'second')} left in ${g.y}`,ot:()=>`The ${g.y} overtime game between ${C} and ${O}`,rout:()=>`The day ${C} beat ${O} by ${a[2]}`,zero:()=>`The day ${C} did not give up a point`,high:()=>`${C} ${Math.max(g.as,g.hs)}, ${O} ${Math.min(g.as,g.hs)}: the shootout of ${g.y}`,low:()=>`The ${g.y} game that ended ${hl(g)}`,
+    rb:()=>`The day ${w(b.rb).n} ran for ${a[2]} yards`,qb:()=>`The day ${w(b.qb).n} threw for ${a[2]} yards`,wr:()=>`The day ${w(b.wr).n} had ${a[2]} receiving yards`,dl:()=>`The day ${w(b.dl).n} had ${W(a[2])} sacks`,snow:()=>`The ${g.y} snow game between ${C} and ${O}`,plain:()=>`${ago} this week: ${C} ${Math.max(g.as,g.hs)}, ${O} ${Math.min(g.as,g.hs)}`}[a[1]]();
+  const dek=`It happened in ${when}. Plus: how the ${t.name} got their name, and stories from ${t.city}.`;
+  /* ---- the game ---- */
+  const bk=z=>{const q=z.g.filter(e=>e.wk<g.wk),x=q.filter(e=>win(e)===(z===r?c:o)).length;return [x,q.length-x];},R1=bk(r),R2=bk(r2);
+  const wx=g.k==='s'?' It was snowing.':g.k==='r'?' It was raining.':'';
+  L.h(ago+(rd?'':' this week'));
+  L.p(`${rd?'In':'It was'} ${when}${rd?', ':'. '}${rd?nm(c):Nm(c)} beat ${nm(o)} ${hl(g)}${g.ot?' in overtime':''}${rd===4?'':` in ${home.city}`}.${wx} ${rd?`${Nm(c)} had gone ${r.w}–${r.l} in the regular season and ${nm(o)} ${r2.w}–${r2.l}.`:R1[0]+R1[1]?R1.join()===R2.join()?`Both teams came in ${R1.join('–')}.`:`${Nm(c)} came in ${R1.join('–')} and ${nm(o)} came in ${R2.join('–')}.`:'It was the first game of the year for both.'}`);
+  {const ln=[],hc=cum(g,c,2),ho=cum(g,o,2),tc=cum(g,c,3),to=cum(g,o,3),ld=(x,y)=>x===y?null:x>y?c:o,l1=ld(hc,ho),l2=ld(tc,to),sc=(x,y)=>Math.max(x,y)+'–'+Math.min(x,y),I=(x,y)=>x===0&&y===0?'nobody had scored':x===y?`it was ${x}–${y}`:'';
+    ln.push(l1==null?cap1(I(hc,ho))+' at halftime.':`${Nm(l1)} led ${sc(hc,ho)} at halftime.`);
+    if(hc===tc&&ho===to)ln.push('Nobody scored in the third quarter.');else ln.push(l2==null?`After three quarters ${I(tc,to)}.`:l2===l1?`After three quarters it was ${sc(tc,to)}.`:`By the end of the third quarter ${nm(l2)} led ${sc(tc,to)}.`);
+    if(g.ot)ln.push(`After 60 minutes it was ${cum(g,c,4)}–${cum(g,o,4)}.`);
+    const tl=PAST.tale(g);if(tl)ln.push(tl.t);else if(!g.q[sd(g,o)][3]&&!g.q[sd(g,c)][3])ln.push('There was no scoring in the fourth.');
+    L.p(ln.join(' '));}
+  const men=[];const put=(tid,id,v,u,td)=>{const p=w(id);if(p&&v>0&&!men.some(m=>m[1]===id))men.push([tid,id,p.n,cap1(posW(p.pos)),N(v),u,td||0]);};
+  put(c,b.qb,b.py,'pass yds',b.pT);put(c,b.rb,b.ry,'rush yds',b.rT);if(b.wy>=70)put(c,b.wr,b.wy,'rec yds',b.wT);if(b.sk>=2)put(c,b.dl,b.sk,'sacks');put(o,bo.qb,bo.py,'pass yds',bo.pT);if(bo.ry>=90)put(o,bo.rb,bo.ry,'rush yds',bo.rT);if(bo.wy>=100)put(o,bo.wr,bo.wy,'rec yds',bo.wT);
+  const star=men.find(m=>m[0]===c&&m[5]==={rb:'rush yds',qb:'pass yds',wr:'rec yds',dl:'sacks'}[a[1]])||men[0];
+  L.b('hibox');if(men.length)L.b('himen');
+  /* ---- the rest of that year ---- */
+  const how=z=>z.ch?'won the '+CUP:z.t?'lost the '+CUP:z.po?'lost in the '+({1:'wild card round',2:'divisional round',3:'conference final'}[z.end?.rd]||'playoffs'):'missed the playoffs',outc=z=>z.ch?'Champions':z.t?'Lost title game':z.po?({1:'Lost wild card',2:'Lost divisional',3:'Lost conf. final'}[z.end?.rd]||'Playoffs'):'No playoffs';
+  const strip=(z,id)=>[id,z.w,z.l,outc(z),z.g.slice().sort((x,y)=>x.wk-y.wk).map(e=>[e.wk,win(e)===id?1:0,e===g?1:0])];
+  {const M=A.filter(e=>(e.a===c&&e.h===o)||(e.a===o&&e.h===c)),since=M.filter(e=>e.y>g.y||e.y===g.y&&(e.rd||99)>(g.rd||0)&&e!==g&&(e.rd?100+e.rd:e.wk)>(g.rd?100+g.rd:g.wk)),x=since.filter(e=>win(e)===c).length;
+    L.h('What happened after');
+    L.p(`${Nm(c)} went ${r.w}–${r.l} that season${how(r)===how(r2)?'':' and '+how(r)}. ${Nm(o)} went ${r2.w}–${r2.l}${how(r)===how(r2)?'. Both '+how(r):' and '+how(r2)}.${since.length>=2?` The two have met ${since.length===2?'twice':W(since.length)+' times'} since. ${x*2===since.length?`They have won ${W(x)} each.`:x*2>since.length?`${Nm(c)} ${v(c,'has','have')} won ${x===since.length?(since.length===2?'both':'all of them'):W(x)}.`:`${Nm(o)} ${v(o,'has','have')} won ${x?W(since.length-x):(since.length===2?'both':'all of them')}.`}`:''}`);
+    L.b('hisea');}
+  /* ---- the name ---- */
+  const bank=LORE.bank().clubs[t.abbr]||[],name=bank.find(e=>e.k==='name');
+  if(name){L.h(`Why they are the ${t.name}`);L.p(name.t);L.b('hiclub');}
+  /* ---- stories from the city ---- */
+  const seen=new Set(past.concat((G.histL||[])).filter(z=>z.c===c).flatMap(z=>z.b||[])),wxk={s:'snow',r:'rain'}[g.k],bits0=bank.filter(e=>e.k!=='name').map(e=>({e,s:(seen.has(e.h)?-50:0)+(e.k===wxk?40:0)+(qHash(Z9+Y+c+e.h)>>>0)%20})).sort((x,y)=>y.s-x.s).slice(0,4).map(z=>z.e);
+  if(bits0.length){L.h(`Stories from ${t.city}`);L.p(`${cap1(PAST.W(bits0.length))} more things worth knowing about ${nm(c)}.`);L.b('hibits');}
+  /* ---- the numbers ---- */
+  const num=[];
+  if(S.length>=6){
+    const J=B.by[c].filter(e=>e.y<Y&&e.as!==e.hs),F=J.filter(e=>win(e)===c),pc=z=>z.w/(z.w+z.l),bs=S.slice().sort((x,y)=>pc(y)-pc(x)||y.f-y.a-x.f+x.a)[0],ws=S.slice().sort((x,y)=>pc(x)-pc(y)||x.f-x.a-y.f+y.a)[0];
+    let run=0,top=0,end=null;for(const e of J.filter(e=>!e.rd)){if(win(e)===c){if(++run>top){top=run;end=e;}}else run=0;}
+    const big=F.slice().sort((x,y)=>Math.abs(y.as-y.hs)-Math.abs(x.as-x.hs))[0],pts=J.slice().sort((x,y)=>(y.a===c?y.as:y.hs)-(x.a===c?x.as:x.hs))[0],V={};for(const e of J){const q=V[opp(e,c)]||(V[opp(e,c)]={id:opp(e,c),w:0,l:0});q[win(e)===c?'w':'l']++;}
+    const VS=Object.values(V).filter((q,_,Z)=>q.w+q.l>=(Z.filter(z=>z.w+z.l>=15).length>5?15:8)).sort((x,y)=>pc(y)-pc(x)),fv=VS[0],nv=VS.at(-1);
+    num.push([bs.w+'–'+bs.l,'Best season',String(bs.y)],[ws.w+'–'+ws.l,'Worst season',String(ws.y)],[W2(top),'Longest win streak','Ended up in '+end.y],[String(Math.abs(big.as-big.hs)),'Biggest win',hl(big)+', '+big.y,opp(big,c)],[String(pts.a===c?pts.as:pts.hs),'Most points',"Week "+(pts.wk||'')+', '+pts.y,opp(pts,c)]);
+    num[2][2]=String(end.y);if(pts.rd)num[4][2]='Playoffs, '+pts.y;
+    const po=J.filter(e=>e.rd),pw=po.filter(e=>win(e)===c).length;num.push([pw+'–'+(po.length-pw),'Playoff record',po.length?'Since '+S[0].y:'Never been']);
+    if(fv&&nv&&fv!==nv){L.h(`${t.city} by the numbers`);const tx=[`No opponent has been kinder to ${nm(c)} than ${nm(fv.id)}: ${v(c,'it is','they are')} ${fv.w}–${fv.l} in that series. ${Nm(nv.id)} ${v(nv.id,'has','have')} been the hardest to beat. ${Nm(c)} ${v(c,'is','are')} ${nv.w}–${nv.l} in those games.`];
+      const ot=J.filter(e=>e.ot),ow=ot.filter(e=>win(e)===c).length,sn=J.filter(e=>e.k==='s'),sw=sn.filter(e=>win(e)===c).length,one=J.filter(e=>Math.abs(e.as-e.hs)<=3),on=one.filter(e=>win(e)===c).length;
+      const odd=[ot.length>=6&&[Math.abs(ow/ot.length-.5)+.05,`${ow}–${ot.length-ow} in overtime`],sn.length>=6&&[Math.abs(sw/sn.length-.5)+.08,`${sw}–${sn.length-sw} in the snow`],one.length>=20&&[Math.abs(on/one.length-.5),`${on}–${one.length-on} in games decided by three points or fewer`]].filter(Boolean).sort((x,y)=>y[0]-x[0]).slice(0,2);
+      if(odd.length)L.p(tx[0]);if(odd.length)L.p(`${Nm(c)} ${v(c,'is','are')} ${odd.map(z=>z[1]).join(' and ')}.`);else L.p(tx[0]);L.b('hinum');}
+  }
+  /* ---- the best to play there ---- */
+  const best=['QB','RB','WR','DL','LB','CB'].map(pos=>{const z=PAST.best(c,pos,Y)[0];if(!z||!w(z.m.id)||z.z.v<=0)return null;return {pos,id:z.m.id,n:w(z.m.id).n,l:w(z.m.id).l,z:z.z};}).filter(Boolean).slice(0,5);
+  if(best.length>=3){const q=best[0].pos==='QB'?best[(qHash(c+'b'+Y)>>>0)%Math.min(3,best.length)]:best[0];L.h('The best to play there');
+    L.p(`${q.n} ${q.z.t} for ${nm(c)}, more than any other ${posW(q.pos)} in club history. ${q.z.y0===q.z.y1?'':`${q.l} played there from ${q.z.y0} to ${q.z.y1}. `}His best year was ${q.z.b.y}, with ${q.z.b.v<10?nWord(q.z.b.v):N(q.z.b.v)}.`);L.b('hibest');}
+  /* ---- the league, and the sport ---- */
+  const facts=histFacts(A),lastF=new Set(past.map(z=>z.l)),fk=Object.keys(facts).sort((x,y)=>(lastF.has(x)?1:0)-(lastF.has(y)?1:0)||(qHash(Z9+Y+'f'+wk+rd+x)>>>0)-(qHash(Z9+Y+'f'+wk+rd+y)>>>0)||0);
+  let fact=null,fkey=null;const recent=past.slice(-Math.max(1,fk.length-3)).map(z=>z.l);for(const key of fk.filter(z=>!recent.includes(z)).concat(fk)){fact=facts[key]();if(fact){fkey=key;break;}}
+  const kn=LORE.bank().know,KL=Object.keys(kn).filter(z=>HIST_KNOW.includes(z.split(':')[0])).flatMap(z=>kn[z]).filter(e=>!/\b[Tt]his (?:doesn|many|game|day)|Marks like this|On a day with/.test(e.t)),ku=new Set((G.histL||[]).map(z=>z.k)),know=(KL.filter(e=>!ku.has(e.h)).length?KL.filter(e=>!ku.has(e.h)):KL).sort((x,y)=>(qHash(Z9+Y+'k'+wk+rd+x.h)>>>0)-(qHash(Z9+Y+'k'+wk+rd+y.h)>>>0))[0];
+  if(fact){L.h(fact.h);L.p(fact.p);L.b('hifact');}
+  if(know){L.h('Football trivia');L.p('One more, about the sport itself.');L.b('hiknow');}
+  (G.histL||(G.histL=[])).push({y:Y,c,b:bits0.map(e=>e.h),l:fkey,k:know?.h});if(G.histL.length>90)G.histL=G.histL.slice(-90);
+  const ti=S.filter(z=>z.ch).length;
+  return mkStory({k:'hist',tag:'GFL History',s:20,wireIndependent:1,h:H,dek,body:L.body,lay:L.lay,quotes:[],tids:[c,o],act:null,
+    fx:{c,o,when:whenC,g:[g.a,g.h,g.as,g.hs,g.ot?1:0,g.q[0].slice(0,4),g.q[1].slice(0,4)],men,star:star&&['rb','qb','wr','dl'].includes(a[1])?star[1]:null,sea:[g.y,strip(r,c),strip(r2,o)],club:[S[0].y,S.reduce((x,z)=>x+z.w,0),S.reduce((x,z)=>x+z.l,0),ti,S.filter(z=>z.po).length],bits:bits0.map(e=>[e.h,e.t]),num,best:best.map(q=>[q.id,q.n,q.pos,q.z.y0,q.z.y1,q.z.v]),fact:fact&&{t:fact.t,rows:fact.rows,k:fact.k},know:know&&[know.h,know.t]},
+    facts:[]});
+}
+const W2=n=>String(n);
+/* the league's own history, counted from every game on file */
+function histFacts(A){
+  const N=n=>n.toLocaleString('en-US'),win=g=>g.hs>g.as?g.h:g.a,opp=(g,c)=>c===g.h?g.a:g.h,nm=id=>dkThe(T(id)),hl=g=>Math.max(g.as,g.hs)+'–'+Math.min(g.as,g.hs),when=g=>g.rd?'the '+g.y+' '+['','wild card round','divisional round','conference final',CUP][g.rd]:'Week '+g.wk+' of '+g.y,lab=g=>({g:{a:g.a,h:g.h,as:g.as,hs:g.hs,ot:g.ot,top:g.rd?['','Wild card','Divisional','Conf. final','Title game'][g.rd]:'Week '+g.wk,sub:g.y}});
+  const dec=f=>{const D={};for(const g of A){const d=Math.floor(g.y/10)*10,q=D[d]||(D[d]={d,n:0,v:0});q.n++;q.v+=f(g);}return Object.values(D).filter(q=>q.n>=200);},pct=x=>(x*100).toFixed(1)+'%',one=x=>x.toFixed(1);
+  const hole=g=>{const c=win(g)===g.h?1:0;let a=0,b=0,m=0;for(let i=0;i<3;i++){a+=g.q[c][i];b+=g.q[1-c][i];m=Math.max(m,b-a);}return m;};
+  return {
+    common(){const M={};for(const g of A)M[hl(g)]=(M[hl(g)]||0)+1;const L=Object.entries(M).sort((a,b)=>b[1]-a[1]).slice(0,5);return {h:'The most common score in football',t:'Most common finals',p:`${N(A.length)} games have been played in this league, and more of them have ended ${L[0][0]} than anything else. It has happened ${N(L[0][1])} times. ${L[1][0]} is next.`,k:'bars',rows:L.map((z,i)=>({a:z[0],v:z[1],on:i?0:1}))};},
+    comebacks(){const L=A.map(g=>[hole(g),g]).sort((a,b)=>b[0]-a[0]).slice(0,4);return {h:'The biggest comebacks ever',t:'Biggest comebacks',p:`The most points a team has ever trailed by and still won is ${L[0][0]}. ${dkThe(T(win(L[0][1])),1)} did it in ${when(L[0][1])}, against ${nm(opp(L[0][1],win(L[0][1])))}.`,k:'list',rows:L.map(([d,g])=>({t:win(g),a:cn(T(win(g))),b:hl(g)+' over '+cn(T(opp(g,win(g))))+', '+g.y,v:d,u:'down'}))};},
+    high(){const L=A.slice().sort((a,b)=>b.as+b.hs-a.as-a.hs).slice(0,4),g=L[0];return {h:'The most points in one game',t:'Highest-scoring games',p:`${dkThe(T(win(g)),1)} beat ${nm(opp(g,win(g)))} ${hl(g)} in ${when(g)}. That is ${g.as+g.hs} points, and no game has had more.`,k:'games',rows:L.map(lab)};},
+    low(){const Z=A.filter(g=>!Math.min(g.as,g.hs)),D=dec(g=>Math.min(g.as,g.hs)?0:1);if(D.length<3)return null;const m=A.slice().sort((a,b)=>a.as+a.hs-b.as-b.hs)[0];return {h:'When nobody can score',t:'Shutouts per 100 games',p:`There have been ${N(Z.length)} shutouts. The lowest-scoring game ever ended ${hl(m)}: ${nm(win(m))} beat ${nm(opp(m,win(m)))} in ${when(m)}.`,k:'bars',rows:D.map(q=>({a:q.d+'s',v:q.v/q.n*100,x:one(q.v/q.n*100)}))};},
+    home(){const D=dec(g=>g.hs>g.as?1:0),a=A.filter(g=>g.hs>g.as).length/A.length,h=D.slice().sort((x,y)=>y.v/y.n-x.v/x.n)[0];if(D.length<3)return null;return {h:'What home field is worth',t:'Home teams that won',p:`Home teams have won ${pct(a)} of all games. It has never mattered more than in the ${h.d}s, when they won ${pct(h.v/h.n)}.`,k:'bars',rows:D.map(q=>({a:q.d+'s',v:q.v/q.n*100,x:Math.round(q.v/q.n*100)+'%',on:q===h?1:0}))};},
+    points(){const D=dec(g=>g.as+g.hs),h=D.slice().sort((x,y)=>y.v/y.n-x.v/x.n)[0],l=D.slice().sort((x,y)=>x.v/x.n-y.v/y.n)[0];if(D.length<3)return null;return {h:'How scoring has changed',t:'Points a game, both teams',p:`Teams combined for ${one(h.v/h.n)} points a game in the ${h.d}s, the most of any decade. In the ${l.d}s it was ${one(l.v/l.n)}.`,k:'bars',rows:D.map(q=>({a:q.d+'s',v:q.v/q.n,x:one(q.v/q.n),on:q===h?1:0}))};},
+    close(){const m=[['1 to 3',1,3],['4 to 7',4,7],['8 to 14',8,14],['15 to 21',15,21],['22 or more',22,199]].map(([a,l,h])=>({a,v:A.filter(g=>{const d=Math.abs(g.as-g.hs);return d>=l&&d<=h;}).length}));return {h:'How close games really are',t:'Winning margins',p:`${pct(m[0].v/A.length)} of all games have been decided by three points or fewer. ${pct(m[4].v/A.length)} were decided by 22 or more.`,k:'bars',rows:m.map(z=>({a:z.a,v:z.v}))};},
+    weather(){const q=[['Clear','c'],['Rain','r'],['Snow','s']].map(([a,k])=>{const L=A.filter(g=>g.k===k);return {a,n:L.length,v:L.reduce((x,g)=>x+g.as+g.hs,0)/(L.length||1)};});if(q.some(z=>z.n<60))return null;const z=q.slice().sort((x,y)=>x.v-y.v)[0];return {h:'What the weather does',t:'Points a game, both teams',p:`Teams score ${one(q[0].v)} points a game between them in clear weather, ${one(q[1].v)} in the rain and ${one(q[2].v)} in the snow. There have been ${N(q[2].n)} snow games.`,k:'bars',rows:q.map(e=>({a:e.a,v:e.v,x:one(e.v),on:e===z?1:0}))};},
+    waits(){const L=G.teams.map(t=>{const S=PAST.seasons(t.id).filter(r=>r.y<G.year),l=S.filter(r=>r.ch).at(-1);return {t,n:l?G.year-1-l.y:S.length,l};}).sort((a,b)=>b.n-a.n).slice(0,5),z=L[0];return {h:'The longest title waits',t:'Seasons since the last title',p:`${dkThe(z.t,1)} ${vb(z.t,'has','have')} waited longer than anybody: ${z.n} seasons ${z.l?'since the title in '+z.l.y:'without ever winning a title'}. ${dkThe(L[1].t,1)} ${vb(L[1].t,'is','are')} next at ${L[1].n}.`,k:'bars',rows:L.map(q=>({t:q.t.id,a:cn(q.t),v:q.n}))};},
+    titles(){const L=G.teams.map(t=>({t,n:PAST.seasons(t.id).filter(r=>r.y<G.year&&r.ch).length})).sort((a,b)=>b.n-a.n),top=L.filter(z=>z.n===L[0].n),z=L.filter(q=>!q.n).length;if(!L[0].n)return null;return {h:'Who has the most titles',t:'Titles',p:`${andList(top.map(q=>dkThe(q.t,top[0]===q?1:0)))} ${top.length>1||vb(top[0].t,'a','b')==='b'?'have':'has'} won ${L[0].n}, the most of any club.${z?` ${cap1(z<10?nWord(z):String(z))} ${z===1?'club has':'clubs have'} never won one.`:''}`,k:'bars',rows:L.slice(0,6).map(q=>({t:q.t.id,a:cn(q.t),v:q.n}))};},
+    quarters(){const q=[0,1,2,3].map(i=>A.reduce((x,g)=>x+(g.q[0][i]||0)+(g.q[1][i]||0),0)/A.length),h=q.indexOf(Math.max(...q)),l=q.indexOf(Math.min(...q)),O=['first','second','third','fourth'];return {h:'When the points come',t:'Points by quarter, both teams',p:`More points are scored in the ${O[h]} quarter than any other, ${one(q[h])} a game. The ${O[l]} is the quietest, at ${one(q[l])}.`,k:'bars',rows:q.map((v,i)=>({a:cap1(O[i]),v,x:one(v),on:i===h?1:0}))};},
+    routs(){const L=A.slice().sort((a,b)=>Math.abs(b.as-b.hs)-Math.abs(a.as-a.hs)).slice(0,4),g=L[0];return {h:'The worst beatings on record',t:'Biggest wins ever',p:`The most lopsided game ever was ${hl(g)}. ${dkThe(T(win(g)),1)} did that to ${nm(opp(g,win(g)))} in ${when(g)}.`,k:'games',rows:L.map(lab)};},
+    overtime(){const D=dec(g=>g.ot?1:0),n=A.filter(g=>g.ot).length;if(D.length<3||n<40)return null;const h=D.slice().sort((x,y)=>y.v/y.n-x.v/x.n)[0];return {h:'How often it takes overtime',t:'Overtime games per 100',p:`${N(n)} games have gone to overtime, or one in every ${Math.round(A.length/n)}. It happened most in the ${h.d}s.`,k:'bars',rows:D.map(q=>({a:q.d+'s',v:q.v/q.n*100,x:one(q.v/q.n*100),on:q===h?1:0}))};}
+  };
+}
+function histBlock(x,k){
+  const F=x.fx||{},A=LORE.art,N=n=>n.toLocaleString('en-US');if(!F.g)return '';
+  if(k==='hibox'){const [a,h,as,hs,ot,qa,qh]=F.g,row=(id,s,q,w)=>'<div class="'+(w?'w':'')+'">'+g2L(T(id))+'<span>'+pressEsc(cn(T(id)))+'</span>'+q.map(v=>'<small>'+v+'</small>').join('')+'<b>'+s+'</b></div>';
+    return g2C(F.when+(ot?', overtime':''),'<div class="g2-bx"><div class="hd"><i></i><span></span><small>1</small><small>2</small><small>3</small><small>4</small><b></b></div>'+row(a,as,qa,as>hs)+row(h,hs,qh,hs>as)+'</div>');}
+  if(k==='himen')return A.list('Who did it',F.men.map(m=>({t:T(m[0]),pid:m[1],a:m[2],b:m[3]+(m[6]?', '+plzW(m[6],'touchdown'):''),v:m[4],u:m[5],on:m[1]===F.star})));
+  if(k==='hisea')return g2C('The '+F.sea[0]+' season','<div class="hi-sea">'+F.sea.slice(1).map(([id,w,l,out,G9])=>'<div style="--tc:'+fxCol(T(id))+'"><p>'+g2L(T(id))+'<b>'+pressEsc(cn(T(id)))+'</b><em>'+w+'–'+l+'</em><small>'+out+'</small></p><u style="--n:'+G9.length+'">'+G9.map(([wk,won,on])=>'<i class="'+(won?'w':'l')+(on?' on':'')+'">'+(won?'W':'L')+'</i>').join('')+'</u></div>').join('')+'</div>');
+  if(k==='hiclub'){const t=T(F.c),[y,w,l,ti,po]=F.club;return g2C(t.city+' '+t.name,'<div class="lo-cl" style="--tc:'+LORE.hue(t)+'">'+g2L(t)+'<dl><div><dt>First season</dt><dd>'+y+'</dd></div><div><dt>All-time record</dt><dd>'+N(w)+'–'+N(l)+'</dd></div><div><dt>Playoff trips</dt><dd>'+po+'</dd></div><div><dt>Titles</dt><dd>'+ti+'</dd></div></dl></div>');}
+  if(k==='hibits')return '<div class="hi-bits" style="--tc:'+LORE.hue(T(F.c))+'">'+F.bits.map(([h,t])=>'<div class="fx-card"><b>'+pressEsc(h)+'</b><span>'+pressEsc(t)+'</span></div>').join('')+'</div>';
+  if(k==='hinum')return g2C('Club history','<div class="hi-num" style="--tc:'+LORE.hue(T(F.c))+'">'+F.num.map(([v,l,s,id])=>'<div><b>'+v+(id!=null?g2L(T(id)):'')+'</b><span>'+l+'</span><small>'+s+'</small></div>').join('')+'</div>');
+  if(k==='hibest')return A.list('Club leaders',F.best.map(([id,n,pos,y0,y1,v])=>({t:T(F.c),pid:id,a:n,b:y0===y1?String(y0):y0+' to '+y1,v:N(v),u:({QB:'pass yds',RB:'rush yds',WR:'rec yds',DL:'sacks',LB:'tackles',CB:'INT'})[pos]})));
+  if(k==='hifact'&&F.fact){const R=F.fact.rows.map(r=>r.t!=null?{...r,t:T(r.t)}:r);return F.fact.k==='bars'?A.bars(F.fact.t,R):A.list(F.fact.t,R);}
+  if(k==='hiknow'&&F.know)return '<div class="fx-card hi-know"><b>'+pressEsc(F.know[0])+'</b><span>'+pressEsc(F.know[1])+'</span></div>';
+  return '';
+}
 function wireWeekly(add,games,quick,players){
   if(G.phase!=='regular')return;const wk=G.week+1;
   if(wk===5||wk===9||wk===13)try{const s=raceStory();if(s)add(s);}catch(e){softErr('raceStory',e);}
@@ -22092,7 +22230,7 @@ const PRESS_DESKS={
  games:['receipts','anniversary','gotw','perf','upset','comeback','record','scorigami','streak'],
  playoffs:['bubble','po','popreview','porecap','gbpreview','champ','clinch','awards'],
  office:['mill','release','captrouble','trade','sign','resigned','req','fo','coach','hotseat','scenery','dtrade','mock','draft','draftgrades','fapreview','farecap'],
- players:['alumni','inj','sus','inc','mile','retire','race','rookies']
+ players:['hist','alumni','inj','sus','inc','mile','retire','race','rookies']
 };
 const pressEsc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 function pressIssueLabel(x){
@@ -22754,7 +22892,7 @@ const PAST=(()=>{
       return {s:74+(['retire','mile','trade','sign','resigned','release'].includes(q.x.k)?16:0),h:p.l+'’s best day',p:['The most '+u[0]+' '+p.l+' has had in a game is '+N(z.b[K[0]])+', against '+nm(opp(z.g,z.t))+' in '+(z.g.rd?stage(z.g):when(z.g))+'. '+Nm(z.t)+' '+(won(z.g,z.t)?'won':'lost')+' '+hl(z.g)+'.'+(p.pos==='QB'&&po.length?' In the playoffs his teams are '+pw+'–'+(po.length-pw)+' with him starting.':'')],art:()=>U.list('His best games',L.slice().sort((a,b)=>b.b[K[0]]-a.b[K[0]]).slice(0,4).map(e=>({t:T(opp(e.g,e.t)),a:(e.g.rd===4||e.g.h===e.t?'vs. ':'at ')+cn2(opp(e.g,e.t)),b:cn2(e.t)+' '+(won(e.g,e.t)?'won ':'lost ')+hl(e.g)+', '+whenC(e.g),v:N(e.b[K[0]]),u:U9(p,e.b[K[0]])})))};
     }
   };
-  return {F,base,now,who,seasons,winner,when,mine,league,line,best,warm(){if(!G?.hx||HX?.s===G.hx.s)return;const step=()=>{try{if(!G?.hx||HX?.s===G.hx.s)return;const t=performance.now();while(performance.now()-t<7)if(hxStep())return;setTimeout(step,24);}catch(e){softErr('hx warm',e);}};setTimeout(step,1800);}};
+  return {F,base,now,who,seasons,winner,tale,Cw,W,best,lg0,when,mine,league,line,warm(){if(!G?.hx||HX?.s===G.hx.s)return;const step=()=>{try{if(!G?.hx||HX?.s===G.hx.s)return;const t=performance.now();while(performance.now()-t<7)if(hxStep())return;setTimeout(step,24);}catch(e){softErr('hx warm',e);}};setTimeout(step,1800);}};
 })();
 /* ==== Memory and world =====================================================================================
    Every story gets the past and the people that belong to it. Two sources, never mixed up:
@@ -23007,7 +23145,7 @@ const vivid=x=>{let v=[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)/255);const hx=v
     return cap1(t.replace(/\bin \{T\}/g,'in '+city).replace(/\{T\} fans/g,cn(tm)+' fans').replace(/last great \{T\}/,'last great '+cn(tm)).replace(/\{T\}’s/g,nm(tm)+(pl?'’':'’s')).replace(/\{T\} (has|knows|remembers|picks|plays)\b/g,(m,v)=>nm(tm)+' '+V(v)).replace(/\{T\}/g,nm(tm)).replace(/\{O\}/g,C.o!=null?nm(T(C.o)):'').replace(/\{L\}/g,C.p?C.p.l:'').replace(/\{ps\}/g,C.p?posWs(C.p.pos):'').replace(/\{po\}/g,C.p?posW(C.p.pos):'').replace(/\{G\}/g,lgOf(tm)));
   }
   /* ===== choosing ===== */
-  const SKIP=new Set(['choice','giq','race0','scorigami0']),BIG={gotw:2,champ:2,gbpreview:3,retire:2,hotseat:2,streak:2,clinch:2,race:2};
+  const SKIP=new Set(['hist','choice','giq','race0','scorigami0']),BIG={gotw:2,champ:2,gbpreview:3,retire:2,hotseat:2,streak:2,clinch:2,race:2};
   /* a man who has left the game is still somebody: his Hall plaque, his place in the book, or his name in the kept seasons */
   function gone9(id){const h=(G.hof||[]).find(z=>z.p?.id===id)?.p;if(h)return {...h,tid:null,ret:1};const w=PAST.who(id);return w&&w.f?{id,f:w.f,l:w.l,pos:w.pos,age:35,tid:null,ret:1,hist:[],ovr:0}:null;}
   function ctx(x){
@@ -23093,7 +23231,7 @@ const vivid=x=>{let v=[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)/255);const hx=v
     else if(last)last.after(...made);else box.append(...made);
     return d.innerHTML;
   }
-  return {hue:hue9,face:(p,t)=>'<i class="lo-fc">'+faceSVG(wireUniform(p,t.id))+g2L(t)+'</i>',add,parts,plan,bank,MEM,ctx,worldFor,almFor,almU};
+  return {art:{list,bars},hue:hue9,face:(p,t)=>'<i class="lo-fc">'+faceSVG(wireUniform(p,t.id))+g2L(t)+'</i>',add,parts,plan,bank,MEM,ctx,worldFor,almFor,almU};
 })();
 function storySheet(s){
   const h=storySheet1(s),x=h&&s?wireIssueForTap(s.id,s.edition):null;if(!x)return h;
@@ -23123,7 +23261,7 @@ function storySheet1(s){
   file=wireHotDefenseCopy(wireFiledPressureGrammar(wirePersonnelFiledCopy(wireBigPresent(wireEarlyUpsetCopy(file)))));
   const ab=storyEchoBody(x,wireTry(()=>wireArticle(file)));
   file=wireRunFiledHeadline(file);
-  const desk=pressDeskStyle(x),minutes=read(file),q=x.quotes||[];
+  const desk=pressDeskStyle(x),minutes=file.k==='hist'?Math.max(2,Math.round((file.body.join(' ')+' '+(file.fx?.bits||[]).flat().join(' ')+' '+(file.fx?.know||[]).join(' ')).split(/\s+/).length/200)):read(file),q=x.quotes||[];
   const view=`<header class="ar-front ${desk}">${wireHero(x)}${wireDateline(x)}<h2 class="ar-h">${arHead(file.h)}</h2><p class="ar-dek">${x.k==='porecap'&&ab.includes('data-result=')?x.body[0]:fxDek(file)||''}</p>
     <div class="ar-by"><span>By <b>${pressEsc(x.by||'The Wire')}</b> · Gridiron Wire</span><time datetime="PT${minutes}M">${minutes} min read</time></div></header>
     ${ab?`<div class="ar-body wfx press-body ${desk}">${noAdjQ(ab)}${wireLockHTML(x)}</div>`:`<div class="ar-body press-body ${desk}">${qWeave(paraMerge(x.body),q)}${wireLockHTML(x)}</div>`}
@@ -24163,7 +24301,7 @@ function wireBrief(games,stories,players){
       options.at(-1).wireCompactD=a.compact;
     }
   }
-  if(room('anniversary')){
+  if(false){   /* GFL History tells these now */
     const a=wireHistAnniversary(home,y,w);
     if(a){
       offer(a.score,'anniversary','On This Day',a.h,a.dek,[home.id,a.graphic.a===home.id?a.graphic.h:a.graphic.a],null,a.sections,a.title,[]);
@@ -24220,6 +24358,7 @@ function addRecap(label,games,extra){
   const fresh=z=>G.phase!=='regular'||z.wireUrgent||z.tids?.includes(G.user)||z.pid!=null&&players.get(z.pid)?.tid===G.user?0:(same9.has(z.k)?-(back[0].has(z.k)?16:0)-(back[1].has(z.k)?8:0):0)-(z.k==='perf'&&won9.has(z.pid)?20:0);
   const chosen=wireEdition(all,tray.quick,limit,{previous,fresh});
   const stF=(ch?[ch]:[]).concat(wireArticleEdits(chosen,ch,games,players));
+  try{const rn=RNAMES.indexOf(label),h=G.phase==='regular'?histStory(G.week+1,0):rn>=0&&rn<3?histStory(0,rn+1):null;if(h)stF.push(h);}catch(e){softErr('histStory',e);}
   if(G.phase==='regular')wirePublishLocks(stF,all);
   const issue={label,ids:games.map(g=>g.id),stories:stF,quick:chosen.quick,wireSelection:1};
   G.recaps.push(issue);
@@ -32859,6 +32998,7 @@ function fxMuCards(list,ttl,neutral,year){if(!list.length)return '';
 function fxBlock(x,k){
   if(k.startsWith('sd:'))return sdLens(x,k);
   if(x.k==='bubble')return bubbleBlock(x,k);
+  if(x.k==='hist')return histBlock(x,k);
   if(x.k==='gotw')return k==='hero'?'':gotwBlock(x,k);   /* the matchup picture is the story's tile on the home feed, not repeated inside it */
   {const z=fx2Block(x,k);if(z!=null)return z;}
   const F=x.fx||{};
