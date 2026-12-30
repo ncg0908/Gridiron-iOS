@@ -8734,7 +8734,7 @@ function hxSeed(){
     else if(to!=null&&to!==from){const sw=o.y+1+Math.floor(r()*n);if(n>6&&r()<.35){const m=Math.floor(r()*G.teams.length),s0=o.y+1+Math.floor(r()*(n-2));if(m!==from&&m!==to&&s0<sw)path.push([s0,m]);}if(sw<G.year)path.push([sw,to]);}
     else if(to==null&&n>3&&r()<.6)path.push([o.y+2+Math.floor(r()*(n-2)),Math.floor(r()*G.teams.length)]);
     rows.push([p.id,p.f,p.l,p.pos,G.year-p.age,Math.round(p.ovr-hxDev(p.pos,p.age)),path.flat().join(',')]);}
-  G.hx={v:2,s:Math.floor(r()*2147483647),y0:1966+hxO(),y1:G.year-1,A,R:rows};
+  G.hx={v:2,sc:1,s:Math.floor(r()*2147483647),y0:1966+hxO(),y1:G.year-1,A,R:rows};
 }
 let HX=null,HXG=null;
 /* one season at a time, so that a phone can do it quietly in the background; asked for early, it finishes at once */
@@ -8931,6 +8931,7 @@ function* hxGen2(){
   /* move a season's numbers, game by game, until they add up to what is in the book */
   const fit=(x,lo,hi,S,q)=>{const n=x.length;S=Math.max(sum(lo),Math.min(sum(hi),S));let v=x.slice();for(let g=0;g<12;g++){const s=sum(v);if(Math.abs(s-S)<1)break;const f=s>0?S/s:1;v=v.map((z,i)=>clamp(z*f+(s>0?0:S/n),lo[i],hi[i]));}v=v.map(Math.round);let d=S-sum(v),g=0;while(d&&g++<4000){const i=q.int(n),e=d>0?1:-1;if(v[i]+e>=lo[i]&&v[i]+e<=hi[i]){v[i]+=e;d-=e;}}return v;};
   const deal=(n,S,hi,q)=>{const v=Array(n).fill(0);let g=0;while(S>0&&g++<5000){const i=q.int(n);if(v[i]<hi&&q.r()<([1,.75,.5,.36,.26,.2,.14][v[i]]??.1)){v[i]++;S--;}}return v;};
+  const seen9={};   /* the last season each pair met */
   for(let y=X.y0;y<=X.y1;y++){
     const pc=REC[y],C=G.teams.filter(t=>pc[t.id]!=null).map(t=>t.id),starOf=(p,i)=>p&&p.goal?p.goal[y]?.[i]||0:0,air=y<1978?.76:y<1990?.9:y<2004?.98:y<2011?1.04:1.1,xtra={};tm[y]={};
     for(const t of C){const fresh=born[t]===y||pc[t]!=null&&y>X.y0&&REC[y-1][t]==null,L={},st=cast[t+'|'+y]||[],re=real[t+'|'+y]||[];F[t]=F[t]||{};xtra[t]=[];
@@ -8950,17 +8951,26 @@ function* hxGen2(){
     const form=t=>rostr[t+'|'+y];
     /* fifteen weeks: division rivals twice, everybody else as it falls; with an odd number of clubs one rests each week */
     const met={},hc={},gp={},key=(a,b)=>a<b?a*40+b:b*40+a,SL=[];let prev=new Set();
-    for(let wk=1;wk<=HXC.G;wk++){let best=null;const rest=C.length%2?C.slice().sort((a,b)=>(gp[b]||0)-(gp[a]||0)||(a*7+wk*3)%31-(b*7+wk*3)%31)[0]:null;
-      for(let tr=0;tr<2;tr++){const un=C.filter(t=>t!==rest);for(let i=un.length-1;i>0;i--){const j=int(i+1);[un[i],un[j]]=[un[j],un[i]];}let cost=0;const ms=[];
-        while(un.length){const a=un.pop();let bi=0,bc=1e9;for(let i=0;i<un.length;i++){const b=un[i],m=met[key(a,b)]||0,sc=cf(a,y)===cf(b,y),dv=sc&&T(a).div===T(b).div,c=m*(dv?3:7)-(dv?1.5:0)+(sc?0:y<1970?9:.7)+(m>1?20:0)+(prev.has(key(a,b))?14:0)+r()*2;if(c<bc){bc=c;bi=i;}}cost+=bc;ms.push([a,un.splice(bi,1)[0]]);}
+    /* with 32 clubs the calendar works the way it does today: division rivals twice, everybody else in turn, nobody more than four years apart */
+    let S9=null;if(X.sc&&C.length===32)for(let k=0;k<6&&!S9;k++)S9=makeScheduleDiv(r,y+O9);
+    if(S9)S9.forEach((w,i)=>{for(const m of w){SL.push({a:m.a,h:m.h,wk:i+1,w:0});gp[m.a]=(gp[m.a]||0)+1;gp[m.h]=(gp[m.h]||0)+1;}});
+    /* before that, the longer two clubs have gone without a game, the sooner they get one */
+    const due=(a,b,m,dv,sc)=>{const g=Math.min(12,y-(seen9[key(a,b)]??Math.max(born[a],born[b],1966)-1));return m*(dv?0:9)-(dv?m<2?7:-30:0)+(m>1?20:0)+(sc?dv?0:2.2:y<1970?9:5.2)-(m||dv?0:sc?g*1.5:y<1970?0:g*1.35);};
+    if(!S9)for(let wk=1;wk<=HXC.G;wk++){let best=null;const rest=C.length%2?C.slice().sort((a,b)=>(gp[b]||0)-(gp[a]||0)||(a*7+wk*3)%31-(b*7+wk*3)%31)[0]:null;
+      for(let tr=0;tr<(X.sc?4:2);tr++){const un=C.filter(t=>t!==rest);for(let i=un.length-1;i>0;i--){const j=int(i+1);[un[i],un[j]]=[un[j],un[i]];}let cost=0;const ms=[];
+        while(un.length){const a=un.pop();let bi=0,bc=1e9;for(let i=0;i<un.length;i++){const b=un[i],m=met[key(a,b)]||0,sc=cf(a,y)===cf(b,y),dv=sc&&T(a).div===T(b).div,c=(X.sc?due(a,b,m,dv,sc):m*(dv?3:7)-(dv?1.5:0)+(sc?0:y<1970?9:.7)+(m>1?20:0))+(prev.has(key(a,b))?14:0)+r()*2;if(c<bc){bc=c;bi=i;}}cost+=bc;ms.push([a,un.splice(bi,1)[0]]);}
         if(!best||cost<best[0])best=[cost,ms];}
       prev=new Set();for(const [a,b] of best[1]){const k=key(a,b);prev.add(k);const last=met['h'+k],h=last!=null?(last===a?b:a):(hc[a]||0)<(hc[b]||0)?a:(hc[a]||0)>(hc[b]||0)?b:r()<.5?a:b;met[k]=(met[k]||0)+1;met['h'+k]=h;hc[h]=(hc[h]||0)+1;gp[a]=(gp[a]||0)+1;gp[b]=(gp[b]||0)+1;SL.push({a:h===a?b:a,h,wk,w:0});}}
     /* every club wins as often as it did */
+    for(let go9=0;go9<12;go9++){
+    if(go9){let q9=null;for(let k=0;k<6&&!q9;k++)q9=makeScheduleDiv(r,y+O9);if(!q9)break;SL.length=0;q9.forEach((w,i)=>{for(const m of w)SL.push({a:m.a,h:m.h,wk:i+1,w:0});});}
     const goal={},won={};{const L=C.map(t=>[t,pc[t]*gp[t]]);for(const z of L){goal[z[0]]=Math.floor(z[1]+1e-9);won[z[0]]=0;}let d=SL.length-sum(Object.values(goal));L.sort((a,b)=>(b[1]%1)-(a[1]%1)||a[0]-b[0]);
       for(let i=0;d>0&&i<200;i++){const [t,v]=L[i%L.length];if(goal[t]<gp[t]-(pc[t]<1?1:0)&&pc[t]>0){goal[t]++;d--;}}for(let i=0;d<0&&i<200;i++){const t=L[L.length-1-i%L.length][0];if(goal[t]>1&&pc[t]<1){goal[t]--;d++;}}}
     for(const m of SL){const p=pc[m.a]*(1-pc[m.h]),q=pc[m.h]*(1-pc[m.a])*1.25;m.w=r()*(p+q)<p?m.a:m.h;won[m.w]++;}
     for(let g=0;g<900;g++){const src=C.filter(t=>won[t]>goal[t]);if(!src.length)break;const s0=src[int(src.length)],from={[s0]:null},Q=[s0];let end=null;while(Q.length&&end==null){const u=Q.shift(),o=SL.filter(m=>m.w===u);for(let i=o.length-1;i>0;i--){const j=int(i+1);[o[i],o[j]]=[o[j],o[i]];}for(const m of o){const v=m.a===u?m.h:m.a;if(v in from)continue;from[v]=m;if(won[v]<goal[v]){end=v;break;}Q.push(v);}}
       if(end==null)break;won[end]++;let v=end;while(from[v]){const m=from[v],u=m.w;m.w=v;v=u;}won[s0]--;}
+    if(!S9||C.every(t=>won[t]===goal[t]))break;}
+    for(const m of SL)seen9[key(m.a,m.h)]=y;
     /* how much each club scores: its record, and what its great men need */
     const off={},kr={};for(const t of C){const L=form(t),pT=starOf(L.QB[0],1),rT=L.RB[0].cast?starOf(L.RB[0],1):0,wT=sum([L.WR[0],L.WR[1],L.TE[0]].map(p=>starOf(p,1))),need=Math.max(pT||wT*1.25,wT*1.1)+(rT||(pT?7:0))*1.12+2.5;kr[t]=L.K[0].cast?starOf(L.K[0],0)/15:0;off[t]=Math.max((y<1978?19.5:21.4)+(pc[t]-.5)*9.5,(need/15+.62)*6.95+(kr[t]||1.45)*3);}
     const one=(a,h,wk,rd,w,force)=>{
@@ -9058,10 +9068,11 @@ function makeSchedule(){
   try{const s=makeScheduleDiv();if(s)return s;}catch(e){softErr('makeScheduleDiv',e);}
   return makeScheduleRR();
 }
-function makeScheduleDiv(){
+function makeScheduleDiv(R1,Y1){
+  const R=R1||Math.random,shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   const D=[0,1].map(c=>[0,1,2,3].map(d=>shuffle(G.teams.filter(t=>t.conf===c&&t.div===d).map(t=>t.id))));
   if(G.teams.length!==32||D.flat().some(a=>a.length!==4))return null;
-  const y=G.year,rnd=n=>Math.floor(R()*n);
+  const y=Y1??G.year,rnd=n=>Math.floor(R()*n);
   /* who plays whom this year: one other division in the conference, one division across, and one more team from a second division across */
   const CP=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]][((y%3)+3)%3],sg=d=>(d+y)%4,ex=(o=>d=>(d+y+o)%4)(1+rnd(3));
   const key=(c,d)=>c*4+d,units=[],plan=[];
@@ -9091,6 +9102,7 @@ function makeScheduleDiv(){
   for(const wk of weeks){const seen=new Set();if(wk.length!==16)return null;
     for(const g of wk){if(seen.has(g.h)||seen.has(g.a)||g.h===g.a)return null;seen.add(g.h);seen.add(g.a);hc[g.h]=(hc[g.h]||0)+1;gc[g.h]=(gc[g.h]||0)+1;gc[g.a]=(gc[g.a]||0)+1;}}
   if(G.teams.some(t=>gc[t.id]!==15||!(hc[t.id]===7||hc[t.id]===8)))return null;
+  if(R1)return weeks;
   return weeks.map(wk=>shuffle(wk).map(g=>({...g,id:G.gid++,played:false})));
 }
 function makeScheduleRR(){
@@ -22735,7 +22747,7 @@ const PAST=(()=>{
   const F={
     /* everything these two have done to each other */
     series(q,U){
-      if(q.t==null||q.o==null)return null;const a=q.t,b=q.o,L=mine(q,a).filter(g=>opp(g,a)===b);if(L.length<3)return null;
+      if(q.t==null||q.o==null)return null;const a=q.t,b=q.o,L=mine(q,a).filter(g=>opp(g,a)===b);if(L.length<3||!G.hx?.sc&&ago(q,L.at(-1).y)>6)return null;
       const w=L.filter(g=>won(g,a)).length,l=L.length-w,D=L.filter(mod),dw=D.filter(g=>won(g,a)).length;let run=0,z0=null;for(const g of L.slice().reverse()){const z=won(g,a);if(z0==null)z0=z;if(z!==z0)break;run++;}
       const last=L.at(-1),big=L.slice().sort((x,y)=>Math.abs(y.as-y.hs)-Math.abs(x.as-x.hs))[0],bw=W1(big),lead=w>=l?a:b,hd=tale(last);
       const p=[Nm(a)+' and '+nm(b)+(q.g?' had met ':' have met ')+W(L.length)+' times before'+(q.g?' this':'')+', starting in '+L[0].y+'. '+(w===l?(q.g?'They had won ':'They have won ')+W(w)+' each.':Nm(lead)+' '+V(lead,'leads','lead')+', '+Math.max(w,l)+'–'+Math.min(w,l)+'.')+(run>=3?' '+Nm(z0?a:b)+(q.g?' had':V(z0?a:b,' has',' have'))+' won the last '+W(run)+'.':'')+(D.length>=2&&D.length<L.length?' Since '+lg0()+(dw*2===D.length?', they have won '+W(dw)+' each.':', '+nm(dw*2>D.length?a:b)+' '+V(dw*2>D.length?a:b,'has','have')+' won '+(dw%D.length?W(Math.max(dw,D.length-dw))+' of '+W(D.length):D.length===2?'both':'all '+W(D.length))+'.'):'')];
