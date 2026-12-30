@@ -5548,7 +5548,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sg-fm .w{background:color-mix(in srgb,var(--win) 26%,var(--surface2))}.sg-fm .l{background:color-mix(in srgb,var(--loss) 24%,var(--surface2))}.sg-fm .by{align-content:center;color:var(--muted)}
 .sg-tc{display:grid;gap:9px}.sg-sd{border-radius:14px;padding:10px;background:linear-gradient(120deg,color-mix(in srgb,var(--tc) 62%,#080c12),color-mix(in srgb,var(--tc) 26%,#0b1017));color:#fff}.sg-sd .t{display:flex;align-items:center;gap:8px;margin-bottom:9px}.sg-sd .t i{width:30px;height:30px}.sg-sd .t svg{width:100%;height:100%}.sg-sd .t b{font:800 18px/1 var(--display)}
 .sg-sd .c{display:flex;gap:7px}.sg-sd .cd{flex:1 1 0;max-width:104px;min-width:0;padding:6px 5px 8px;border:0;border-radius:11px;background:#F7F4EC;color:#1A2028;display:grid;justify-items:center;align-content:start;gap:3px;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.3)}.sg-sd .cd .gx-face{width:100%;height:62px;margin:0 0 2px;border-radius:8px;flex-basis:auto}.sg-sd .cd b{font:800 14px/1.05 var(--display);overflow-wrap:anywhere}.sg-sd .cd small{font:700 12px/1.1 var(--display);color:#4C5866}
-.sg-sd .pk{align-content:center;min-height:84px;background:#FFF;border:2px dashed #A9B4BF}.sg-sd .pk em{font:800 28px/1 var(--display);font-style:normal}
+.sg-sd .pk{align-content:center;min-height:84px;background:#FFF;border:2px dashed #A9B4BF}.sg-sd .pk em{font:800 28px/1 var(--display);font-style:normal;justify-self:center;padding:8px 10px;border-radius:9px}
 .sg-rc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sg-rc>div{position:relative;display:grid;justify-items:center;gap:3px;padding:12px 8px 12px;border-radius:12px;color:#1A2028;background:repeating-linear-gradient(#FBF7EA 0 21px,#CFE0EC 21px 22px);border-top:8px solid var(--tc)}.sg-rc i{width:36px;height:36px}.sg-rc svg{width:100%;height:100%}.sg-rc strong{font:900 60px/1 var(--display);color:#C22B2B}.sg-rc b{font:800 16px/1.1 var(--display)}
 .sg-dl{position:relative;padding:14px 16px 12px;border-radius:12px;background:#FBF7EA;color:#1A2028;border-top:8px solid var(--tc);overflow:hidden}.sg-dl>i{position:absolute;right:14px;top:14px;width:42px;height:42px}.sg-dl>i svg{width:100%;height:100%}.sg-dl .who{display:flex;gap:11px;align-items:center;margin:0 44px 8px 0}.sg-dl .who .gx-face{width:54px;height:54px;flex-basis:54px;border-radius:12px}.sg-dl .who small{font:700 13px/1.2 var(--display);color:#5A6470}.sg-dl h5{margin:0;font:800 19px/1.1 var(--display);color:#1A2028}.sg-dl dl{margin:0}.sg-dl dl div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #DDD5BF;font:700 15px/1.2 var(--display)}.sg-dl dt{color:#5A6470}.sg-dl dd{margin:0}.sg-dl .t{font-size:19px;font-weight:800}
 .sg-dl .sig{display:block;margin:10px 0 0;padding-bottom:2px;border-bottom:1.500px solid #6B7480;width:70%;font:italic 500 25px/1.15 "Snell Roundhand","Segoe Script","Apple Chancery",cursive;color:#1B3F8F;white-space:nowrap}.sg-dl>small{font:700 11px/1.6 var(--display);color:#5A6470}
@@ -24003,7 +24003,7 @@ function glGrades(x){
 function glTrade(tx){
  const side=(id,b)=>{
   const players=(b.pl||[]).map(q=>glPlayer({...q,tid:id,look:anyP(q.id)?.look},glVal(q.ovr,'OVR'),q.pos)).join('');
-  const picks=(b.dp||[]).map(q=>'<span class="gl-pick">'+pressEsc(q.n?'#'+q.n+' · '+q.y:q.lbl||q.y+' R'+q.rd)+'</span>').join('');
+  const picks=(b.dp||[]).map(q=>'<span class="gl-pick"'+pickSty(pickOrig(q))+'>'+pressEsc(q.n?'#'+q.n+' · '+q.y:q.lbl||q.y+' R'+q.rd)+'</span>').join('');
   const coins=(b.pk||[]).map(v=>coinInline(v)).join('');
   return '<div class="gl-group">'+glSummary(glTeam(id),'<span class="gl-tag">RECEIVES</span>')+(players+picks+coins||'<span class="gl-tag">No return</span>')+'</div>';
  };
@@ -28769,6 +28769,9 @@ const wheelNext=()=>{const g=userGM();return !!(g&&g.tid===G.user&&G.champ===G.u
    mixes writing with visual blocks, and the angle, order and art change from year to year. */
 const CONF_L=['American','National'];
 const anyP=id=>id==null?null:(G.players.find(p=>p.id===id)||prosNow().find(p=>p.id===id)||null);
+/* a draft pick wears the colours of the club it first belonged to, whoever holds it now */
+function pickSty(orig){const t=G.teams?.[orig];if(!t)return '';const c=LORE.hue(t),L=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),y=.2126*L[0]+.7152*L[1]+.0722*L[2];return ` style="background:${c};color:${1.05/(y+.05)>=3?'#FFFFFF':'#10161C'}"`;}
+const pickOrig=q=>q.orig??G.teams.find(t=>t.abbr===/\(via (\w+)\)/.exec(q.lbl||'')?.[1])?.id;
 const fxCol=t=>LORE.hue(t);   /* the club's own colour, brightened if dark; the second only for black and grey clubs */
 const fxPct=v=>v>=.995?'>99%':v<.005?'<1%':Math.round(v*100)+'%';
 const fxGP=t=>Math.max(1,t.w+t.l);
@@ -33350,7 +33353,7 @@ function afterGame(x,g){const v=svAlt(x,3,'after');return (v===1?afterBars(x,g):
 /* a trade as cards on a table */
 function tradeCards(tx){
   const S=(id,b)=>{const pl=b.pl||[],dp=b.dp||[];if((b.pk||[]).length||pl.length>3||pl.length+dp.length>5||!(pl.length+dp.length))return null;
-    return '<div class="sg-sd" style="--tc:'+gwCol(T(id))+'"><div class="t"><i>'+logoSVG(T(id))+'</i><b>'+pressEsc(cn(T(id)))+' gets</b></div><div class="c">'+pl.map(q=>{const p=anyP(q.id);return '<'+(p?'button type="button" data-act="player" data-v="'+q.id+'"':'div')+' class="cd">'+glFace({...q,tid:id,look:p?.look??q.look},id)+'<b>'+pressEsc(pl.length+dp.length>2?q.n.split(' ').slice(1).join(' ')||q.n:q.n)+'</b><small>'+q.pos+' · '+q.ovr+'</small></'+(p?'button':'div')+'>';}).join('')+dp.map(q=>'<div class="cd pk"><em>'+(q.n?'#'+q.n:q.rd?'R'+q.rd:'Pick')+'</em><small>'+pressEsc(q.n?String(q.y):q.rd?q.y+' pick':q.lbl||'')+'</small></div>').join('')+'</div></div>';};
+    return '<div class="sg-sd" style="--tc:'+gwCol(T(id))+'"><div class="t"><i>'+logoSVG(T(id))+'</i><b>'+pressEsc(cn(T(id)))+' gets</b></div><div class="c">'+pl.map(q=>{const p=anyP(q.id);return '<'+(p?'button type="button" data-act="player" data-v="'+q.id+'"':'div')+' class="cd">'+glFace({...q,tid:id,look:p?.look??q.look},id)+'<b>'+pressEsc(pl.length+dp.length>2?q.n.split(' ').slice(1).join(' ')||q.n:q.n)+'</b><small>'+q.pos+' · '+q.ovr+'</small></'+(p?'button':'div')+'>';}).join('')+dp.map(q=>'<div class="cd pk"><em'+pickSty(pickOrig(q))+'>'+(q.n?'#'+q.n:q.rd?'R'+q.rd:'Pick')+'</em><small>'+pressEsc(q.n?String(q.y):q.rd?q.y+' pick':q.lbl||'')+'</small></div>').join('')+'</div></div>';};
   const a=S(tx.a,tx.gb),b=S(tx.b,tx.ga);return a&&b?glCard('Who got what','<div class="sg-tc">'+a+b+'</div>'):'';
 }
 function tradeView(tx,x){return (svAlt(x,2,'trade')?tradeCards(tx):'')||glTrade(tx);}
@@ -34304,7 +34307,7 @@ function axTrade(tx,x){
     const pl=(got.pl||[]).map(q=>{const p=anyP(q.id),k=(cx||[]).find(z=>z.id===q.id),tg=p?`button data-act="player" data-v="${q.id}"`:'div';
       return `<${tg} class="ax-ta2">${p?ph(wireUniform(p,t.id),'sm'):'<span class="ax-tk2i">?</span>'}<span class="ax-tat"><b>${q.n||"Player"}</b><small>${q.pos||'Player'}${q.age!=null?' · Age '+q.age:''}${k&&k.sal?` · ${wireRate(k.sal)}/yr`:''}</small></span><span class="ax-ovb" style="--oc:${axOvrC(q.ovr)}">${q.ovr??"—"}</span></${p?'button':'div'}>`;}).join('');
     const pk=(got.dp||[]).map(q=>{const base=String(q.lbl||'Draft pick').replace(/ \(via.*\)/,''),via=/\(via (\w+)\)/.exec(q.lbl||'');
-      return `<div class="ax-ta2"><span class="ax-tk2i">R${q.rd||'?'}</span><span class="ax-tat"><b>${q.n?`Pick No. ${q.n}`:base}</b><small>${q.n?base:'Draft pick'}${via?` · via ${via[1]}`:''}</small></span></div>`;}).join('')+(got.pk||[]).map(q=>`<div class="ax-ta2"><b>${coinInline(q)}</b></div>`).join('');
+      return `<div class="ax-ta2"><span class="ax-tk2i"${pickSty(pickOrig(q))}>R${q.rd||'?'}</span><span class="ax-tat"><b>${q.n?`Pick No. ${q.n}`:base}</b><small>${q.n?base:'Draft pick'}${via?` · via ${via[1]}`:''}</small></span></div>`;}).join('')+(got.pk||[]).map(q=>`<div class="ax-ta2"><b>${coinInline(q)}</b></div>`).join('');
 
     const sub=Number.isFinite(ct?.w)&&Number.isFinite(ct?.l)&&ct.w+ct.l>0?`${ct.w}–${ct.l}`:'',gd=gr[t.abbr];
     return `<div class="ax-tside" style="--tc:${fxCol(t)}"><button class="ax-th2" data-act="team" data-v="${t.id}"><span class="ax-tlg">${logoSVG(t)}</span><span class="ax-ttx"><small>To ${t.abbr}</small><b>${cn(t)}</b>${sub?`<span>${sub}</span>`:''}</span>${gd?`<span class="wd-grade"><small>Grade</small><em class="ax-tgr ${axGradeC(gd)}">${gd}</em></span>`:''}</button><div class="ax-tls">${prize?.sell===t.id?pk+pl:pl+pk}${pl||pk?'':'<div class="ax-ta2 none">Nothing back</div>'}</div>${line}</div>`;};
@@ -35884,7 +35887,7 @@ function lineupRows(tid,pos,row){
 }
 function rosterCard(tid,key){
   if(UI[key]!=='All'&&UI[key]!=='Picks'&&!POS_ORDER.includes(UI[key]))UI[key]='All';   /* Gridiron coins show in the header, not as a roster filter */
-  if(UI[key]==='Picks'){const pk=picksOf(tid);return `<div class="card">${chips(key,true,true)}<div class="list">${pk.map(x=>`<div class="row" style="grid-template-columns:30px minmax(0,1fr)"><span class="pkb">R${x.rd}</span><div style="min-width:0"><div class="nm">${x.y} Round ${x.rd}</div><div class="meta">${x.orig!==x.own?'Via '+cn(T(x.orig))+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</div></div></div>`).join('')||'<div class="empty">No draft picks.</div>'}</div></div>`;}
+  if(UI[key]==='Picks'){const pk=picksOf(tid);return `<div class="card">${chips(key,true,true)}<div class="list">${pk.map(x=>`<div class="row" style="grid-template-columns:30px minmax(0,1fr)"><span class="pkb"${pickSty(x.orig)}>R${x.rd}</span><div style="min-width:0"><div class="nm">${x.y} Round ${x.rd}</div><div class="meta">${x.orig!==x.own?'Via '+cn(T(x.orig))+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</div></div></div>`).join('')||'<div class="empty">No draft picks.</div>'}</div></div>`;}
   const content=lineupRows(tid,UI[key],(p,isStarter)=>playerRow(p,{meta:(isStarter?' · Starter':'')+(p.req?'<br><b class="loss">Wants out</b>':'')}));
   return `<div class="card">${chips(key,true,true)}<div class="list roster-player-list">${content}</div></div>`;
 }
@@ -36006,7 +36009,7 @@ function renderLeague(){
 /* ---------- trade ---------- */
 
 function pickRow(pk,side){const on=(UI.trade[side+'P']||[]).includes(pk.id);
-  return `<button class="row prow ${on?'on':''}" data-act="tglp" data-k="${side}" data-v="${pk.id}"><span class="sel">${on?'✓':''}</span><span class="pkb">R${pk.rd}</span><div style="min-width:0"><div class="nm">${pk.y} Round ${pk.rd}</div><div class="meta">${pk.orig!==pk.own?'Via '+T(pk.orig).city+' · ':''}${/^No/.test(pickProj(pk))?'Pick '+pickProj(pk):'Projected '+pickProj(pk).toLowerCase()+' pick'}</div></div><span></span></button>`;}
+  return `<button class="row prow ${on?'on':''}" data-act="tglp" data-k="${side}" data-v="${pk.id}"><span class="sel">${on?'✓':''}</span><span class="pkb"${pickSty(pk.orig)}>R${pk.rd}</span><div style="min-width:0"><div class="nm">${pk.y} Round ${pk.rd}</div><div class="meta">${pk.orig!==pk.own?'Via '+T(pk.orig).city+' · ':''}${/^No/.test(pickProj(pk))?'Pick '+pickProj(pk):'Projected '+pickProj(pk).toLowerCase()+' pick'}</div></div><span></span></button>`;}
 function renderTrade(){
   const tv=['make','block','tx'].includes(UI.tview)?UI.tview:'make';
   const seg=`<div class="seg">${[['make','Make a trade'],['block','Trade block'],['tx','Transactions']].map(([k,l])=>`<button class="${tv===k?'on':''}" data-act="tview" data-v="${k}">${l}</button>`).join('')}</div>`;
@@ -36037,7 +36040,7 @@ function renderTrade(){
   const col=(t,side,pl,pk,room)=>{
     const me=side==='mine',before=me?tradeRoom():capRoom(t.id),delta=r2(room-before);
     return `<div class="tb-col" style="--tc:${t.color}"><div class="tb-hd">${badge(t,'xs')}<b>${t.abbr}</b><span>${me?'You send':'You get'}</span></div>
-    <div class="tb-list">${pl.map(p=>`<div class="tb-it tb-row tb-player" data-trade-player="tgl" data-k="${side}" data-v="${p.id}"><button type="button" class="row trade-profile" data-act="player" data-v="${p.id}" aria-label="View ${pressEsc(fname(p))} profile">${ph(p)}<span style="min-width:0"><span class="nm">${fname(p)}</span><span class="meta">${statusTag(p)}Age ${p.age} · ${money(p.salary)} × ${p.yrs}</span></span><span class="ovr ${ovrCls(p.ovr)}">${ovrS(p)}</span></button><button type="button" class="tb-remove" data-act="tgl" data-k="${side}" data-v="${p.id}" aria-label="Remove ${pressEsc(fname(p))} from trade">×</button></div>`).join('')}${pk.map(x=>it(side,`<span class="row prow">${badge(T(x.orig),'sm')}<span style="min-width:0"><span class="nm">${x.y} Round ${x.rd}</span><span class="meta">${x.orig!==x.own?'Via '+T(x.orig).city+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</span></span><span></span><i aria-hidden="true">×</i></span>`,'tglp',x.id)).join('')}${pl.length+pk.length?'':'<div class="tb-empty">Nothing yet</div>'}</div>
+    <div class="tb-list">${pl.map(p=>`<div class="tb-it tb-row tb-player" data-trade-player="tgl" data-k="${side}" data-v="${p.id}"><button type="button" class="row trade-profile" data-act="player" data-v="${p.id}" aria-label="View ${pressEsc(fname(p))} profile">${ph(p)}<span style="min-width:0"><span class="nm">${fname(p)}</span><span class="meta">${statusTag(p)}Age ${p.age} · ${money(p.salary)} × ${p.yrs}</span></span><span class="ovr ${ovrCls(p.ovr)}">${ovrS(p)}</span></button><button type="button" class="tb-remove" data-act="tgl" data-k="${side}" data-v="${p.id}" aria-label="Remove ${pressEsc(fname(p))} from trade">×</button></div>`).join('')}${pk.map(x=>it(side,`<span class="row prow"><span class="pkb"${pickSty(x.orig)}>R${x.rd}</span><span style="min-width:0"><span class="nm">${x.y} Round ${x.rd}</span><span class="meta">${x.orig!==x.own?'Via '+T(x.orig).city+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</span></span><span></span><i aria-hidden="true">×</i></span>`,'tglp',x.id)).join('')}${pl.length+pk.length?'':'<div class="tb-empty">Nothing yet</div>'}</div>
     <div class="tb-cap"><div>${me&&pendingTradeBids()?'Net room':t.abbr+' room'} <span>${cash(before)}</span></div>${e.empty||stale?'':`<div>After <b class="${room<0?'neg':''}">${cash(room)}</b></div><div>Change <span class="${delta>0?'tb-delta':delta<0?'tb-decrease':''}">${delta>0?'+':''}${cash(delta)}</span></div>`}</div></div>`;};
   const count=(pl,pos)=>pl.filter(p=>p.pos===pos&&!out(p)).length;
   const holes=stale?[]:[...new Set(e.mine.map(p=>p.pos))].map(pos=>{
@@ -36058,7 +36061,7 @@ function renderTrade(){
 function assetChips(pl,pk,sender){
   const pm=new Map(G.players.map(p=>[p.id,p]));
   return [...pl.map(id=>{const p=pm.get(id);return p?`<button class="asset asset-p" data-act="player" data-v="${p.id}">${ph(p,'sm')}<span>${pname(p)} <b class="${ovrCls(p.ovr)}">${ovrS(p)}</b><small>${p.pos} · Age ${p.age}</small></span></button>`:'';}),
-    ...pk.map(id=>{const x=G.picks.find(q=>q.id===id);return x?`<span class="asset pk"><span class="pkb">R${x.rd}</span><span>${x.y} Round ${x.rd}<small>${x.orig!==x.own?'via '+T(x.orig).abbr+' · ':''}${pickProj(x)}</small></span></span>`:'';})].join('');
+    ...pk.map(id=>{const x=G.picks.find(q=>q.id===id);return x?`<span class="asset pk"><span class="pkb"${pickSty(x.orig)}>R${x.rd}</span><span>${x.y} Round ${x.rd}<small>${x.orig!==x.own?'via '+T(x.orig).abbr+' · ':''}${pickProj(x)}</small></span></span>`:'';})].join('');
 }
 function blockView(){
 
