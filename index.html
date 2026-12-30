@@ -25422,9 +25422,9 @@ function startOffseason(){
   {const sm=strengthMap();G.teams.forEach(t=>roster(t.id).filter(p=>p.yrs<=0).forEach(p=>negInit(p,t.id,sm)));}
   {const sm=strengthMap();G.players.forEach(p=>{delete p.req;delete p.wireAsk;});
     const umd=p=>p.tid===G.user?moraleEnd(p):0;
-    G.players.filter(p=>p.tid!=null&&p.yrs<=0&&p.neg&&(p.tid===G.user||p.ovr>=75)).forEach(p=>{const md=umd(p),base=.1+(sm[p.tid]<.4?.18:0);if(p.tid===G.user?md<=MOR_BAD:R()<base){   /* your players: only morale decides who walks */p.neg.leave=true;p.neg.walk=true;
+    G.players.filter(p=>p.tid!=null&&p.yrs<=0&&p.neg&&(p.tid===G.user||p.ovr>=75)).forEach(p=>{const md=umd(p),base=p.tid===G.user?0:leaveOdds(p,p.tid,sm[p.tid]);if(p.tid===G.user?md<=MOR_BAD:R()<base){   /* your players: only morale decides who walks */p.neg.leave=true;p.neg.walk=true;
       if(p.tid===G.user)addNews(`${p.pos} ${fname(p)} wants a change of scenery and will not re-sign.`);}});
-    G.players.filter(p=>p.tid!=null&&p.tid!==G.user&&p.yrs>0&&p.ovr>=78&&!p.req).forEach(p=>{if(R()<.03+(sm[p.tid]<.4?.06:0)){wireAsk(p);
+    G.players.filter(p=>p.tid!=null&&p.tid!==G.user&&p.yrs>0&&p.ovr>=78&&!p.req).forEach(p=>{if(R()<(p.pos==='QB'&&franchiseP(p,p.tid)&&sm[p.tid]>=.25?0:.03+(sm[p.tid]<.4?.06:0))){wireAsk(p);
       addNews(`${p.pos} ${fname(p)} (${T(p.tid).abbr}) has requested a trade.`);(G.wkEv=G.wkEv||[]).push({k:'req',pid:p.id,tid:p.tid});
       }});
     /* your own unhappiest star under contract may ask you for a trade */
@@ -25454,7 +25454,7 @@ function negPrice(p,tid,sm,loyal){
 function negInit(p,tid,sm){
   const str=(sm||strengthMap())[tid];
   const loyal=tid===G.user&&moraleEnd(p)>=MOR_HI;   /* happy here: asks less, and takes a little less than that */
-  const walk=tid===G.user?moraleEnd(p)<=MOR_LO:seeded(p.id*17+G.year)()<(p.ovr>=78&&str<.45?.35:p.ovr>=70?.08:.03);   /* your players lean toward free agency only when unhappy */
+  const walk=tid===G.user?moraleEnd(p)<=MOR_LO:!franchiseP(p,tid)&&seeded(p.id*17+G.year)()<(p.ovr>=78&&str<.45?.35:p.ovr>=70?.08:.03);   /* your players lean toward free agency only when unhappy */
   const q=negPrice(p,tid,sm,loyal);
   p.neg={d:q.d,u:q.u,y:clamp(contractYears(p),1,5),tries:0,walk,...(loyal?{loyal:1}:{})};
 }
@@ -25518,7 +25518,27 @@ function projOvr(p,t){   /* expected rating t seasons out, on the development cu
   let v=p.ovr;for(let k=0;k<t;k++){const tp=p.pk-(p.age+k);if(tp>0)v+=Math.max(0,p.pot-v)*devUp(tp)*.85;else v-=devDn(tp)*posDn(p)*1.2;}return v;}
 function resignWorth(tid,p,L){ensureDev(p);const dr=Math.max(0,gsk(tid,'dr')),pot=Math.max(p.ovr,p.pot*dr+developmentEstimate(p).mid*(1-dr)),q={...p,pot};let s=0;
   for(let t=1;t<=L;t++)s+=askSalary({...p,ovr:Math.round(projOvr(q,t))});return s/L;}   /* average price of the player he is expected to be over each year of the deal */
+/* ---- who a player is to his club ----
+   Every player has a hidden loyalty of his own. Seasons with the club and rings won there add to it. A franchise player is the man a club is built around:
+   its quarterback once he is good and established, or a great player who has been there for years. A computer club does not let him reach the market:
+   he is signed first, and others are let go to fit him. The exception is an old quarterback on a club that has fallen apart, or one whose heir is ready. */
+const loyalOf=p=>seeded(p.id*101+7)();
+function clubTie(p,tid){const a=T(tid).abbr,H=(p.hist||[]).filter(h=>h.t===a),ti=H.filter(h=>h.ch).length;return {yrs:H.length,ti,v:clamp(.3*loyalOf(p)+.07*Math.min(H.length,8)+.15*Math.min(ti,3),0,1)};}
+function franchiseP(p,tid){if(tid==null||!T(tid)||!p)return false;const c=clubTie(p,tid);
+  if(p.pos==='QB')return (p.ovr>=90||p.ovr>=84&&(c.yrs>=2||c.ti>0))&&!roster(tid).some(q=>q!==p&&q.pos==='QB'&&q.yrs>0&&q.age<p.age&&q.ovr>=p.ovr-(p.age>=35?5:1));
+  return p.ovr>=90&&p.age<=33&&p.pos!=='K'&&p.pos!=='P'&&(c.yrs>=4&&c.v>=.5||c.yrs>=3&&c.ti>0);}
+/* the chance he leaves on his own when his deal is up */
+function leaveOdds(p,tid,str){const base=.1+(str<.4?.18:0);if(franchiseP(p,tid))return p.pos==='QB'?(p.age>=35&&str<.4?.35:0):.03+(p.age>=29&&str<.4?.12:0);return base*(1.3-clubTie(p,tid).v);}
+/* room under the cap for a franchise player: the contracts that cost more than the men are worth go first */
+function makeRoomFor(tid,p,need){let g=0;while(capNow()-payroll(tid)-need<4&&g++<5){
+  const c=roster(tid).filter(q=>q!==p&&q.yrs>0&&!franchiseP(q,tid)&&cutFree(q)>=1.5&&q.ovr<88).sort((a,b)=>(cutFree(b)*1.15-askSalary(b))-(cutFree(a)*1.15-askSalary(a)))[0];if(!c)break;
+  logTx({k:'release',tid,pid:c.id,txt:`${cn(T(tid))} released ${c.pos} ${fname(c)} (${c.ovr}) to make room for ${p.pos} ${fname(p)}.`});toFA(c,.85);}
+  return capNow()-payroll(tid)-need>=1;}
 function aiResign(tid){
+  roster(tid).filter(p=>p.yrs<=0&&franchiseP(p,tid)).sort((a,b)=>(b.pos==='QB')-(a.pos==='QB')||b.ovr-a.ovr).forEach(p=>{if(!p.neg)negInit(p,tid);if(p.neg.leave)return;
+    const amt=dealMax(Math.max(.75,p.neg.d));if(!makeRoomFor(tid,p,amt))return;
+    p.salary=amt;p.yrs=p.pos==='QB'&&p.age<=33?Math.max(3,p.neg.y):Math.max(p.age<=34?2:1,p.neg.y);delete p.neg;
+    if(p.ovr>=80)(G.wkEv=G.wkEv||[]).push({k:'resigned',pid:p.id,tid,amt,yrs:p.yrs});});
   const keep=roster(tid).filter(p=>p.yrs>0),cs0=gsk(tid,'cap');
   roster(tid).filter(p=>p.yrs<=0).map(p=>{if(!p.neg)negInit(p,tid);
     const at=keep.filter(x=>x.pos===p.pos).sort((a,b)=>b.ovr-a.ovr),st=POS[p.pos].start,bar=at.length<st?40:at[st-1].ovr;
@@ -25584,7 +25604,7 @@ function aiExtend(tid){if(tid===G.user||!EXT.on)return;const cs=gsk(tid,'cap'),b
   let room=capRoom(tid)-reserve(tid,roster(tid).length)-(EXT.buf-4*b),n=0;
   roster(tid).filter(p=>p.yrs===1&&p.age<=EXT.maxAge&&p.ovr>=EXT.minOvr&&!out(p)&&!p.req&&p.extNo!==G.year).map(p=>({p,wo:extWorth(tid,p)})).sort((x,y)=>y.wo-x.wo).forEach(({p,wo})=>{
     if(n>=EXT.max)return;
-    const walk=seeded(p.id*17+G.year)()<(p.ovr>=78&&(sm[tid]??.5)<.45?.35:p.ovr>=70?.08:.03);if(walk)return;   /* he wants to see the market */
+    const walk=!franchiseP(p,tid)&&seeded(p.id*17+G.year)()<(p.ovr>=78&&(sm[tid]??.5)<.45?.35:p.ovr>=70?.08:.03);if(walk)return;   /* he wants to see the market */
     const q=negPrice(p,tid,sm,false),amt=dealMax(Math.max(.75,q.d*(1+.06*b))),add=amt-p.salary;
     if(add<=0||add>room)return;   /* already paid at or above market, or no room for the raise */
     if(wo<amt*(1+.04*cs))return;   /* only deals worth the money; sharp GMs ask for a margin, reckless ones overpay */
@@ -26375,8 +26395,10 @@ function fillReq(tid){if(!needsStarter(tid))return;const cutScore=p=>cutFree(p)-
       while(capRoom(tid)<.75||roster(tid).length>=RMAX){
         const st=new Set(starterIds(tid)),shortCash=capRoom(tid)<.75;
         const players=roster(tid),counts=healthyCounts(players);
-        const c=players.filter(p=>!st.has(p.id)&&(!shortCash||cutFree(p)>0)&&(out(p)||counts[p.pos]>REQ[p.pos]))
-          .sort((a,b)=>shortCash?cutScore(b)-cutScore(a):a.ovr-b.ovr||cutScore(b)-cutScore(a))[0];
+        /* an injured star is not a spare: the least useful man who frees enough for a minimum contract goes */
+        const L=players.filter(p=>!st.has(p.id)&&(!shortCash||cutFree(p)>0)&&(out(p)||counts[p.pos]>REQ[p.pos])),want=.75-capRoom(tid),ok=shortCash?L.filter(p=>p.ovr<80&&cutFree(p)>=want):[];
+        const c=(ok.length?ok:L.some(p=>p.ovr<80)?L.filter(p=>p.ovr<80):tid===G.user||!shortCash?L:[])
+          .sort((a,b)=>shortCash&&!ok.length?cutScore(b)-cutScore(a):a.ovr-b.ovr||cutScore(b)-cutScore(a))[0];
         if(!c)break;toFA(c,.9);}
       if(roster(tid).length>=RMAX||capRoom(tid)<.75)break;
       const room=capRoom(tid);let fa=G.players.filter(p=>p.tid===null&&p.pos===pos&&!out(p)&&p.ask<=room).sort((a,b)=>b.ovr-a.ovr)[0];if(!fa&&capRoom(tid)>=.75){fa=genFA(pos,48);fa.ask=.75;fa.askY=1;}if(!fa)break;sign(fa,tid);have++;}
@@ -26422,8 +26444,8 @@ function aiManage(tid,splurge){
   let guard=0;
   /* cut whoever frees the most room this season for the least dead money later */
   const cutScore=p=>cutFree(p)-.6*deadLaterOf(p);
-  while(capRoom(tid)<0&&guard++<25){const st=new Set(starterIds(tid)),xs=payroll(tid)-capNow();let c=roster(tid).filter(p=>!st.has(p.id)&&p.salary>.8&&(p.salary>=xs*.6||xs<3)).sort((a,b)=>cutScore(b)-cutScore(a))[0];   /* a big overage can't be fixed by trimming the bench */
-    if(!c){if(tid!==G.user&&guard===1)try{if(salaryDump(tid))continue;}catch(e){softErr('salaryDump',e);}c=roster(tid).sort((a,b)=>cutScore(b)-cutScore(a))[0];if(!c)break;if(tid!==G.user&&c.ovr>=72){logTx({k:'release',tid,pid:c.id,txt:`Over the cap, ${cn(T(tid))} had to release ${c.pos} ${fname(c)} (${c.ovr}).`});G.capCut=G.capCut||{};G.capCut[tid]=(G.capCut[tid]||0)+1;G.ctY=G.ctY||{};if(G.ctY[tid]!==G.year){G.ctY[tid]=G.year;(G.wkEv=G.wkEv||[]).push({k:'captrouble',tid,room:capRoom(tid),pid:c.id,pn:fname(c),pos:c.pos,ovr:c.ovr});}}}
+  while(capRoom(tid)<0&&guard++<25){const st=new Set(starterIds(tid)),xs=payroll(tid)-capNow();let c=roster(tid).filter(p=>!st.has(p.id)&&!(tid!==G.user&&(p.ovr>=84||franchiseP(p,tid)))&&p.salary>.8&&(p.salary>=xs*.6||xs<3)).sort((a,b)=>cutScore(b)-cutScore(a))[0];   /* a big overage can't be fixed by trimming the bench */
+    if(!c){if(tid!==G.user&&guard===1)try{if(salaryDump(tid))continue;}catch(e){softErr('salaryDump',e);}{const all=roster(tid),sp=all.filter(p=>p.ovr<84&&!franchiseP(p,tid)&&cutScore(p)>.4),val=p=>cutScore(p)-askSalary(p)*.6;c=(tid!==G.user&&sp.length?sp.sort((a,b)=>val(b)-val(a)):all.sort((a,b)=>cutScore(b)-cutScore(a)))[0];}if(!c)break;if(tid!==G.user&&c.ovr>=72){logTx({k:'release',tid,pid:c.id,txt:`Over the cap, ${cn(T(tid))} had to release ${c.pos} ${fname(c)} (${c.ovr}).`});G.capCut=G.capCut||{};G.capCut[tid]=(G.capCut[tid]||0)+1;G.ctY=G.ctY||{};if(G.ctY[tid]!==G.year){G.ctY[tid]=G.year;(G.wkEv=G.wkEv||[]).push({k:'captrouble',tid,room:capRoom(tid),pid:c.id,pn:fname(c),pos:c.pos,ovr:c.ovr});}}}
     toFA(c,.9);}
   fillReq(tid);
   if(splurge){
@@ -26514,7 +26536,7 @@ function faValue(tid,p){
 }
 /* a team over the cap can pay a team with room to take a bad contract; disciplined GMs with space take those deals */
 function salaryDump(tid){if(tid===G.user||!tradeOpen())return false;
-  const bad=roster(tid).filter(p=>p.yrs>0&&!tradedNow(p)&&p.salary>=5&&p.salary>askSalary(p)*1.3).sort((a,b)=>(b.salary-askSalary(b))*b.yrs-(a.salary-askSalary(a))*a.yrs)[0];if(!bad)return false;
+  const bad=roster(tid).filter(p=>p.yrs>0&&!tradedNow(p)&&p.salary>=5&&p.salary>askSalary(p)*1.3&&!franchiseP(p,tid)).sort((a,b)=>(b.salary-askSalary(b))*b.yrs-(a.salary-askSalary(a))*a.yrs)[0];if(!bad)return false;
   const cost=(bad.salary-askSalary(bad))*Math.min(bad.yrs,3)*7;
   const takers=G.teams.map(t=>t.id).filter(r=>r!==tid&&r!==G.user&&gsk(r,'cap')>.15&&capRoom(r)-reserve(r,roster(r).length+1)>=bad.salary+6&&roster(r).length<RMAX);if(!takers.length)return false;
   const r=takers.sort((a,b)=>gsk(b,'cap')-gsk(a,'cap'))[0];
@@ -26719,7 +26741,7 @@ function capPlan(tid,inP,outP){
   if(need<=0)return {ok:true,cuts:[],cost:0};
   const R0=roster(tid).filter(p=>!outS.has(p.id)),cnt={};[...R0,...newIn].forEach(p=>cnt[p.pos]=(cnt[p.pos]||0)+1);
   const st=new Set(starterIds(tid));
-  const cand=R0.filter(p=>!inS.has(p.id)&&cutFree(p)>=.9).map(p=>{const loss=Math.max(0,tradeValue(p))*(st.has(p.id)?1:.3)+(st.has(p.id)?40:0)+deadLaterOf(p)*6;return {p,loss,r:loss/cutFree(p)};}).sort((a,b)=>a.r-b.r);
+  const cand=R0.filter(p=>!inS.has(p.id)&&cutFree(p)>=.9&&(tid===G.user||p.ovr<84&&!franchiseP(p,tid))).map(p=>{const loss=Math.max(0,tradeValue(p))*(st.has(p.id)?1:.3)+(st.has(p.id)?40:0)+deadLaterOf(p)*6;return {p,loss,r:loss/cutFree(p)};}).sort((a,b)=>a.r-b.r);
   const cuts=[];let freed=0,cost=0,n=R0.length+newIn.length,mx=arguments[3]||4;
   for(const c of cand){if(freed>=need||cuts.length>=mx)break;if((cnt[c.p.pos]||0)-1<REQ[c.p.pos]||n-1<RMIN+4)continue;cuts.push(c.p);freed=r2(freed+cutFree(c.p));cost+=c.loss*.8+25;cnt[c.p.pos]--;n--;}
   return {ok:freed>=need,cuts,cost};
@@ -27069,7 +27091,7 @@ function tryDeal(b,s,p,repl){
     const need=Math.max(sv,sv+(bv-sv)*.8*sw)*1.02+5,st=new Set(starterIds(b)),bR=roster(b);
     const pkg=[];let sum=0;
     const push=a=>{pkg.push(a);sum+=a.v;};
-    if(tradedNow(p))return false;
+    if(tradedNow(p)||s!==G.user&&!p.req&&franchiseP(p,s))return false;   /* nobody sells the man the club is built around */
     if(repl&&repl.yrs>0&&!repl.req&&!tradedNow(repl))push({pl:repl,v:Math.max(0,aiSideValue([repl],s,true))});
     const assets=[...picksOf(b).map(pk=>({pk,v:pickValue(pk,s)})),...bR.filter(x=>!st.has(x.id)&&x.yrs>0&&!out(x)&&!tradedNow(x)&&x.age<=27&&x!==repl).map(x=>({pl:x,v:aiSideValue([x],s,true)}))].filter(a=>a.v>0).sort((x,y)=>y.v-x.v);
     while(sum<need&&pkg.length<(p.salary>=10?4:3)&&assets.length){
@@ -36594,18 +36616,35 @@ function statLine(p,src){
     K:[['FG',`${s.fg||0}/${s.fga||0}`],['XP',`${s.xpm||0}/${s.xpa||0}`],['Games',s.gp]],P:[['Punts',s.pn||0],['Avg',s.pn?((s.pnY||0)/s.pn).toFixed(1):'—'],['Games',s.gp]]}[p.pos];
   return `<div class="kv">${m.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
 }
-const passRate=s=>{if(!s.att)return '—';const a=s.att,c=x=>clamp(x,0,2.375),v=(c(((s.cmp||0)/a-.3)*5)+c(((s.pY||0)/a-3)*.25)+c((s.pT||0)/a*20)+c(2.375-(s.pI||0)/a*25))/6*100;return v.toFixed(1);};
+const passRate=s=>{if(!s.att)return '0.0';const a=s.att,c=x=>clamp(x,0,2.375),v=(c(((s.cmp||0)/a-.3)*5)+c(((s.pY||0)/a-3)*.25)+c((s.pT||0)/a*20)+c(2.375-(s.pI||0)/a*25))/6*100;return v.toFixed(1);};
 function seasonCols(pos){
-  const z=v=>v||0,Z=v=>(v||0).toLocaleString(),pc=(n,d)=>d?Math.round(n/d*100)+'%':'—',av1=(n,d)=>d?(n/d).toFixed(1):'—';
+  const z=v=>v||0,Z=v=>(v||0).toLocaleString(),pc=(n,d)=>d?Math.round(n/d*100)+'%':'0%',av1=(n,d)=>d?(n/d).toFixed(1):'0.0';
   const rec=[['Tgt',s=>z(s.tgt)],['Rec',s=>z(s.c)],['Yds',s=>Z(s.cY)],['Avg',s=>av1(z(s.cY),z(s.c))],['TD',s=>z(s.cT)],['Lng',s=>z(s.cL)],['Drop',s=>z(s.drp)]];
   const def=[['Tkl',s=>z(s.tk)],['TFL',s=>z(s.tfl)],['Sck',s=>z(s.sk)],['Hur',s=>z(s.hur)],['FF',s=>z(s.ff)],['PD',s=>z(s.pd)],['Int',s=>z(s.dI)]];
   return {QB:[['Cmp',s=>z(s.cmp)],['Att',s=>z(s.att)],['Pct',s=>pc(z(s.cmp),z(s.att))],['Yds',s=>Z(s.pY)],['Y/A',s=>av1(z(s.pY),z(s.att))],['TD',s=>z(s.pT)],['Int',s=>z(s.pI)],['Rate',passRate],['Lng',s=>z(s.pL)],['Sckd',s=>z(s.skd)],['Car',s=>z(s.car)],['RuYd',s=>Z(s.rY)],['RuTD',s=>z(s.rT)],['Fum',s=>z(s.fum)]],
     RB:[['Car',s=>z(s.car)],['Yds',s=>Z(s.rY)],['Avg',s=>av1(z(s.rY),z(s.car))],['TD',s=>z(s.rT)],['Lng',s=>z(s.rL)],['Fum',s=>z(s.fum)],['Tgt',s=>z(s.tgt)],['Rec',s=>z(s.c)],['RecYd',s=>Z(s.cY)],['RecTD',s=>z(s.cT)]],
     WR:rec,TE:rec,DL:def,LB:def,CB:[['Tkl',s=>z(s.tk)],['PD',s=>z(s.pd)],['Int',s=>z(s.dI)],['FF',s=>z(s.ff)],['Sck',s=>z(s.sk)]],S:[['Tkl',s=>z(s.tk)],['PD',s=>z(s.pd)],['Int',s=>z(s.dI)],['FF',s=>z(s.ff)],['TFL',s=>z(s.tfl)],['Sck',s=>z(s.sk)]],
     K:[['FG',s=>z(s.fg)],['FGA',s=>z(s.fga)],['Pct',s=>pc(z(s.fg),z(s.fga))],['Lng',s=>z(s.fgL)],['XP',s=>z(s.xpm)],['XPA',s=>z(s.xpa)]],
-    P:[['Punts',s=>z(s.pn)],['Yds',s=>Z(s.pnY)],['Avg',s=>av1(z(s.pnY),z(s.pn))],['Lng',s=>z(s.pnL)],['In20',s=>z(s.i20)]],OL:[['SA',s=>z(s.sa)],['SA/G',s=>s.gp?(z(s.sa)/s.gp).toFixed(2):'—']]}[pos];
+    P:[['Punts',s=>z(s.pn)],['Yds',s=>Z(s.pnY)],['Avg',s=>av1(z(s.pnY),z(s.pn))],['Lng',s=>z(s.pnL)],['In20',s=>z(s.i20)]],OL:[['SA',s=>z(s.sa)],['SA/G',s=>s.gp?(z(s.sa)/s.gp).toFixed(2):'0.00']]}[pos];
 }
 const stmLabel=p=>{const m=(p.stm||[]).filter(t=>G.teams[t]);return m.length>2?'MUL':m.length===2?m.map(t=>T(t).abbr).join('/'):m.length===1?T(m[0]).abbr:p.tid!=null?T(p.tid).abbr:'FA';};
+/* The seasons before the first one played here were kept without some of the smaller numbers. Each is filled in from what is on file
+   (his games, touches, tackles and rating that year), the same way every time, so nothing on the page is blank. */
+function pastFill(p,h){
+  const s=Object.assign(blankStats(),h.s),g=s.gp||0,R=seeded(p.id*977+h.y*31+5),q=(m,sd=.35)=>Math.max(0,Math.round(m*(1+(R()+R()-1)*sd*1.6)));if(!g)return s;
+  const o=h.o||70,put=(k,v)=>{if(!s[k]&&v>0)s[k]=v;},up=(o-72)/20;
+  if(p.pos==='QB'){if(!s.att)return s;put('car',q(s.att*.13));if(!s.rY)put('rY',q(s.car*4));if(s.rY>150&&!s.rT)put('rT',q(s.rY/140));put('skd',q(s.att*.068));put('fum',q(s.att*.01));put('pL',Math.min(95,q(28+Math.sqrt(s.pY)*.38,.2)));}
+  if(p.pos==='RB'){if(s.car){put('rL',Math.min(98,Math.max(Math.ceil(s.rY/s.car),q(9+Math.sqrt(Math.max(0,s.rY))*.85,.3))));put('fum',q(s.car*.013,.6));}}
+  if(['RB','WR','TE'].includes(p.pos)&&s.c){put('tgt',Math.max(s.c,q(s.c/(p.pos==='RB'?.76:.66),.08)));put('cL',Math.min(98,s.cY,Math.max(Math.ceil(s.cY/s.c),q(8+Math.sqrt(Math.max(0,s.cY))*1.25,.25))));if(p.pos!=='RB')put('drp',q(s.tgt*.026,.6));}
+  if(p.pos==='OL')put('sa',Math.max(1,q(g*(.52-up*.2),.4)));
+  if(p.pos==='DL'){put('tfl',q(s.tk*.1+s.sk*.1));put('hur',q(s.tk*.03+s.sk*.38));put('ff',q(s.sk*.19,.6));put('pd',q(g*.08,1));}
+  if(p.pos==='LB'){put('tfl',q(s.tk*.045));put('hur',q(s.tk*.012+s.sk*.3));put('ff',q(g*.065,.7));put('pd',q(g*.15,.6));}
+  if(p.pos==='CB'){put('ff',q(g*.055,.8));put('sk',q(g*.03,1));}
+  if(p.pos==='S'){put('ff',q(g*.055,.8));put('tfl',q(s.tk*.03,.6));put('sk',q(g*.065,.8));}
+  if(p.pos==='K'&&s.fg)put('fgL',Math.min(64,q(50,.09)));
+  if(p.pos==='P'&&s.pn){put('pnL',q(60,.08));put('i20',q(s.pn*.38,.15));}
+  return s;
+}
 function yearByYear(p,showAll,lc){
   const hasRet=[p.s||{},p.car||{},...(p.hist||[]).map(h=>h.s||{})].some(x=>(x.kr||0)+(x.prt||0)>0);
   const cols=[['GP',x=>x.gp||0],...seasonCols(p.pos),...(hasRet?[['KR',x=>x.kr||0],['KRYd',x=>(x.krY||0).toLocaleString()],['PR',x=>x.prt||0],['PRYd',x=>(x.prY||0).toLocaleString()],['RetTD',x=>(x.krT||0)+(x.prT||0)]]:[])];
@@ -36613,16 +36652,16 @@ function yearByYear(p,showAll,lc){
   const live=G.phase==='regular'&&p.s&&p.s.gp>0;
   if(!rows.length&&!live)return '';
   const shown=rows;   /* every season, no tap to reveal */
-  const y0=G.hx?lg0():0,early=h=>h.y<y0,LOST=({OL:'SA SA/G',DL:'TFL Hur FF PD Int',LB:'TFL Hur FF PD Int',CB:'FF Sck',S:'FF TFL Sck',WR:'Tgt Lng Drop',TE:'Tgt Lng Drop',RB:'Tgt Lng Fum',QB:'Lng Sckd Fum Car RuYd RuTD',K:'Lng'}[p.pos]||'').split(' ');
-  const cell=(c,st,old)=>{const v=c[1](st);return old&&LOST.includes(c[0])&&!parseFloat(v)&&!(c[0]==='RuTD'&&st.car)?'—':v;},kept=rows.filter(h=>!early(h)),keptGp=kept.reduce((a,h)=>a+(h.s?.gp||0),0)+(live?p.s.gp:0);
-  const tr=(yr,tm,ovr,st,cls,old)=>`<tr class="${cls||''}"><td>${yr}</td><td class="yt">${tm}</td><td>${ovr}</td>${cols.map(c=>`<td>${cell(c,st,old)}</td>`).join('')}</tr>`;
+  const y0=G.hx?lg0():0,early=h=>h.y<y0,full=new Map(rows.map(h=>[h,early(h)?pastFill(p,h):Object.assign(blankStats(),h.s)])),allGp=rows.reduce((a,h)=>a+(h.s?.gp||0),0)+(live?p.s.gp:0);
+  const tr=(yr,tm,ovr,st,cls)=>`<tr class="${cls||''}"><td>${yr}</td><td class="yt">${tm}</td><td>${ovr}</td>${cols.map(c=>`<td>${c[1](st)}</td>`).join('')}</tr>`;
   const car=Object.fromEntries([...new Set([...Object.keys(blankStats()),...Object.keys(p.car||{}),...Object.keys(p.s||{})])].map(k=>[k,MAXK.has(k)?Math.max((p.car&&p.car[k])||0,G.phase==='regular'&&p.s?(p.s[k]||0):0):careerVal(p.car,p,k)]));
+  for(const h of rows)if(early(h)){const f=full.get(h);for(const k in f){const d=(f[k]||0)-(h.s?.[k]||0);if(d>0)car[k]=MAXK.has(k)?Math.max(car[k]||0,f[k]):(car[k]||0)+d;}}
   const untracked=p.car&&p.car.seasons>(p.hist||[]).length?p.car.seasons-(p.hist||[]).length:0;
   return `<div><div class="card-h" style="margin-bottom:4px"><span class="eyebrow">Year by year</span><span class="eyebrow">${rows.length+(live?1:0)} season${rows.length+(live?1:0)===1?'':'s'}</span></div>
     <div class="tw yw"><table class="tbl yby"><thead><tr><th>Year</th><th class="yt">Team</th><th>Ovr</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>
     ${live?tr(`${G.year}`,stmLabel(p),p.ovr,p.s,'cur'):''}
-    ${shown.map(h=>tr(`${h.y}${h.ch&&!(veilGB()&&h.y===G.year)?` ${gbCup('pcup')}`:''}${h.ru&&!h.ch&&!(veilGB()&&h.y===G.year)?` ${confCup(h.t)}`:''}`,h.tm==='MUL'&&histClubs(h).length?histClubs(h).join('/'):h.tm||h.t,h.o,Object.assign(blankStats(),h.s),'',early(h))).join('')}
-    ${p.car||live?`<tr class="tot"><td>Career</td><td colspan="2" class="yt">${untracked?`<small>${untracked} early yr not itemized</small>`:''}</td>${cols.map(c=>`<td>${c[0]==='SA/G'&&keptGp?((car.sa||0)/keptGp).toFixed(2):cell(c,car,!keptGp)}</td>`).join('')}</tr>`:''}
+    ${shown.map(h=>tr(`${h.y}${h.ch&&!(veilGB()&&h.y===G.year)?` ${gbCup('pcup')}`:''}${h.ru&&!h.ch&&!(veilGB()&&h.y===G.year)?` ${confCup(h.t)}`:''}`,h.tm==='MUL'&&histClubs(h).length?histClubs(h).join('/'):h.tm||h.t,h.o,full.get(h),'')).join('')}
+    ${p.car||live?`<tr class="tot"><td>Career</td><td colspan="2" class="yt">${untracked?`<small>${untracked} early yr not itemized</small>`:''}</td>${cols.map(c=>`<td>${c[0]==='SA/G'&&allGp?((car.sa||0)/allGp).toFixed(2):c[1](car)}</td>`).join('')}</tr>`:''}
     </tbody></table></div></div>`;
 }
 /* progression model: mirrors the real in-season development rules (yearly target spread over the season) */
