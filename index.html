@@ -8605,7 +8605,11 @@ const PEAK_BASE={QB:29,RB:25,WR:27,TE:27,OL:28,DL:27,LB:27,CB:26,S:27,K:30,P:30}
 /* how fast each position declines once past its peak, against the usual rate: quarterbacks and kickers age gently, running backs hit the wall.
    Development and every valuation read the same factor, so the market prices a 33-year-old quarterback and a 29-year-old back for what they will become. */
 const AGE_DN={QB:.55,K:.6,P:.6,RB:1.35};
-const posDn=p=>AGE_DN[p.pos]||1;
+/* a quarterback who lives on his legs ages sooner and faster than one who stays in the pocket */
+const RUNQ=new WeakMap();
+function runQB(p){if(p.pos!=='QB')return false;let v=RUNQ.get(p);if(v===undefined){v=false;try{const A=attrs(p),x=A.phys.concat(A.list).find(x=>x.k==='spd');v=!!x&&x.v-attrAgeOff('spd',p.age)>=RUNQ_SPD;}catch(e){}RUNQ.set(p,v);}return v;}
+const RUNQ_SPD=86;
+const posDn=p=>p.pos==='QB'&&runQB(p)?1:AGE_DN[p.pos]||1;
 /* ---- the development curve ----
    Young players grow fast and early: each season a player still short of his peak age closes a share of the gap to his ceiling
    (at least DEV.f, more as the peak nears), so most of a career's growth comes in its first three seasons and a player is at or near
@@ -8617,7 +8621,8 @@ const posDn=p=>AGE_DN[p.pos]||1;
    depth of the class less (DEV.gkLo at DEV.gr0), so the league's overall talent stays where it was while the top of the draft arrives ready. Player packs define starting ratings and upside separately. */
 const DEV={f:.36,plat:2,d0:1,ds:.55,ent:.4,e0:62,eMax:6.5,gkLo:.42,gkHi:1,gr0:50,gr1:66};
 const devUp=tp=>tp>0?Math.max(1/(tp+.6),DEV.f):0;   /* share of the gap to his ceiling a player closes this season, tp seasons before his peak age */
-const devDn=tp=>{const y=-tp-DEV.plat;return y>0?Math.min(8,DEV.d0+y*DEV.ds):0;};   /* points a season lost past the plateau */
+const platOf=p=>runQB(p)?1:DEV.plat;
+const devDn=(tp,pl=DEV.plat)=>{const y=-tp-pl;return y>0?Math.min(8,DEV.d0+y*DEV.ds):0;};   /* points a season lost past the plateau */
 const DEV_WEEK_MAX=.6;
 const devRatingFactor=ovr=>ovr>=90?.55:ovr>=86?.75:1; // The last steps to elite are slower.
 function ensureDev(p){if(!Number.isFinite(p.pot))p.pot=p.ovr;if(p.pk==null)p.pk=PEAK_BASE[p.pos]+ri(-1,2);if(p.age>p.pk+1&&p.pot>p.ovr)p.pot=p.ovr;}
@@ -9509,6 +9514,7 @@ function bestReturner(healthy){
 const koPlacement=p=>clamp((p?av(p,'kop'):75)-75,-30,24);
 const puntHangSkill=p=>clamp((p?av(p,'hng'):75)-75,-30,24);
 // Quick feet matter during a specialist's short approach, not as a replacement for accuracy or leg power.
+const qbLeg=v=>v>QBL.at?QBL.at+(v-QBL.at)*QBL.k:v,QBL={at:80,k:.42};   /* past a very fast 80 every extra point of a quarterback's speed is worth less: he still gets away more than anyone, not at will */
 const bootFootwork=p=>p&&p.id>=0?clamp((rel(p,'acc')-p.ovr)*.45+(rel(p,'agi')-p.ovr)*.35+(rel(p,'spd')-p.ovr)*.20,-18,18):0;
 const specialComposure=p=>p&&(p.pos==='K'||p.pos==='P')?av(p,'cmp'):av(p,'awr');
 // Recognition is separate from mechanics and nerves. Traits cannot add raw
@@ -11026,7 +11032,7 @@ let tx=`${pname(T0.p)} ${T0.y<2&&T0.k==='blocked punt'?'falls on the blocked pun
           if(fr.press&&bx?.guard&&R()<bx.guard){fr.press=false;bx.sw=1;}/* thrown back: the quarterback never feels him */
           FE.o.r={T,w:fr.press?fr.i:-1,wt:feR2(fr.tau),p:fr.t.slice(0,6).map(x=>Math.round(Math.min(9,x)*10)/10)};}
         if(FE?FR0.v.press:R()<pPx&&!(bx?.guard&&R()<bx.guard&&(bx.sw=1))||bx?.sack){if(bx)bx.press=1;const nb=!bx?.sack;SQ=FE?{u:1-FR0.v.uq}:null;   /* (the field) the earlier he won, the worse for the quarterback */
-          const mob=(av(qb,'spd')-70)*.6+(av(qb,'agi')-70)*.4;
+          const mob=(qbLeg(av(qb,'spd'))-70)*.6+(qbLeg(av(qb,'agi'))-70)*.4;
           const shed=Math.max(0,(av(qb,'str')-66)*.008+(av(qb,'agi')-74)*.004),thrw=Math.max(0,(qv('awr')-77)*.004);
           if(bx?.smoke&&R()<bx.smoke){bx.sw=1;esc='scr';}
           else if(nb&&Bq(clamp(.12+mob*.012,.03,.5)))esc=Bq(clamp(.45+mob*.02-(qv('tor')-72)*.01,.15,.85))&&!lastT?'scr':'run';
@@ -11053,7 +11059,7 @@ let tx=`${pname(T0.p)} ${T0.y<2&&T0.k==='blocked punt'?'falls on the blocked pun
         function qbScramble(covered){
           if(covered&&FR0.v&&FE?.o.r)FE.o.r.o='scr';
           /* he escapes and takes off: speed decides how far */
-          const sp=av(qb,'spd')*.6+av(qb,'acc')*.4,qa2=av(qb,'agi'),scS=()=>R()<clamp(.05+(sp-75)*.008,.01,.25)?ri(10,28)+Math.round((sp-75)/3):ri(-1,7)+Math.round((sp-72)/8+(qa2-72)/12);gain=!covered&&FE&&FR0.v?feQ(scS,FR0.v.us):scS();gain=Math.max(-yl,-3,gain);if(bx?.ry&&bx.sw){const g9=Math.min(gain,100-yl);gain+=bx.ry;bx.v=Math.max(0,Math.min(gain,100-yl)-g9);}if(equipped&&!bx&&gp.stat==='runD'&&O.tid!==g.gamePlan.tid&&equipped.fx.a.length===0){/* a card that caps every run caps this one too */const s9=JSON.stringify(bxS),b9=bxSnap(equipped,bxS,{down,togo,q,yl,drive:bxDr,R});if(b9.cap>0&&gain>b9.cap){bxWas=s9;bx=b9;bx.v=b9.cap-Math.min(gain,100-yl);gain=b9.cap;}}   /* (the field) the longer until the next rusher gets to him, the more room */if(yl+gain>=100)gain=100-yl;
+          const sp=qbLeg(av(qb,'spd'))*.6+qbLeg(av(qb,'acc'))*.4,qa2=qbLeg(av(qb,'agi')),scS=()=>R()<clamp(.05+(sp-75)*.008,.01,.25)?ri(10,28)+Math.round((sp-75)/3):ri(-1,7)+Math.round((sp-72)/8+(qa2-72)/12);gain=!covered&&FE&&FR0.v?feQ(scS,FR0.v.us):scS();gain=Math.max(-yl,-3,gain);if(bx?.ry&&bx.sw){const g9=Math.min(gain,100-yl);gain+=bx.ry;bx.v=Math.max(0,Math.min(gain,100-yl)-g9);}if(equipped&&!bx&&gp.stat==='runD'&&O.tid!==g.gamePlan.tid&&equipped.fx.a.length===0){/* a card that caps every run caps this one too */const s9=JSON.stringify(bxS),b9=bxSnap(equipped,bxS,{down,togo,q,yl,drive:bxDr,R});if(b9.cap>0&&gain>b9.cap){bxWas=s9;bx=b9;bx.v=b9.cap-Math.min(gain,100-yl);gain=b9.cap;}}   /* (the field) the longer until the next rusher gets to him, the more room */if(yl+gain>=100)gain=100-yl;
           add(qb,'car',1);add(qb,'rY',gain);mx(qb,'rL',gain);type='run';inv.push([qb,1]);dur=ri(5,8);meta={scr:1};oob=R()<.35;if(clk<=(heave?6:dur)&&(q===1||endG&&lead<=0)||(protect||fgw)&&clk<=300)oob=false;
           txt=`${pname(qb)} ${covered?'finds no one open':shedN?'shakes off the sack':'escapes the rush'} and scrambles for ${gain===0?'no gain':gain<0?'a loss of '+(-gain):gain+' yd'+(gain===1?'':'s')}`;
           if(yl+gain>=100)add(qb,'rT',1);else{tkl();if(oob&&((q===1&&clk-dur<=120)||(endG&&clk-dur<=300)))txt+=', out of bounds';}
@@ -11089,7 +11095,7 @@ let tx=`${pname(T0.p)} ${T0.y<2&&T0.k==='blocked punt'?'falls on the blocked pun
           // A passer who still has a pocket can run if the routes stay covered.
           // Check all eligible reads, not a future throw result. The same rule
           // applies to manual and automatic pass calls; designed runs never enter it.
-          const mobility=av(qb,'spd')*.45+av(qb,'acc')*.35+av(qb,'agi')*.20;
+          const mobility=qbLeg(av(qb,'spd'))*.45+qbLeg(av(qb,'acc'))*.35+qbLeg(av(qb,'agi'))*.20;
           if(!hur&&!lastT&&!FR0.v?.press&&mobility>75){
             let best=-Infinity,reads=0;
             for(const i of readsForCall)if(tg[i]?.id>=0&&tw[i]>0){
@@ -12017,7 +12023,10 @@ function rosterOutlook(tid){const N=G.teams.length,o=x=>teamRatings(x).ovr,rk=1+
   yng=roster(tid).filter(p=>p.age<=25&&p.pos!=='K'&&p.pos!=='P'&&(p.ovr>=74||developmentEstimate(p).mid>=80)).length;
   return rk<=Math.round(N*.2)?{w:'Contender',c:'q1',rk}:rk<=Math.round(N*.45)?{w:yng>=3?'Rising':'Playoff hopeful',c:'q2',rk}:rk<=Math.round(N*.7)?{w:yng>=3?'Rising':'Middle of the pack',c:'q3',rk}:{w:yng>=3?'Young rebuild':'Full rebuild',c:'q5',rk};}
 /* old saves: no points, the old GM rating mapped onto reputation, and a contract built from the current tenure */
-function careerMigrate(pay=true){dropWeekly9();if(!G.gms)return;G.gms.forEach(g=>{if(g.ret)return;
+function qbAge78(){if(G.qbA)return;G.qbA=1;if(G.year<=lg0())return;
+  G.players.forEach(p=>{if(p.pos!=='QB'||p.ret||p.ovr<95||!runQB(p))return;let d=0;for(let a=Math.max(p.pk??31,p.age-(G.year-lg0()))+1;a<=p.age;a++)d+=devDn((p.pk??31)-a,1);
+    d=Math.min(p.ovr-92,Math.round(d));if(d>0){shiftOvr(p,-d);p.pot=p.ovr;delete p.sd;}});RC=null;}
+function careerMigrate(pay=true){dropWeekly9();try{if(G.players&&G.teams)qbAge78();}catch(e){softErr('qbAge',e);}if(!G.gms)return;G.gms.forEach(g=>{if(g.ret)return;
   if(g.user){repOf(g);skState(g);if(g.tid!=null&&g.tid===G.user){const c=userCtr();if(c){if(c.pts==null){c.pts=ptsFor(g.rep,g.tid);c.paid=ctrNow();}delete c.gy;if(pay&&G.phase!=='done')skPay(g);}}}
   else if(g.tid!=null)gmCtrInit(g);});}
 /* ===================== your GM legacy: the career ledger, retirement and the wrap-up =====================
@@ -19715,9 +19724,9 @@ function storyRows(x,inSec){if(!x.rows||!x.rows.length)return '';const pm=wirePl
     return `<button class="sr-r${(x.k==='mile'?o.pid===x.pid:i===0)?' top':''}${o.tid===G.user?' me':''}" data-act="player" data-v="${o.pid}" style="--tc:${t?teamPop(t):'#8895A3'}"><span class="sr-n">${o.rk}</span><span class="sr-f">${faceSVG(t?wireUniform(p,o.tid):p)}${t?`<span class="sr-lg">${logoSVG(t)}</span>`:''}</span><span class="sr-t"><b>${o.n}</b><small>${o.sub||''}</small>${st?`<span class="sr-st">${st}</span>`:typeof o.st==='string'?`<small>${pressEsc(o.st)}</small>`:o.note?`<small>${o.note}</small>`:''}</span>${mv}</button>`;}).join('')}</div>`;}
 /* the award formula, run on the season so far */
 function raceBoard(pool,bias,minGp){
-  const zs={};Object.keys(AW_N).forEach(pos=>{const v=G.players.filter(p=>p.tid!=null&&p.pos===pos&&p.s.gp>=minGp).map(p=>prod(pos,p.s)).filter(x=>x>0).sort((a,b)=>b-a).slice(0,AW_N[pos]);
+  const mv=bias===AW_B.mvp,pr=mv?mvpProd:prod,zs={};Object.keys(AW_N).forEach(pos=>{const v=G.players.filter(p=>p.tid!=null&&p.pos===pos&&p.s.gp>=minGp).map(p=>pr(pos,p.s)).filter(x=>x>0).sort((a,b)=>b-a).slice(0,AW_N[pos]);
     if(v.length<2)return;const m=v.reduce((a,b)=>a+b,0)/v.length;zs[pos]={m,sd:Math.max(1,Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/v.length))};});
-  return pool.map(p=>{const z=zs[p.pos],v=prod(p.pos,p.s);if(!z||!(v>0)||bias[p.pos]==null)return null;return {p,sc:(v-z.m)/z.sd+bias[p.pos]};}).filter(Boolean);}
+  return pool.map(p=>{const z=zs[p.pos],v=pr(p.pos,p.s);if(!z||!(v>0)||bias[p.pos]==null)return null;return {p,sc:(v-z.m)/z.sd+bias[p.pos]-(mv?mvpTired(p):0)};}).filter(Boolean);}
 /* ---------- MVP race: three times a season ---------- */
 /* Find a candidate's signature performance, using the original team from the box score. */
 function pressTurningYear(p){
@@ -22057,7 +22066,7 @@ function giqBuild(){
         return opening+(line?` ${a.l} is on the projected ${cn(T(a.tid))} first unit, with a chance to make those ratings count early.`:'');})());}
 
   /* ---- 12. Early MVP board (with horizontal odds bars + non-QB superstar check) ---- */
-  {const qC=G.teams.map(t=>{const q=stQB(t.id);return q?{p:q,s:q.ovr+pw[t.id]*.9}:null;}).filter(Boolean);
+  {const qC=G.teams.map(t=>{const q=stQB(t.id);return q?{p:q,s:q.ovr+pw[t.id]*.9-mvpTired(q)*2}:null;}).filter(Boolean);
     const skillC=G.players.filter(p=>p.tid!=null&&['RB','WR','DL','LB'].includes(p.pos)&&p.ovr>=91&&pw[p.tid]>=9).map(p=>({p,s:p.ovr-3+pw[p.tid]*.75}));
     const c=[...qC,...skillC].sort((a,b)=>b.s-a.s).filter((o,i,a)=>a.findIndex(z=>z.p.id===o.p.id)===i).slice(0,4);
     if(c.length>=3){
@@ -22430,8 +22439,10 @@ function wireUniform(player,tid){
 function giqPages(issue){
   const out=[],hue=t=>LORE.hue(t);if(!issue)return out;
   {const L=[...issue.matchAll(/<title>([^<]+?) \((\d+) OFF \/ (\d+) DEF\)<\/title>/g)].map(m=>({t:G.teams.find(t=>cn(t)===m[1]),o:+m[2],d:+m[3]})).filter(z=>z.t);
-    if(L.length>20){const lo=k=>Math.min(...L.map(z=>z[k])),hi=k=>Math.max(...L.map(z=>z[k])),o0=lo('o'),o1=hi('o'),d0=lo('d'),d1=hi('d'),X=v=>12+(v-o0)/Math.max(1,o1-o0)*130,Y=v=>82-(v-d0)/Math.max(1,d1-d0)*68,top=new Set(L.slice().sort((a,b)=>b.o+b.d-a.o-a.d).slice(0,6).concat(L.filter(z=>z.t.id===G.user)));
-      out.push(['Best teams',`<svg class="g4-map" viewBox="0 0 154 104"><path d="M4 48H150M77 2V92" stroke="#EAF7F4" stroke-opacity=".16"/>${L.filter(z=>!top.has(z)).map(z=>`<circle cx="${X(z.o).toFixed(1)}" cy="${Y(z.d).toFixed(1)}" r="3" fill="${hue(z.t)}"/>`).join('')}${[...top].reverse().map(z=>svLo(z.t,X(z.o),Y(z.d),19)).join('')}<text x="4" y="101">Offense →</text><text x="150" y="101" text-anchor="end">Defense ↑</text></svg>`]);}}
+    if(L.length>20){const lo=k=>Math.min(...L.map(z=>z[k])),hi=k=>Math.max(...L.map(z=>z[k])),o0=lo('o'),o1=hi('o'),d0=lo('d'),d1=hi('d'),X=v=>10+(v-o0)/Math.max(1,o1-o0)*134,Y=v=>84-(v-d0)/Math.max(1,d1-d0)*76,S=13,M=L.map(z=>({t:z.t,x:X(z.o),y:Y(z.d)}));
+      /* every club is on it: logos that would cover each other are nudged apart */
+      for(let k=0;k<90;k++){for(let a=0;a<M.length;a++)for(let b=a+1;b<M.length;b++){const A=M[a],B=M[b];let dx=B.x-A.x,dy=B.y-A.y,q=Math.hypot(dx,dy);if(q>=S)continue;if(q<.01){dx=.6*(a%2?1:-1);dy=.8;q=1;}const f=(S-q)/2/q*.6;A.x-=dx*f;A.y-=dy*f;B.x+=dx*f;B.y+=dy*f;}for(const z of M){z.x=clamp(z.x,8,146);z.y=clamp(z.y,8,86);}}
+      out.push(['Best teams',`<svg class="g4-map" viewBox="0 0 154 104"><path d="M4 48H150M77 2V92" stroke="#EAF7F4" stroke-opacity=".16"/>${M.map(z=>svLo(z.t,z.x,z.y,S)).join('')}<text x="4" y="101">Offense →</text><text x="150" y="101" text-anchor="end">Defense ↑</text></svg>`]);}}
   {const m=/class="gq-big"[^>]*><div><b>(\d+–\d+)<\/b>[\s\S]*?<b>(<?>?\d+%)<\/b><span>Playoff odds/.exec(issue),w=[...issue.matchAll(/aria-label="Week (\d+): (?:at|vs) (\w+), (\d+)% to win"/g)].map(z=>+z[3]),ti=/fx-eb"><span>([^<]+) season blueprint/.exec(issue)?.[1],t=G.teams.find(t=>cn(t)===ti);
     if(m&&w.length>9&&t)out.push([cn(t),`<span class="g4-yr"><i>${logoSVG(t)}</i><span><b>${m[1]}</b><small>${m[2]} to make the playoffs</small></span></span><svg class="g4-wk" preserveAspectRatio="none" viewBox="0 0 150 44"><path d="M0 22H150" stroke="#EAF7F4" stroke-opacity=".2" stroke-dasharray="3 3"/>${w.map((v,i)=>`<rect x="${(i*150/w.length+1.2).toFixed(1)}" y="${(44-v*.44).toFixed(1)}" width="${(150/w.length-2.4).toFixed(1)}" height="${(v*.44).toFixed(1)}" rx="1.5" fill="${v>=60?'#2FD18A':v>=42?'#C9D3DA':'#F2605E'}"/>`).join('')}</svg><small class="g4-cp">Chance to win, week by week</small>`]);}
   {const L=[...issue.matchAll(/class="gq-shift (gain|loss)" data-act="team" data-v="(\d+)"[\s\S]*?<\/strong><span>(\d+–\d+) <i>→<\/i> (\d+–\d+)<\/span><b>([+-]\d+)<\/b>/g)].map(m=>({up:m[1]==='gain',t:G.teams[+m[2]],a:m[3],b:m[4],d:m[5]})).filter(z=>z.t),R=L.filter(z=>z.up).slice(0,2).concat(L.filter(z=>!z.up).slice(0,2));
@@ -24072,6 +24083,10 @@ function prod(pos,s){const z=k=>s[k]||0;
   if(pos==='DL'||pos==='LB')return z('sk')*5+z('tk')*.6+z('dI')*6;
   if(pos==='CB'||pos==='S')return z('dI')*7+z('tk')*.6+z('sk')*4;
   if(pos==='K')return z('fg')*2;return 0;}
+/* what MVP voters see: for a quarterback the passing comes first. His running counts, at half of what it is worth on a stat sheet */
+function mvpProd(pos,s){if(pos!=='QB')return prod(pos,s);const z=k=>s[k]||0;return z('pY')/25+z('pT')*4-z('pI')*2.5+z('rY')/20+z('rT')*3;}
+/* and they tire of the same name: a man who has just won it, or has won it often, needs a clearly better season than the next one */
+function mvpTired(p){const W=(p.aw||[]).filter(a=>a.k==='mvp'&&a.y<G.year);return Math.min(1.8,W.reduce((v,a)=>v+(a.y>=G.year-1?.55:a.y>=G.year-3?.35:.15),0));}
 /* the same season line written as a sentence reads it: words, not box-score abbreviations */
 function statProse(p,s){s=s||p.s;const z=k=>s[k]||0,n=k=>z(k).toLocaleString();
   if(p.pos==='QB')return `${n('pY')} yards, ${plz(z('pT'),'touchdown')}, ${plz(z('pI'),'interception')}`+(z('rY')>=400?`, ${n('rY')} rushing yards`:'');
@@ -24094,15 +24109,17 @@ function computeAwards(){
 }
 function computeAwards9(){
   const pool=G.players.filter(p=>p.tid!=null&&p.s.gp>=6);
-  const zs={};Object.keys(AW_N).forEach(pos=>{const v=pool.filter(p=>p.pos===pos).map(p=>prod(pos,p.s)).filter(x=>x>0).sort((a,b)=>b-a).slice(0,AW_N[pos]);
+  const board=prod=>{const zs={};Object.keys(AW_N).forEach(pos=>{const v=pool.filter(p=>p.pos===pos).map(p=>prod(pos,p.s)).filter(x=>x>0).sort((a,b)=>b-a).slice(0,AW_N[pos]);
     if(v.length<2){zs[pos]=null;return;}const m=v.reduce((a,b)=>a+b,0)/v.length;zs[pos]={m,sd:Math.max(1,Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/v.length))};});
   const top2={};Object.keys(AW_N).forEach(pos=>{top2[pos]=pool.filter(p=>p.pos===pos).map(p=>prod(pos,p.s)).sort((a,b)=>b-a).slice(0,2);});
   /* how far clear of the next man at his position the leader is: nothing for a normal lead, up to +3 for a season nobody else is near */
   const domOf=p=>{const a=top2[p.pos]||[],v=prod(p.pos,p.s);return a.length>1&&a[1]>0&&v>=a[0]?clamp(((v-a[1])/a[1]-.08)*6,0,3):0;};
   const zOf=p=>{const z=zs[p.pos],v=prod(p.pos,p.s);return z&&v>0?(v-z.m)/z.sd+domOf(p):NaN;};
+  return {zs,zOf};};
+  const {zs,zOf}=board(prod),mvZ=board(mvpProd).zOf;
   const top3=(arr,score,why)=>arr.map(p=>({p,v:score(p)+(R()-.5)*.3})).filter(x=>isFinite(x.v)).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>({pid:x.p.id,n:fname(x.p),pos:x.p.pos,tid:x.p.tid,ovr:x.p.ovr,line:awardLine(x.p),prose:statProse(x.p),why:why?why(x.p):`${T(x.p.tid).abbr} · ${T(x.p.tid).w}–${T(x.p.tid).l}`}));
   const list=[];
-  const mvp=top3(pool.filter(p=>p.pos!=='K'&&p.pos!=='P'),p=>zOf(p)+AW_B.mvp[p.pos]+4*(pct(T(p.tid))-.5)-(pct(T(p.tid))<.5?.6:0));
+  const mvp=top3(pool.filter(p=>p.pos!=='K'&&p.pos!=='P'),p=>mvZ(p)+AW_B.mvp[p.pos]-mvpTired(p)+4*(pct(T(p.tid))-.5)-(pct(T(p.tid))<.5?1.6:0));
   list.push({k:'mvp',c:mvp});
   const mv=mvp[0]&&mvp[0].pid;
   list.push({k:'opoy',c:top3(pool.filter(p=>OFF_POS.includes(p.pos)&&p.id!==mv),p=>zOf(p)+AW_B.opoy[p.pos])});
@@ -25514,8 +25531,8 @@ function weeklyDev(){
     let up=0,dn=0;
     if(p.bust&&toPeak>-2&&p.pot<base-1)dn=Math.min(6,(base-p.pot)*.8);   /* declining players slide back toward their true level */
     else if(toPeak>0&&p.pot>base)up=(p.pot-base)*devUp(toPeak)*play*clamp(1+ORG.ku*ox,.5,ORG.um);
-    else if(toPeak<-DEV.plat)dn=devDn(toPeak)*posDn(p)*clamp(1-ORG.kd*ox,ORG.dm,1.6);
-    else{up=.5;dn=.5;}
+    else if(toPeak<-platOf(p))dn=devDn(toPeak,platOf(p))*posDn(p)*clamp(1-ORG.kd*ox,ORG.dm,1.6);
+    else{up=toPeak<0&&base>=94?.12:.5;dn=.5;}
     up*=gF*(p.dvm||1)*devRatingFactor(base);dn*=dF*(p.dvd||1);
     if(up&&R()<clamp(up/W,0,DEV_WEEK_MAX)&&p.ovr<Math.min(99,Math.max(p.pot,base+1))){const dv=shiftOvr(p,1);if(dv)p.sd=(p.sd||0)+dv;}
     if(dn&&R()<clamp(dn/W,0,DEV_WEEK_MAX)&&p.ovr>35){const dv=shiftOvr(p,-1);if(dv)p.sd=(p.sd||0)+dv;}
@@ -25672,7 +25689,7 @@ const reserve=(tid,n)=>Math.max(4,(48-n)*.85);
    in the top teams), ordering scarce cap by surplus, a flat gate with no cap or vacancy forgiveness (bottom teams lost their stars to the best teams in free agency). */
 const RSN={on:1,rt:.86,rp:.10,rc:.16,age:35};
 function projOvr(p,t){   /* expected rating t seasons out, on the development curve: the young close on their ceiling fast, primes hold, then decline */
-  let v=p.ovr;for(let k=0;k<t;k++){const tp=p.pk-(p.age+k);if(tp>0)v+=Math.max(0,p.pot-v)*devUp(tp)*.85;else v-=devDn(tp)*posDn(p)*1.2;}return v;}
+  let v=p.ovr;for(let k=0;k<t;k++){const tp=p.pk-(p.age+k);if(tp>0)v+=Math.max(0,p.pot-v)*devUp(tp)*.85;else v-=devDn(tp,platOf(p))*posDn(p)*1.2;}return v;}
 function resignWorth(tid,p,L){ensureDev(p);const dr=Math.max(0,gsk(tid,'dr')),pot=Math.max(p.ovr,p.pot*dr+developmentEstimate(p).mid*(1-dr)),q={...p,pot};let s=0;
   for(let t=1;t<=L;t++)s+=askSalary({...p,ovr:Math.round(projOvr(q,t))});return s/L;}   /* average price of the player he is expected to be over each year of the deal */
 /* ---- who a player is to his club ----
@@ -25684,6 +25701,8 @@ function clubTie(p,tid){const a=T(tid).abbr,H=(p.hist||[]).filter(h=>h.t===a),ti
 function franchiseP(p,tid){if(tid==null||!T(tid)||!p)return false;const c=clubTie(p,tid);
   if(p.pos==='QB')return (p.ovr>=90||p.ovr>=84&&(c.yrs>=2||c.ti>0))&&!roster(tid).some(q=>q!==p&&q.pos==='QB'&&q.yrs>0&&q.age<p.age&&q.ovr>=p.ovr-(p.age>=35?5:1));
   return p.ovr>=90&&p.age<=33&&p.pos!=='K'&&p.pos!=='P'&&(c.yrs>=4&&c.v>=.5||c.yrs>=3&&c.ti>0);}
+/* a club with a franchise quarterback under contract is not shopping for another star at the position */
+function qbSet(tid,p){return p.pos==='QB'&&p.ovr>=80&&tid!==G.user&&roster(tid).some(q=>q!==p&&q.pos==='QB'&&q.yrs>0&&franchiseP(q,tid));}
 /* the chance he leaves on his own when his deal is up */
 function leaveOdds(p,tid,str){const base=.1+(str<.4?.18:0);if(franchiseP(p,tid))return p.pos==='QB'?(p.age>=35&&str<.4?.35:0):.03+(p.age>=29&&str<.4?.12:0);return base*(1.3-clubTie(p,tid).v);}
 /* room under the cap for a franchise player: the contracts that cost more than the men are worth go first */
@@ -25787,7 +25806,7 @@ function developmentEstimate(p){
   const mid=Math.max(0,p.pot+n1*u*.4+(p.se||0)*clamp((p.pk-p.age)/5,0,1));
   const lo=clamp(Math.max(Math.round(mid-u*.55),p.ovr),35,99),hi=clamp(Math.max(Math.round(mid+u*.55),lo),35,99);
   return {lo,hi,mid:(lo+hi)/2,yrs,u,
-    conf:u<=3?'High':u<=6?'Medium':'Low',stage:yrs>0?'rising':p.age<=p.pk+DEV.plat?'prime':'declining'};
+    conf:u<=3?'High':u<=6?'Medium':'Low',stage:yrs>0?'rising':p.age<=p.pk+platOf(p)?'prime':'declining'};
 }
 /* the draft order: non-playoff teams worst first, then playoff teams by how far they went, the champion last. Final once the season is over */
 function draftOrd(raw){
@@ -26774,6 +26793,7 @@ function aiFAOffers(only){cached(()=>{
       fitFloor[pos]=sorted[POS[pos].start-1]?.ovr??40;
     }
     for(const p of pool){
+      if(qbSet(tid,p))continue;
       let value=0;
       if(!fresh){
         value=faValueBy(tid,p,fs);
@@ -27248,7 +27268,7 @@ function tryDeal(b,s,p,repl){
     const need=Math.max(sv,sv+(bv-sv)*.8*sw)*1.02+5,st=new Set(starterIds(b)),bR=roster(b);
     const pkg=[];let sum=0;
     const push=a=>{pkg.push(a);sum+=a.v;};
-    if(tradedNow(p)||s!==G.user&&!p.req&&franchiseP(p,s))return false;   /* nobody sells the man the club is built around */
+    if(qbSet(b,p)||tradedNow(p)||s!==G.user&&!p.req&&franchiseP(p,s))return false;   /* nobody sells the man the club is built around */
     if(repl&&repl.yrs>0&&!repl.req&&!tradedNow(repl))push({pl:repl,v:Math.max(0,aiSideValue([repl],s,true))});
     const assets=[...picksOf(b).map(pk=>({pk,v:pickValue(pk,s)})),...bR.filter(x=>!st.has(x.id)&&x.yrs>0&&!out(x)&&!tradedNow(x)&&x.age<=27&&x!==repl).map(x=>({pl:x,v:aiSideValue([x],s,true)}))].filter(a=>a.v>0).sort((x,y)=>y.v-x.v);
     while(sum<need&&pkg.length<(p.salary>=10?4:3)&&assets.length){
@@ -36831,8 +36851,8 @@ function progModel(p){
   const yearly=(a,v,pot)=>{
     const tp=p.pk-a;
     if(tp>0)return Math.max(0,Math.min(cap,pot-v,(pot-v)*devUp(tp)*play*gF*devRatingFactor(v)));
-    if(tp<-DEV.plat)return -Math.min(cap,devDn(tp)*posDn(p)*dF);
-    return .5*gF*devRatingFactor(v)-.5*dF;
+    if(tp<-platOf(p))return -Math.min(cap,devDn(tp,platOf(p))*posDn(p)*dF);
+    return (tp<0&&v>=94?.12:.5)*gF*devRatingFactor(v)-.5*dF;
   };
   const base=p.ovr-(p.sd||0),rows=[];
   const run=pot=>{
@@ -36849,7 +36869,7 @@ function progModel(p){
   // A cap on the weekly chance limits the expectation, not the possible finish.
   const rate=clamp(yearly(p.age,base,e.mid)/W,0,DEV_WEEK_MAX);
   const spreadNow=Math.sqrt(W*rem*rate*(1-rate));
-  for(let k=0;k<M.length;k++){const dec=p.pk-(p.age+k)<-DEV.plat,unc=k===0&&!rem?0:Math.max(k===0?spreadNow:0,(k===0?rem:k)*(dec?1.5:.8)+(dec?.6:0));rows.push({y:G.year+k,a:p.age+k,m:Math.round(M[k]),lo:clamp(Math.round(Math.min(Lo[k],M[k]-unc)),35,99),hi:clamp(Math.round(Math.max(Hi[k],M[k]+unc*(dec?.8:.6))),35,99),cur:k===0});}   /* nobody goes past 99 */
+  for(let k=0;k<M.length;k++){const dec=p.pk-(p.age+k)<-platOf(p),unc=k===0&&!rem?0:Math.max(k===0?spreadNow:0,(k===0?rem:k)*(dec?1.5:.8)+(dec?.6:0));rows.push({y:G.year+k,a:p.age+k,m:Math.round(M[k]),lo:clamp(Math.round(Math.min(Lo[k],M[k]-unc)),35,99),hi:clamp(Math.round(Math.max(Hi[k],M[k]+unc*(dec?.8:.6))),35,99),cur:k===0});}   /* nobody goes past 99 */
   return {e,rows,starter,rem};
 }
 function potentialPanel(p){
