@@ -4299,6 +4299,15 @@ main:has(>.wb){padding-bottom:0}
 .g4-bar{height:2.4cqh;border-radius:2cqh;background:rgba(255,255,255,.07);overflow:hidden}.g4-bar u{display:block;height:100%;width:var(--w);border-radius:2cqh;background:var(--tp);transform-origin:0 50%;animation:g4bar .9s calc(var(--d) + .2s) cubic-bezier(.2,.9,.3,1) both}
 @keyframes g4bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .g4-row strong{font:800 max(8px,5cqh)/1 var(--display);color:#EAF7F4;min-width:9cqh;text-align:right}
+.g4-tab:not(.n1){display:block;padding:0}.g4-tab:not(.n1) .g4-pg{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:3.4cqh;padding:6cqh 4.5% 8.5cqh 5%}.g4-pg{display:contents}
+.g4-tab:not(.n1) .g4-pg{opacity:0;will-change:opacity;animation:g4p4 18s calc(var(--k)*4.500s) infinite}.g4-tab.n3 .g4-pg{animation:g4p3 13.500s calc(var(--k)*4.500s) infinite}.g4-tab.n2 .g4-pg{animation:g4p2 9s calc(var(--k)*4.500s) infinite}
+@keyframes g4p4{0%{opacity:0}3%,24%{opacity:1}27%,100%{opacity:0}}@keyframes g4p3{0%{opacity:0}4%,32%{opacity:1}36%,100%{opacity:0}}@keyframes g4p2{0%{opacity:0}6%,48%{opacity:1}54%,100%{opacity:0}}
+.g4-dots{position:absolute;left:0;right:0;bottom:3.4cqh;display:flex;justify-content:center;gap:1.8cqh}.g4-dots i{width:2.2cqh;height:2.2cqh;border-radius:50%;background:#EAF7F4;opacity:.25;animation:g4d4 18s calc(var(--k)*4.500s) infinite}.n3 .g4-dots i{animation:g4d3 13.500s calc(var(--k)*4.500s) infinite}.n2 .g4-dots i{animation:g4d2 9s calc(var(--k)*4.500s) infinite}
+@keyframes g4d4{0%{opacity:.25}3%,24%{opacity:1}27%,100%{opacity:.25}}@keyframes g4d3{0%{opacity:.25}4%,32%{opacity:1}36%,100%{opacity:.25}}@keyframes g4d2{0%{opacity:.25}6%,48%{opacity:1}54%,100%{opacity:.25}}
+.g4-map{width:100%;flex:1;min-height:0;overflow:visible}.g4-map text{font:700 8px var(--display);fill:rgba(234,247,244,.6)}
+.g4-yr{display:flex;align-items:center;gap:3cqh}.g4-yr>i{width:20cqh;height:20cqh;flex:none}.g4-yr>i svg{width:100%;height:100%}.g4-yr>span{display:grid;gap:1cqh}.g4-yr b{font:900 max(14px,14cqh)/.9 var(--display);color:#fff}.g4-yr small,.g4-cp{font:700 max(7px,4.6cqh)/1 var(--display);color:rgba(234,247,244,.72)}.g4-wk{width:100%;height:20cqh}
+.g4-sw{display:grid;grid-template-columns:12cqh 1fr auto;align-items:center;gap:2.6cqh}.g4-sw i{width:12cqh;height:12cqh}.g4-sw i svg{width:100%;height:100%;display:block}.g4-sw b{font:800 max(9px,7cqh)/1 var(--display);color:#fff;white-space:nowrap}.g4-sw b u{text-decoration:none;color:rgba(234,247,244,.5)}.g4-sw strong{font:900 max(9px,7.4cqh)/1 var(--display);color:#fff}.g4-sw strong.up{color:#2FD18A}.g4-sw strong.dn{color:#F77}.g4-sw.mv{grid-template-columns:16cqh 1fr auto}.g4-sw.mv i{width:16cqh;height:16cqh;border-radius:50%;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.g4-tab:not(.n1) .g4-pg,.g4-tab .g4-dots i{animation:none!important}.g4-tab:not(.n1) .g4-pg:nth-child(2){opacity:1}}
 .po-cv.seen .g4-tab,.po-cv.seen .g4-row,.po-cv.seen .g4-bar u,.po-cv.seen .g4-l em{animation:none}
 @keyframes gb3in{from{opacity:0;transform:translateX(-25%)}to{opacity:1;transform:none}}
 @keyframes gb3inr{from{opacity:0;transform:translateX(25%)}to{opacity:1;transform:none}}
@@ -4498,6 +4507,8 @@ main:has(>.wb){padding-bottom:0}
 .vz-k{margin:4px 0 0!important;font:600 13px/1.2 var(--display)!important;color:var(--muted)!important}.vz-k i{display:none}
 .vz-p{padding:12px;border-radius:18px;background:#2c3640;margin:12px 0}.vz-p svg.vz{transform:rotate(-.7deg);filter:drop-shadow(0 5px 9px #0007)}
 .vz-gp{display:grid;gap:14px}.vz-gp .t{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center}.vz-gp .t>span .g2-lg{width:40px;height:40px}.vz-gp .t>div{display:grid;gap:6px}.vz-gp p{display:flex!important;align-items:center;gap:8px;margin:0!important;line-height:1!important}.vz-gp i{height:16px;border-radius:4px;width:calc(var(--w)*.68);background:var(--c);flex:none}.vz-gp p{--k:1}.vz-gp .g i{background:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 75%,#fff)}.vz-gp b{font:800 17px/1 var(--display);color:var(--ink)}.vz-gp small{font:600 12px/1 var(--display);color:var(--muted)}
+.vz-wk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:2px 0 16px}.vz-wk span{position:relative;display:grid;justify-items:center;gap:4px;padding:6px 0 7px;border-radius:10px;background:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:inset 0 0 0 1.500px var(--c)}.vz-wk .g2-lg{width:30px;height:30px}.vz-wk small{font:700 12px/1 var(--display);color:var(--muted)}.vz-wk b{font:800 14px/1 var(--display);color:var(--ink)}
+.vz-rc{display:flex;align-items:baseline;gap:10px;margin:0 0 12px!important}.vz-rc b{font:800 40px/1 var(--display);color:var(--ink)}.vz-rc span{font:600 15px/1.2 var(--display);color:var(--muted)}.vz-lt{margin:0 0 10px!important;font:700 14px/1 var(--display)!important;color:var(--ink)}
 .vz-pk p{display:flex;justify-content:space-between;margin:0 0 6px!important;font:700 14px/1 var(--display)!important;color:var(--ink)}.vz-pk>div{display:flex;gap:4px;margin-bottom:14px}.vz-pk>div:last-child{margin-bottom:0}.vz-pk i{flex:1;height:18px;border-radius:4px;background:var(--c)}.vz-pk i.l{background:#56626e}.vz-pk .g{opacity:.55}
 @keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-7px)}30%{transform:translateX(6px)}45%{transform:translateX(-5px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}}.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both!important}
 /* Results / playoff features: a shared round axis, player share, and a true common baseline. */
@@ -4888,18 +4899,7 @@ main:has(>.wb){padding-bottom:0}
 .hi-sea u i{font:800 11.5px/22px var(--display);font-style:normal;text-align:center;border-radius:4px;color:var(--muted);background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .hi-sea u .w{color:var(--ink);background:color-mix(in srgb,var(--tc) 55%,transparent)}
 .hi-sea u .on{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--ink)}
-.hc{position:absolute;inset:0;display:block;overflow:hidden;background:radial-gradient(90% 120% at 72% 40%,#56687d,#25313f 55%,#0f161f)}
-.hc-l,.hc-f{position:absolute;display:block}
-.hc-l{right:22px;top:50%;width:122px;height:122px;transform:translateY(-54%)}.hc-l svg,.hc-l img,.hc-f svg{width:100%;height:100%;display:block}
-.hc-f{right:6px;bottom:-14px;width:166px;height:166px}.hc-f>svg>rect:first-of-type{fill:transparent}.hc-f>svg{overflow:visible}
-.hc-l,.hc-f,.wh .hc .hc-l,.wh .hc .hc-f{filter:brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.35)) drop-shadow(0 6px 14px rgba(0,0,0,.4))!important}
-.hc-n{position:absolute;left:22px;top:50%;transform:translateY(-52%);display:grid;justify-items:start;color:#fff;font-style:normal}
-.hc-n b{font:800 72px/.86 var(--display);font-variant-numeric:tabular-nums}.hc-n b.s{font-size:58px}
-.ar-hero .hc-n i,.hc-n i{font:800 19px/1 var(--display);font-style:normal;text-transform:uppercase;letter-spacing:.05em;margin-top:9px;color:rgba(255,255,255,.86);position:static;width:auto;height:auto;background:none}
-.hc-q .hc-l{right:50%;transform:translate(50%,-54%);width:132px;height:132px}
-.hc-m{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);font:800 92px/1 var(--display);color:#fff}
-.wh-hc .hc-l{width:150px;height:150px;right:34px}.wh-hc .hc-f{width:214px;height:214px;right:8px;bottom:-22px}.wh-hc .hc-n{left:30px}.wh-hc .hc-n b{font-size:88px}.wh-hc .hc-n b.s{font-size:70px}.wh-hc .hc-q .hc-l{right:50%;width:164px;height:164px}
-.nw-th .hc{position:relative;inset:auto;width:100%;height:100%}.nw-th .hc-n,.nw-th .hc-m{display:none}.nw-th .hc-l,.nw-th .hc-f{right:50%;top:50%;bottom:auto;width:76%;height:76%;transform:translate(50%,-50%)}
+.hc{position:absolute;inset:0;display:block;overflow:hidden}.hc>svg{display:block;width:100%!important;height:100%!important}.nw-th .hc{position:relative;inset:auto;width:100%;height:100%}
 .hi-rev{position:relative;overflow:hidden;display:grid;grid-template-columns:138px minmax(0,1fr);gap:14px;align-items:center;min-height:164px;margin:4px 0 0!important;padding:14px 14px 14px 12px;border-radius:16px;color:#fff;background:linear-gradient(110deg,color-mix(in srgb,var(--tc) 82%,#fff 3%),color-mix(in srgb,var(--tc) 42%,#0b1219) 78%)}
 .hi-pic{display:block;width:128px;height:128px}.hi-pic svg,.hi-pic img{width:100%;height:100%;display:block;overflow:visible}
 .hi-rev.p{align-items:end;padding-bottom:0}.hi-rev.p .hi-pic{width:146px;height:146px;margin-left:-4px}.hi-rev.p .hi-pic>svg>rect:first-of-type{fill:transparent}.hi-rev.p>div{align-self:center;padding-bottom:14px}
@@ -13692,21 +13692,21 @@ function gwScene(x,F,A,H,ca,ch,h,o){
     const p=gwMan(F,t,i),x0=i?o.fx:400-o.fx-o.fw;
     if(!p)return svLo(t,x0+o.fw/2,o.fy+o.fh*.46,o.fh*.72);
     return whBust(faceSVG(wireUniform(p,t.id))).replace('<svg ',`<svg x="${x0}" y="${o.fy}" width="${o.fw}" height="${o.fh}" preserveAspectRatio="xMidYMax meet" style="overflow:visible" `).replace(/<rect[^>]*?(\/>|><\/rect>)/,'');};
-  const side=i=>`<g clip-path="url(#gp${i})"><rect width="400" height="${h}" fill="url(#gb)"/></g>`;
+  const side=i=>{const t=i?H:A,c0=i?ch:ca,v0=[1,3,5].map(k=>parseInt(c0.slice(k,k+2),16)),P=svPal(Math.max(...v0)-Math.min(...v0)<34?'#27608F':c0),x0=i?o.fx:400-o.fx-o.fw,mx=x0+o.fw/2,my=o.fy+o.fh*.42;
+    return `<defs>${svG('gb'+i,[[0,P.d1],[.5,P.c],[1,P.d1]])}<radialGradient id="gr${i}" gradientUnits="userSpaceOnUse" cx="${mx}" cy="${my}" r="${o.fh*.72}"><stop offset="0" stop-color="${svMix(P.c,'#FFFFFF',.62)}" stop-opacity=".95"/><stop offset=".45" stop-color="${P.hi}" stop-opacity=".5"/><stop offset="1" stop-color="${P.c}" stop-opacity="0"/></radialGradient><pattern id="gs${i}" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewX(${i?14:-14})"><rect width="11" height="26" fill="#FFFFFF" opacity=".055"/></pattern></defs><g clip-path="url(#gp${i})"><rect width="400" height="${h}" fill="url(#gb${i})"/><rect x="-100" width="600" height="${h}" fill="url(#gs${i})"/>${svLo(t,i?330:70,my+6,o.fh*1.02,.2)}<rect width="400" height="${h}" fill="url(#gr${i})"/></g>`;};
   return `<defs><clipPath id="gp0"><path d="M${Z}L-10 ${h+8}V-8Z"/></clipPath><clipPath id="gp1"><path d="M${Z}L410 ${h+8}V-8Z"/></clipPath>
-    ${svG('gb',[[0,'#1D252E'],[.62,'#4A5764'],[1,'#3A4652']])}
     ${svG('gx',[[0,'#FFFFFF'],[.5,'#FFFFFF'],[1,'#FFFFFF']])}</defs>${side(0)}${side(1)}
     <g clip-path="url(#gp0)">${face(A,0)}</g><g clip-path="url(#gp1)">${face(H,1)}</g>
     <g class="gp7-z"><path d="M${Z}" fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linejoin="round" opacity=".22"/><path d="M${Z}" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linejoin="round" opacity=".5"/></g><path d="M${Z}" fill="none" stroke="url(#gx)" stroke-width="3.600" stroke-linejoin="round"/>`;
 }
 /* the top of the article: the same picture without the lettering */
 function gwHero(x){
-  const F=x.fx||{},A=T(F.a),H=T(F.h);if(!A||!H)return '';const [ca,ch]=gwPair(A,H);
+  const F=x.fx||{},A=T(F.a),H=T(F.h);if(!A||!H)return '';const [ca,ch]=LORE.pair(A,H);
   return '<div class="wh wh-gp">'+uniqSVG('<svg class="sv" viewBox="0 0 400 214" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+pressEsc(cn(A)+' at '+cn(H))+'">'+gwScene(x,F,A,H,ca,ch,214,{lean:16,fx:154,fw:258,fy:18,fh:212,ly:20})+[[A,0],[H,1]].map(([t,i])=>gwMan(F,t,i)?svLo(t,i?358:42,46,48):'').join('')+'</svg>')+'</div>';
 }
 /* the cover on the home page */
 function gwPoster(x){
-  const F=x.fx||{},A=T(F.a),H=T(F.h),[ca,ch]=gwPair(A,H),market=wireFiledMarket(F),h=336,W=x.wk??F.wk,e=pressEsc;
+  const F=x.fx||{},A=T(F.a),H=T(F.h),[ca,ch]=LORE.pair(A,H),market=wireFiledMarket(F),h=336,W=x.wk??F.wk,e=pressEsc;
   const plate=(t,i,c)=>{const P=svPal(c),d=lumOf(c)>.3?P.d1:svMix(P.c,'#0A1119',.24),an=i?'end':'start';
     const big=t.city.toUpperCase(),rec=F.rec&&F.rec[i],rk=F.rank&&F.rank[i];
     return `<path d="${i?'M204.500 238H400V306H190.500Z':'M0 238H202L188 306H0Z'}" fill="${d}"/><path d="${i?'M204.500 238H400V241.500H203.800Z':'M0 238H202L201.300 241.500H0Z'}" fill="${P.hi}"/>${svLo(t,i?364:36,271,60)}
@@ -13717,7 +13717,7 @@ function gwPoster(x){
     <path d="M22 22H150M250 22H378" stroke="#FFFFFF" stroke-width="1.600" opacity=".8"/>${gvT('WEEK '+W,200,27,14,{ls:.24,w:800,cw:.46,max:90,fill:'#FFFFFF'})}
     <text x="200" y="70" text-anchor="middle" textLength="356" lengthAdjust="spacingAndGlyphs" fill="url(#gm)" stroke="#05090F" stroke-width="5" stroke-linejoin="round" paint-order="stroke" style="font:900 48px var(--display)">GAME OF THE WEEK</text>
     ${plate(A,0,ca)}${plate(H,1,ch)}<circle cx="203" cy="226" r="18" fill="#05090F"/><circle cx="203" cy="226" r="18" fill="none" stroke="#FFFFFF" stroke-width="2.200"/>${gvT(gwNeutral(x)?'VS':'AT',203,231.500,15,{ls:.02,w:900})}
-    <rect y="306" width="400" height="40" fill="#070C12"/>${gvT(foot.toUpperCase(),200,327,16,{ls:.04,w:700,cw:.46,max:372,fill:'#DDE6EE'})}</svg>`);
+    <rect y="306" width="400" height="40" fill="#070C12"/>${gvT(foot.toUpperCase(),200,327,foot.length>40?14:16,{ls:.04,w:700,cw:.46,max:372,fill:'#DDE6EE'})}</svg>`);
 }
 const gwNeutral=x=>{const g=x.gid!=null&&x.y===G.year?gameById(x.gid):null;return !!(g&&g.neutral);};
 const whCol=t=>t?fxCol(t):'#4B6078';
@@ -13739,7 +13739,7 @@ function wireHero(x){
     if(f.k==='receipts'&&f.brief?.ledger?.actual&&f.brief.ledger.clubs){const q=f.brief.ledger,c=q.clubs.map(a=>G.teams.find(t=>t.abbr===a)),w=q.actual[0]>q.actual[1]?0:1;if(c[0]&&c[1])return whGame(f,c[w],c[1-w],[q.actual[w],q.actual[1-w]],'Final');}
     if(['upset','comeback','scorigami'].includes(f.k)&&A&&B&&fin)return whGame(f,A,B,fin,/overtime|\bOT\b/.test(f.h+f.dek)?'Final<br>OT':'Final');
     if(f.k==='bubble'&&A&&B)return whGame(f,A,B,null,'vs');
-    if(f.k==='hist'&&f.fx?.v2)return '<div class="wh wh-hc">'+hisCover(f)+'</div>';
+    if(f.k==='hist'&&f.fx?.v2)return '<div class="wh wh-hc">'+uniqSVG(hisCover(f,true))+'</div>';
     if(f.k==='gotw')return gwHero(f.fx?.a!=null?f:{...f,fx:{...f.fx,a:ids[0],h:ids[1]}});
     if(f.k==='gotw'||f.k==='gbpreview'){
       const g=f.gid!=null&&f.y===G.year?gameById(f.gid):null,a=f.k==='gbpreview'?A:T(f.fx?.a)||A,h=f.k==='gbpreview'?B:T(f.fx?.h)||B,w=g&&wxOf(g);
@@ -20282,11 +20282,30 @@ function hisTopics(){
       return {c:r.c,o:near?o:null,h:'Nobody has waited longer for a title than this team',dek:`${r.n} seasons and counting.`,cov:{v:r.n,u:'seasons'},rt:cn(T(r.c)),p1:r.l?`${Nm(r.c)} last won it all in ${r.l.y}. That was ${r.n} seasons ago.`:`${Nm(r.c)} ${vb(T(r.c),'has','have')} played ${r.n} seasons and never won a title.`,rev:{t:r.c,n:cn(T(r.c)),k:r.l?'Last title in '+r.l.y:'Never won a title',s:[[r.n,'Seasons'],[r.s.filter(z=>z.po&&(!r.l||z.y>r.l.y)).length,'Playoff trips since'.replace(' since',r.l?' since':'')]]},...(near?{g:near.end,gh:'The closest call',gp:`It got as far as ${hisWhen(near.end)}. ${Nm(o)} won ${hisHL(near.end)}. ${half(near.end,r.c)}`}:{}),next:L.slice(1,5).map(q=>({t:q.c,a:cn(T(q.c)),b:q.l?'Last title in '+q.l.y:'Never won one',v:q.n,u:'seasons'})),nh:'Still waiting too',nt:'Longest title waits'};}
   };
 }
-/* the cover keeps the answer back: a shape and a number */
-function hisCover(x){
-  const F=x.fx,c=F.cov||{},t=T(F.c);
-  const shape=c.f&&F.rev.pid!=null?'<span class="hc-f">'+whBust(LORE.art.bust(F.rev.pid,t))+'</span>':'<span class="hc-l">'+logoSVG(t)+'</span>';
-  return '<span class="hc'+(c.q?' hc-q':'')+(c.f?' hc-p':'')+'">'+shape+(c.q?'<b class="hc-m">?</b>':'<span class="hc-n"><b'+(String(c.v).length>4?' class="s"':'')+'>'+c.v+'</b><i>'+c.u+'</i></span>')+'</span>';
+/* the cover keeps the answer back: a blank nameplate, a jersey with the name covered, a scoreboard with no teams on it */
+function hisCover(x,big){
+  const F=x.fx,c=F.cov||{},H=qHash(x.h)>>>0,[c0,c1]=[['#0F766E','#062C2B'],['#6D28D9','#230B52'],['#B4431F','#3F1204'],['#1D4ED8','#0A1C52'],['#A21C5B','#3B0620'],['#2F7D32','#0B2A10']][H%6];
+  const W=big?400:214,mx=W/2,bg=`<defs><radialGradient id="hg" cx=".5" cy=".4" r=".85"><stop offset="0" stop-color="${c0}"/><stop offset="1" stop-color="${c1}"/></radialGradient><pattern id="hp" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V18" stroke="#fff" stroke-width="2" opacity=".07"/></pattern></defs><rect width="${W}" height="214" fill="url(#hg)"/><rect width="${W}" height="214" fill="url(#hp)"/>`;
+  const t=(s,x,y,z,f='#fff',w=800,a='middle',e='')=>`<text x="${x}" y="${y}" font-size="${z}" fill="${f}" font-weight="${w}" text-anchor="${a}" style="font-family:var(--display)" ${e}>${pressEsc(String(s))}</text>`,val=String(c.v??''),u=String(c.u||'').toUpperCase();
+  let art='';
+  if(c.q){
+    /* a nameplate with the letters taken off, one or two left behind */
+    const name=big?T(F.c).name.toUpperCase():'???',n=name.length,w=Math.min(big?46:50,(W-36)/n-5),x0=mx-(n*(w+5)-5)/2,h=w*1.28,y=big?78:75,keep=n>3?new Set([1+H%(n-2),...(n>8?[1+(H>>5)%(n-2)]:[])]):new Set();
+    art=(big?t('Name this team',mx,48,23):'')+[...name].map((l,i)=>{const X=x0+i*(w+5),on=keep.has(i)||!big;return `<rect x="${X}" y="${y+3}" width="${w}" height="${h}" rx="5" fill="#000" opacity=".35"/><rect x="${X}" y="${y}" width="${w}" height="${h}" rx="5" fill="${on?'#fff':'#ffffff26'}" stroke="#fff" stroke-opacity="${on?1:.55}" stroke-width="1.500"/>${on?t(l,X+w/2,y+h*.76,w*.95,c1):''}`;}).join('')+(big?t(n+' letters',mx,y+h+36,18,'#ffffffcc',700):'');
+  }else if(c.f){
+    /* the back of a jersey: the number is what he did, the name is taped over */
+    const z=val.length>4?46:val.length>2?64:78,k=big?1:.94;
+    art=`<g transform="translate(${mx} 4) scale(${k})"><path d="M0 5C-7 5 -8 -4 0 -4M0 5L-46 26H46Z" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/><path d="M-34 22C-20 34 20 34 34 22L62 30L104 74L76 106L64 94V206H-64V94L-76 106L-104 74L-62 30Z" fill="#F4F6F8"/><path d="M-34 22C-20 34 20 34 34 22L40 24C24 42 -24 42 -40 24Z" fill="${c0}"/><path d="M-104 74L-76 106L-70 100L-97 69ZM104 74L76 106L70 100L97 69Z" fill="${c0}"/><path d="M-64 94L-60 60M64 94L60 60" stroke="#0002" stroke-width="2"/><g transform="rotate(-2.500)"><rect x="-52" y="52" width="104" height="26" rx="2" fill="#1B232B"/>${t('? ? ?',0,72,20)}</g>${t(val,0,148,z,c1,900)}${t(u,0,176,21,c0,800)}</g>`;
+  }else if(F.g&&/^(DOWN|POINTS|AT KICKOFF)$/.test(u)){
+    /* the board from that day with the names taken down */
+    const [,,a,b]=F.g,w=big?320:196,x0=mx-w/2,row=(y,p)=>`<rect x="${x0+12}" y="${y}" width="${w-(big?104:78)}" height="42" rx="4" fill="#ffffff14"/>${t(big?'? ? ? ? ? ?':'? ?',x0+12+(w-(big?104:78))/2,y+30,24,'#ffffff8c')}<rect x="${x0+w-(big?82:58)}" y="${y}" width="${big?70:48}" height="42" rx="4" fill="#000"/>${t(p,x0+w-(big?47:34),y+33,34,'#FF6B57',900)}`;
+    art=`<path d="M${mx-w*.3} 190V214M${mx+w*.3} 190V214" stroke="#0A0F14" stroke-width="12"/><rect x="${x0}" y="20" width="${w}" height="172" rx="10" fill="#111920" stroke="#fff" stroke-opacity=".85" stroke-width="3"/>${big?t((val+' '+u).trim(),mx,60,30):t(val,mx,60,34)}${row(80,a)}${row(132,b)}`;
+  }else{
+    /* a pennant off a wall, the club name worn away */
+    const k=big?1:.6,z=val.length>4?56:72;
+    art=`<g transform="translate(${mx} 107) scale(${k}) rotate(-4)"><path d="M-166 -74L174 0L-166 74Z" fill="#0004" transform="translate(4 7)"/><path d="M-166 -74L174 0L-166 74Z" fill="#F4F6F8"/><path d="M-166 -74L-146 -69.600V69.600L-166 74Z" fill="${c0}"/><path d="M-138 -58L128 0L-138 58" fill="none" stroke="${c0}" stroke-width="2.500" stroke-dasharray="7 6"/>${t(val,-60,z*.2,z,c1,900)}${t(u,-60,z*.2+27,21,c0,800)}${t('?',58,18,46,c0,900)}<circle cx="-156" cy="-60" r="4" fill="#1B232B"/><circle cx="-156" cy="60" r="4" fill="#1B232B"/></g>`;
+  }
+  return '<span class="hc">'+`<svg viewBox="0 0 ${W} 214" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg}${art}</svg>`+'</span>';
 }
 function histBlock(x,k){
   const F=x.fx||{},A=LORE.art;if(!F.v2)return '';
@@ -22007,9 +22026,10 @@ function specialArt(x,big){
     const mxp=Math.max(1,...fv.map(r=>parseFloat(r[1])||0));
     const rows=fv.filter(r=>G.teams[r[0]]).map(([id,pc],k)=>{const t=T(id),w=pc?(parseFloat(pc)||0)/mxp*100:100-k*22;
       return `<span class="g4-row" style="--tp:${teamPop(t)};--w:${w.toFixed(0)}%;--d:${(.5+k*.18).toFixed(2)}s"><em>${k+1}</em><i>${logoSVG(t)}</i><b>${t.abbr}</b><span class="g4-bar"><u></u></span><strong>${pc||''}</strong></span>`;}).join('');
+    const pages=[['Title odds',rows]].concat(giqPages(issue)).slice(0,4);
     return `<span class="sx fa ox gq4">
       <span class="g4-l"><small>${yr} season preview</small><b>GRIDIRON</b><em>IQ</em></span>
-      <span class="g4-tab"><span class="g4-cam"></span><span class="g4-th"><span>Title odds</span><i></i></span>${rows}<span class="g4-ft">Full preview ›</span></span>
+      <span class="g4-tab n${pages.length}"><span class="g4-cam"></span>${pages.map(([h,b],k)=>`<span class="g4-pg" style="--k:${k}"><span class="g4-th"><span>${h}</span><i></i></span>${b}</span>`).join('')}${pages.length>1?`<span class="g4-dots">${pages.map((_,k)=>`<i style="--k:${k}"></i>`).join('')}</span>`:''}</span>
 </span>`;}
   return '';
 }
@@ -22023,8 +22043,22 @@ function wireUniform(player,tid){
   // A historical portrait must never renumber an active roster.
   return {...player,tid,champPortrait:true,jn:player.jnT===tid?player.jn||0:0};
 }
+/* the other pages: read from the issue as it was printed, so the cover never says anything the story does not */
+function giqPages(issue){
+  const out=[],hue=t=>LORE.hue(t);if(!issue)return out;
+  {const L=[...issue.matchAll(/<title>([^<]+?) \((\d+) OFF \/ (\d+) DEF\)<\/title>/g)].map(m=>({t:G.teams.find(t=>cn(t)===m[1]),o:+m[2],d:+m[3]})).filter(z=>z.t);
+    if(L.length>20){const lo=k=>Math.min(...L.map(z=>z[k])),hi=k=>Math.max(...L.map(z=>z[k])),o0=lo('o'),o1=hi('o'),d0=lo('d'),d1=hi('d'),X=v=>12+(v-o0)/Math.max(1,o1-o0)*130,Y=v=>82-(v-d0)/Math.max(1,d1-d0)*68,top=new Set(L.slice().sort((a,b)=>b.o+b.d-a.o-a.d).slice(0,6).concat(L.filter(z=>z.t.id===G.user)));
+      out.push(['Best teams',`<svg class="g4-map" viewBox="0 0 154 104"><path d="M4 48H150M77 2V92" stroke="#EAF7F4" stroke-opacity=".16"/>${L.filter(z=>!top.has(z)).map(z=>`<circle cx="${X(z.o).toFixed(1)}" cy="${Y(z.d).toFixed(1)}" r="3" fill="${hue(z.t)}"/>`).join('')}${[...top].reverse().map(z=>svLo(z.t,X(z.o),Y(z.d),19)).join('')}<text x="4" y="101">Offense →</text><text x="150" y="101" text-anchor="end">Defense ↑</text></svg>`]);}}
+  {const m=/class="gq-big"[^>]*><div><b>(\d+–\d+)<\/b>[\s\S]*?<b>(<?>?\d+%)<\/b><span>Playoff odds/.exec(issue),w=[...issue.matchAll(/aria-label="Week (\d+): (?:at|vs) (\w+), (\d+)% to win"/g)].map(z=>+z[3]),ti=/fx-eb"><span>([^<]+) season blueprint/.exec(issue)?.[1],t=G.teams.find(t=>cn(t)===ti);
+    if(m&&w.length>9&&t)out.push([cn(t),`<span class="g4-yr"><i>${logoSVG(t)}</i><span><b>${m[1]}</b><small>${m[2]} to make the playoffs</small></span></span><svg class="g4-wk" preserveAspectRatio="none" viewBox="0 0 150 44"><path d="M0 22H150" stroke="#EAF7F4" stroke-opacity=".2" stroke-dasharray="3 3"/>${w.map((v,i)=>`<rect x="${(i*150/w.length+1.2).toFixed(1)}" y="${(44-v*.44).toFixed(1)}" width="${(150/w.length-2.4).toFixed(1)}" height="${(v*.44).toFixed(1)}" rx="1.5" fill="${v>=60?'#2FD18A':v>=42?'#C9D3DA':'#F2605E'}"/>`).join('')}</svg><small class="g4-cp">Chance to win, week by week</small>`]);}
+  {const L=[...issue.matchAll(/class="gq-shift (gain|loss)" data-act="team" data-v="(\d+)"[\s\S]*?<\/strong><span>(\d+–\d+) <i>→<\/i> (\d+–\d+)<\/span><b>([+-]\d+)<\/b>/g)].map(m=>({up:m[1]==='gain',t:G.teams[+m[2]],a:m[3],b:m[4],d:m[5]})).filter(z=>z.t),R=L.filter(z=>z.up).slice(0,2).concat(L.filter(z=>!z.up).slice(0,2));
+    if(R.length>2)out.push(['Up and down',R.map(z=>`<span class="g4-sw"><i>${logoSVG(z.t)}</i><b>${z.a} <u>→</u> ${z.b}</b><strong class="${z.up?'up':'dn'}">${z.up?'▲':'▼'}${Math.abs(+z.d)}</strong></span>`).join('')]);}
+  {const at=issue.indexOf('Preseason MVP odds');if(at>0){const cut=issue.slice(at,at+60000),L=[...cut.matchAll(/data-act="player" data-v="(\d+)"[\s\S]*?<em>(<?[\d.]+%)<\/em>/g)].slice(0,3).map(m=>({p:anyP(+m[1]),v:m[2]})).filter(z=>z.p);
+    if(L.length>1)out.splice(Math.min(1,out.length),0,['MVP odds',L.map(z=>`<span class="g4-sw mv"><i>${faceSVG(z.p)}</i><b>${pressEsc(z.p.l)}</b><strong>${z.v}</strong></span>`).join('')]);}}
+  return out;
+}
 function storyArt(x,big){
-  if(x.k==='hist'&&x.fx?.v2)return uniqSVG(hisCover(x));
+  if(x.k==='hist'&&x.fx?.v2)return uniqSVG(hisCover(x,big));
   {const sp=specialArt(x,big);if(sp)return uniqSVG(sp);}
   if(x.lg||x.tag==='League')return `<span class="sa-logo sa-lg">${gflLogo()}</span>`;   /* league-wide news (the salary cap) wears the league logo */
   if(x.act==='gm'&&x.v!=null){const g=gmById(x.v);if(g){const tid=x.tids?.length?x.tids[0]:g.tid;return `<span class="sa-face">${faceSVG({...gmFaceObj(g),tid})}${tid!=null&&G.teams[tid]?`<span class="sa-tl">${logoSVG(T(tid))}</span>`:''}</span>`;}}
@@ -22789,7 +22823,7 @@ const PAST=(()=>{
   /* the score after n quarters, from one side */
   const at=(g,c,n)=>{const s=side(g,c),f=a=>a.slice(0,n).reduce((x,y)=>x+y,0);return f(g.q[s])-f(g.q[1-s]);},hole=(g,c)=>Math.min(at(g,c,2),at(g,c,3));
   const N=n=>n.toLocaleString('en-US'),W=n=>n<10?nWord(n):N(n),nm=t=>dkThe(T(t)),Nm=t=>dkThe(T(t),1),hl=g=>Math.max(g.as,g.hs)+'–'+Math.min(g.as,g.hs),V=(t,s,p)=>vb(T(t),s,p),its=t=>V(t,'its','their'),It=t=>V(t,'It','They');
-  const when=g=>g.rd?stage(g):'Week '+g.wk+' of '+g.y,whenC=g=>g.rd?['','Wild card','Divisional','Conf. final',CUP][g.rd]+', '+g.y:'Week '+g.wk+', '+g.y,wkC=q=>q.x.wk?'Week '+q.x.wk+', '+q.x.y:String(q.x.y),RD=['','wild card round','divisional round','conference final',''],stage=g=>g.rd===4?'the '+g.y+' '+CUP:g.rd?'the '+g.y+' '+RD[g.rd]:'Week '+g.wk+' of '+g.y;
+  const when=g=>g.rd?stage(g):'Week '+g.wk+' of '+g.y,whenC=g=>g.rd?['','Wild card','Divisional','Conf. final',CUP][g.rd]+', '+g.y:'Week '+g.wk+', '+g.y,wkC=q=>q.x.wk?'Week '+q.x.wk+', '+q.x.y:q.x.gid!=null?rdC({id:q.x.gid})+q.x.y:String(q.x.y),rdC=g=>{const i=(G.po?.rounds||[]).findIndex(r=>r.some(z=>z.id===g.id));return i<0?'':['Wild card','Divisional','Conf. final',CUP][i]+', ';},RD=['','wild card round','divisional round','conference final',''],stage=g=>g.rd===4?'the '+g.y+' '+CUP:g.rd?'the '+g.y+' '+RD[g.rd]:'Week '+g.wk+' of '+g.y;
   const cn2=t=>cn(T(t)),row=(g,c)=>({g:{a:g.a,h:g.h,as:g.as,hs:g.hs,ot:g.ot,n:g.rd===4,top:g.rd?['','Wild card','Divisional','Conf. final',CUP][g.rd]:'Week '+g.wk,sub:g.y}});
   const clock=t=>{const q=t>=3600?Math.max(0,600-(t-3600)):900-t%900;return Math.floor(q/60)+':'+String(Math.floor(q%60)).padStart(2,'0');};
   function winner(g){const w=g.win;if(!w||w.p==null)return null;const p=who(w.p),q=who(w.p2);if(!p||w.k==='P'&&!q||!w.yd)return null;const left=3600-w.t,tm=w.t>=3600?'in overtime':w.t>=2700?(left<60?'with '+plzW(Math.max(1,Math.round(left)),'second')+' left':left<=420?'with '+clock(w.t)+' left':left>660?'early in the fourth quarter':'in the fourth quarter'):'in the '+['first','second','third'][Math.floor(w.t/900)]+' quarter';
@@ -22810,8 +22844,9 @@ const PAST=(()=>{
   const ys=(a,b)=>a===b?'in '+a:'from '+a+' to '+b;
   const best=(c,pos,y)=>[...base().man.values()].filter(m=>m.pos===pos).map(m=>({m,z:line({...m,r:m.r.filter(r=>r.y<y)},c)})).filter(o=>o.z.n).sort((a,b)=>b.z.v-a.z.v);
   /* today */
-  const mine=(q,c)=>{const y=q.x.y;return [...base().by[c].filter(g=>g.y<y||y>G.year),...now().filter(g=>y===G.year&&(g.a===c||g.h===c)&&g.id!==q.g?.id&&g.wk<=q.wk0)];};
-  const league=q=>[...base().L.filter(g=>g.y<q.x.y),...now().filter(g=>q.x.y===G.year&&g.id!==q.g?.id&&g.wk<=q.wk0)];
+  const thisYr=q=>{const y=q.x.y;if(y!==G.year)return [];const L=now(),g0=q.g,own=g=>!!g0&&(g.id!=null?g.id===g0.id:g.a===g0.a&&g.h===g0.h&&g.as===g0.as&&g.hs===g0.hs);return (L.length?L:base().L.filter(g=>g.y===y)).filter(g=>g.wk<=q.wk0&&!own(g));};
+  const mine=(q,c)=>{const y=q.x.y;return [...base().by[c].filter(g=>g.y<y||y>G.year),...thisYr(q).filter(g=>g.a===c||g.h===c)];};
+  const league=q=>[...base().L.filter(g=>g.y<q.x.y),...thisYr(q)];
   const S0=(q,c)=>seasons(c).filter(r=>r.y<q.x.y);
   const ever=()=>G.hx?'in club history':'since '+base().y0,lgE=()=>G.hx?'since the league began in '+base().y0:'since '+base().y0;
   const mod=g=>g.y>=lg0()?1:0,ago=(q,y)=>q.x.y-y;
@@ -22841,9 +22876,9 @@ const PAST=(()=>{
       const p=q.p,c=q.pt;if(!p||!q.L||c==null||q.x.k==='record')return null;const K={QB:['py','pY',250,'qb'],RB:['ry','rY',100,'rb'],WR:['wy','cY',100,'wr'],TE:['wy','cY',80,'wr'],DL:['sk','sk',3,'dl'],CB:['di','dI',2,'cb'],S:['di','dI',2,'cb']}[p.pos];if(!K)return null;const u=K[0]==='di'?'interceptions':UN[p.pos][0],verb=K[0]==='di'?'had':UN[p.pos][1],v=q.L[K[1]]||0;if(v<K[2])return null;
       const get=z=>({b:z.b[side(z,c)],w:who(z.b[side(z,c)][K[3]])}),same=o=>o.w&&(K[3]!=='wr'||(p.pos==='TE')===(o.w.pos==='TE')),X=mine(q,c),L=X.filter(z=>{const o=get(z);return o.b[K[0]]>=v&&same(o);}),what=posW(p.pos),tm=cn2(c);
       const me=X.filter(z=>get(z).w?.id===p.id).map(z=>get(z).b[K[0]]),top=Math.max(0,...me);
-      if(!L.length){if(!G.hx&&ago(q,base().y0)<5)return null;const R=X.filter(z=>same(get(z))).sort((x,y)=>get(y).b[K[0]]-get(x).b[K[0]]).slice(0,4);if(R.length<4)return null;const o=get(R[0]);return {s:97,h:'Nobody here had done it',p:['No '+tm+' '+what+' had ever had '+W(v)+' '+u+' in a game'+(G.hx?'':' '+ever())+'. The most before '+(o.w.id===p.id?'was his own '+N(o.b[K[0]])+',':p.l+' was '+N(o.b[K[0]])+(get(R[1]).b[K[0]]===o.b[K[0]]?', first done by ':', by ')+o.w.n)+' against '+nm(opp(R[0],c))+' in '+when(R[0])+'.'],art:()=>U.list('Most '+u+' in a game for '+cn2(c),[{t:T(c),a:fname(p),b:wkC(q),v:N(v),on:1,pid:p.id},...R.map(z=>({t:T(c),a:get(z).w.n,b:whenC(z)+', '+(z.h===c?'against ':'at ')+cn2(opp(z,c)),v:N(get(z).b[K[0]])}))])};}
+      if(!L.length){if(!G.hx&&ago(q,base().y0)<5)return null;const R=X.filter(z=>same(get(z))).sort((x,y)=>get(y).b[K[0]]-get(x).b[K[0]]).slice(0,4);if(R.length<4)return null;const o=get(R[0]);return {s:97,h:'Nobody here had done it',p:['No '+tm+' '+what+' had ever had '+W(v)+' '+u+' in a game'+(G.hx?'':' '+ever())+'. The most before '+(o.w.id===p.id?'was his own '+N(o.b[K[0]])+',':p.l+' was '+N(o.b[K[0]])+(get(R[1]).b[K[0]]===o.b[K[0]]?', first done by ':', by ')+o.w.n)+' against '+nm(opp(R[0],c))+' in '+when(R[0])+'.'],art:()=>U.list('Most '+u+' in a game for '+cn2(c),[{t:T(c),a:fname(p),b:wkC(q),v:N(v),on:1,pid:p.id},...R.map(z=>({t:T(c),pid:get(z).w.id,a:get(z).w.n,b:whenC(z)+', '+(z.h===c?'against ':'at ')+cn2(opp(z,c)),v:N(get(z).b[K[0]])}))])};}
       const z=L.at(-1),o=get(z),self=o.w.id===p.id;
-      return {s:89-Math.min(20,L.length/3)+(mod(z)?6:0),h:self?'He had done it before':U.say('dy2',['The last one to do it','Who had done it before','The day it was measured against']),p:[(self?'The last '+tm+' '+what+' with '+W(v)+' or more '+u+' in a game was also '+p.l+', who ':'The last '+tm+' '+what+' with '+W(v)+' or more '+u+' in a game was '+o.w.n+', who ')+verb+' '+(o.b[K[0]]<10?W(o.b[K[0]]):N(o.b[K[0]]))+' against '+nm(opp(z,c))+' in '+(z.rd?stage(z):when(z))+'. '+Nm(c)+' '+(won(z,c)?'won':'lost')+' that day, '+hl(z)+'. '+(L.length===1?'That was the only time it had happened '+ever()+'.':'It has happened '+(L.length===2?'twice':W(L.length)+' times')+' '+ever()+'.')+(top&&top<v&&!self?' The best '+p.l+' had done here before was '+N(top)+'.':'')],art:()=>U.list(cap1(posWs(p.pos))+' with '+W(v)+' or more',[{t:T(c),a:fname(p),b:wkC(q),v:N(v),on:1,pid:p.id},...L.slice(-4).reverse().map(x=>({t:T(opp(x,c)),a:get(x).w.n,b:whenC(x),v:N(get(x).b[K[0]])}))])};
+      return {s:89-Math.min(20,L.length/3)+(mod(z)?6:0),h:self?'He had done it before':U.say('dy2',['The last one to do it','Who had done it before','The day it was measured against']),p:[(self?'The last '+tm+' '+what+' with '+W(v)+' or more '+u+' in a game was also '+p.l+', who ':'The last '+tm+' '+what+' with '+W(v)+' or more '+u+' in a game was '+o.w.n+', who ')+verb+' '+(o.b[K[0]]<10?W(o.b[K[0]]):N(o.b[K[0]]))+' against '+nm(opp(z,c))+' in '+(z.rd?stage(z):when(z))+'. '+Nm(c)+' '+(won(z,c)?'won':'lost')+' that day, '+hl(z)+'. '+(L.length===1?'That was the only time it had happened '+ever()+'.':'It has happened '+(L.length===2?'twice':W(L.length)+' times')+' '+ever()+'.')+(top&&top<v&&!self?' The best '+p.l+' had done here before was '+N(top)+'.':'')],art:()=>U.list(cap1(posWs(p.pos))+' with '+W(v)+' or more',[{t:T(c),a:fname(p),b:wkC(q),v:N(v),on:1,pid:p.id},...L.slice(-4).reverse().map(x=>({t:T(c),pid:get(x).w.id,a:get(x).w.n,b:whenC(x)+', '+(x.h===c?'against ':'at ')+cn2(opp(x,c)),v:N(get(x).b[K[0]])}))])};
     },
     /* what he has done to this opponent before */
     versus(q,U){
@@ -23038,7 +23073,7 @@ const LORE=(()=>{
   const faceCard=(title,p,tid,sub)=>!G.teams[tid]?null:g2C(title,'<div class="g2-wh" style="--c:'+gxInk(gwCol(T(tid)))+'">'+glFace(p,tid,'big')+'<div><b>'+esc(p.n||fname(p))+'</b><small>'+esc(sub)+'</small></div>'+g2L(T(tid))+'</div>');
   const final=(title,rows)=>g2C(title,'<div class="g2-bx nq">'+rows.map(([t,s,w])=>'<div class="'+(w?'w':'')+'">'+g2L(t)+'<span>'+esc(cn(t))+'</span><b>'+s+'</b></div>').join('')+'</div>');
   /* a named man always comes with his face, in the colours of the club on that row; the club's mark sits on the corner */
-  const live9=id=>!!anyP(id)&&!(id>=5e6&&PAST.who(id)?.old);
+  const live9=id=>{const w=PAST.who(id);return !!w&&!(w.old&&anyP(id));};
   const facedBy=id=>{if(id==null)return null;const w=id>=5e6?PAST.who(id):null;return w?.old?gone9(id):anyP(id)||gone9(id);},face9=(id,t,sm)=>{const p=facedBy(id);if(!p)return '';return '<i class="lo-fc'+(sm?' sm':'')+'">'+(t?faceSVG(wireUniform(p,t.id)):faceSVG(p))+(t&&!sm?g2L(t):'')+'</i>';};
   /* the club's own first colour, lifted until it shows on a dark page; black and gray clubs use their second */
   const lift9=c=>{let v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);const hx=v=>'#'+v.map(z=>Math.round(clamp(z,0,1)*255).toString(16).padStart(2,'0')).join('');for(let i=0;i<30&&lumOf(hx(v))<.13;i++){const m=Math.max(...v);v=m<.86?v.map(z=>z*1.07):v.map(z=>z+(1-z)*.05);}return hx(v);},gray9=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),a=Math.max(...v);return a?(a-Math.min(...v))/a<.32:true;};
@@ -23328,13 +23363,14 @@ const vivid=x=>{let v=[1,3,5].map(k=>parseInt(x.slice(k,k+2),16)/255);const hx=v
     else if(last)last.after(...made);else box.append(...made);
     return d.innerHTML;
   }
-  return {art:{list,bars,bust:(id,t)=>{const p=facedBy(id);return p?faceSVG(wireUniform(p,t.id)):logoSVG(t);}},hue:hue9,face:(p,t)=>'<i class="lo-fc">'+faceSVG(wireUniform(p,t.id))+g2L(t)+'</i>',add,parts,plan,bank,MEM,ctx,worldFor,almFor,almU,ix};
+  return {art:{list,bars,bust:(id,t)=>{const p=facedBy(id);return p?faceSVG(wireUniform(p,t.id)):logoSVG(t);}},hue:hue9,face:(p,t)=>'<i class="lo-fc">'+faceSVG(wireUniform(p,t.id))+g2L(t)+'</i>',add,parts,plan,bank,MEM,ctx,worldFor,almFor,almU,ix,pair:pair9,faced:facedBy,opens:live9};
 })();
 /* ---------- the graphs: a map, an odometer, a season in bars, a race in lines, a front page, a track, every score ever ----------
    Each one is worked out from the games played by the week the story ran, never from what happened later. */
 const VZ=(()=>{
-const CITY={BOS:[-71,42.3],NYS:[-73.6,41],NYE:[-74.4,40.4],PHI:[-75.2,39.6],BAL:[-76.6,39],WAS:[-77.4,38.6],ATL:[-84.4,33.7],CLT:[-80.8,35.2],MIA:[-80.2,25.9],DET:[-83,42.3],CHI:[-87.7,41.8],DEN:[-105,39.7],HOU:[-95.4,29.8],PHX:[-112,33.4],LVH:[-115.1,36.2],GBL:[-88,44.5],LAS:[-118.4,33.6],LAC:[-118.2,34.2],SEA:[-122.3,47.6],BUF:[-78.8,42.9],CIN:[-84.5,39.1],CLE:[-81.7,41.4],PIT:[-80,40.4],IND:[-86.2,39.8],JAX:[-81.7,30.3],NAS:[-86.8,36.2],KCT:[-94.6,39],DAL:[-96.8,32.8],MIN:[-93.3,45],NOL:[-90.1,30],TBC:[-82.5,27.9],SFF:[-122.4,37.7]};
-const US=[[-124.7,48.4],[-122.8,49],[-95.2,49],[-94.6,48.7],[-89.6,48],[-88.4,48.3],[-84.8,46.6],[-84.3,45.7],[-86.2,44.7],[-87,43.2],[-87.7,41.7],[-86.7,41.8],[-86.3,43],[-85.5,45],[-83.4,45.1],[-83.8,43.7],[-82.5,42.9],[-83.2,42],[-81,41.8],[-78.9,42.8],[-79,43.3],[-76.3,43.5],[-74.8,45],[-71.4,45.1],[-69.2,47.4],[-67.9,47.1],[-67,44.8],[-70.2,43.6],[-70.7,42.6],[-70,41.7],[-73.8,40.7],[-74.1,39.7],[-75.4,38.3],[-76,36.9],[-75.6,35.3],[-77.9,33.9],[-81,32],[-81.4,30.4],[-80.1,27],[-80.4,25.2],[-81.8,26.1],[-82.8,27.9],[-83.8,30],[-85.3,29.7],[-89.4,30.3],[-89.4,29.1],[-91.5,29.4],[-93.9,29.7],[-97,28],[-97.3,26],[-99.2,26.5],[-101.4,29.8],[-103.2,29],[-104.7,30.2],[-106.5,31.8],[-108.2,31.4],[-111,31.4],[-114.8,32.5],[-117.1,32.5],[-120.6,34.6],[-122.5,37.5],[-124.3,40.4],[-124.1,43.5]];
+/* the lower 48, drawn from census boundaries (equal-area projection); every city sits at its own latitude and longitude */
+const CITY={BOS:[-71.06,42.36],NYS:[-74,40.73],NYE:[-74,40.73],PHI:[-75.16,39.95],BAL:[-76.61,39.29],WAS:[-77.04,38.9],ATL:[-84.39,33.75],CLT:[-80.84,35.23],MIA:[-80.21,25.77],DET:[-83.05,42.33],CHI:[-87.65,41.85],DEN:[-104.99,39.74],HOU:[-95.37,29.76],PHX:[-112.07,33.45],LVH:[-115.14,36.17],GBL:[-88.02,44.51],LAS:[-118.24,34.05],LAC:[-118.24,34.05],SEA:[-122.33,47.6],BUF:[-78.88,42.89],CIN:[-84.51,39.1],CLE:[-81.69,41.5],PIT:[-80,40.44],IND:[-86.16,39.77],JAX:[-81.66,30.33],NAS:[-86.78,36.16],KCT:[-94.58,39.1],DAL:[-96.8,32.78],MIN:[-93.27,44.98],NOL:[-90.07,29.95],TBC:[-82.46,27.95],SFF:[-122.42,37.77]},CXY={BOS:[310.4,59.4],NYS:[297.4,75.5],NYE:[297.4,75.5],PHI:[292.3,82.8],BAL:[285.1,89.5],WAS:[283.3,92.9],ATL:[245.8,138.8],CLT:[265.9,124.5],MIA:[281.6,194.6],DET:[245.2,72.8],CHI:[220.1,79.3],DEN:[121.7,95],HOU:[177.6,173.5],PHX:[73.1,137],LVH:[58.3,113.1],GBL:[216.3,59.3],LAS:[36.3,124.8],LAC:[36.3,124.8],SEA:[39.9,19.2],BUF:[267.3,65],CIN:[240.1,98.3],CLE:[253.6,78],PIT:[264.3,84.5],IND:[230,94.3],JAX:[266.6,162.2],NAS:[229.1,122.1],KCT:[181.7,102.3],DAL:[168.4,150.6],MIN:[188,57.4],NOL:[212.2,170.9],TBC:[264,180.8],SFF:[18.9,90.9]};
+const US='M267.5 159.1L268.3 162.1L269.7 165.7L270.7 167.5L272.6 170.6L275.7 174.1L276.2 175L275.8 176.4L276.3 177.8L278 180.2L280.8 185.2L281.5 186.8L281.7 188.3L282.1 195L281.4 195L281.1 196.5L281.1 198.4L282.1 197.2L281.3 199.3L280.5 200.3L280.7 199.2L276.4 200.4L275.7 199.7L275.8 198.5L274.4 196.4L271.9 195.2L271.4 195.6L270.4 194L269.6 191.9L268.5 190.9L267.9 191.3L267.5 190.2L267.9 188.9L267.6 187.8L267 188.2L267.3 189.1L266.6 189.4L262.8 184.4L264.5 181.5L262.4 180.4L262.2 181L263.3 181.9L262.5 182.9L261.5 181.8L261 179.1L261.5 179.3L262 177.3L261.4 173.8L260.4 172.1L259.1 172.1L257.9 171.4L257.3 170.4L256.2 169.9L255.9 168.8L255 168.5L254.3 167.3L251.5 166L249.9 166.3L249.4 167L249.6 167.8L248.4 167.9L246.3 169.5L244.7 169.8L245.3 170.7L244.1 170.2L243.3 170.4L243.5 169.2L243 168.6L239.1 166.4L236.5 165.8L234.4 165.7L230.1 166.7L228.7 167.1L227.1 167.4L226.1 166.4L225.7 164.5L225.2 164.4L224.6 167.2L222.9 166.9L222.5 167.4L219.7 167L218.5 167.3L216.3 168.3L215.7 168.9L213.9 170.1L215 171.4L216 169.7L216.8 170.9L216.6 172.8L215 173L215 173.7L216.2 174.9L218.3 175.1L219.1 176.4L218.8 177.7L217.8 176.4L217.1 176.8L215.4 175.7L214 175.6L211.6 177.5L210.2 175.6L209.2 175.9L208.5 177.4L207.8 178L206.7 177.1L205.8 177L204.2 176.3L204.6 175.8L205.6 176.6L204 174.7L203.3 175L202.2 173.1L200.6 173.3L200.4 172.4L198.9 173.2L199 174.1L197.6 174.8L195.7 174.5L192 173.2L190 173.3L187.6 173.9L185.7 174.3L181.4 176.4L183 174.9L181.7 175.3L182 173.5L179.9 174.3L180.6 175.5L180.7 176.9L181.8 176.7L179.9 178.1L177.5 180.3L172 183.1L169.2 185.2L166.7 187.5L164.7 191.1L164.1 193.2L164.3 195.9L165.2 199.5L164 195.8L163.9 193.4L164.2 191.7L165.1 189.6L167.3 186.1L169.4 184.7L170.5 184.3L170.4 183.7L169.3 184.4L168.1 183.9L168.1 185.1L167.2 185.9L166.5 185.4L165.3 186.2L166.6 186.5L165.5 188.1L163.6 187.7L165 189.1L163.9 191.9L163.4 191.6L162.3 192.2L163.8 192.3L163.5 195.7L163.8 198.2L164.7 199.8L164.7 201.2L165.5 201.4L165.5 202.2L164.1 202.4L164 203L161.1 201.3L158.3 201.3L156.6 200L155.3 199.9L154.1 198.8L152.2 198.3L151.2 195.2L150 193.8L150.2 192.1L149.5 191.6L149.9 190.3L149.1 189.1L148.5 189L147.4 187.8L147.1 186.4L146.1 185.2L144.7 184.1L144.1 181.8L143.5 181.1L142.5 177.8L141.7 176.6L140.4 175.6L140.1 174.9L138.8 174.4L138.9 173.6L137.5 172.4L133.7 172.1L132.1 171.3L131.5 172.1L129.8 172.2L128.6 173.7L127.9 176.1L127.2 176.2L126.3 177.6L125.2 177.6L123.7 176.3L119.8 174.1L119.1 173L117.5 172L116.6 169.7L116.6 167.3L115 163.8L112.6 162.2L111.5 160.4L110.4 159.6L109.4 158L107.9 157.1L107 155L106.1 154.5L95.4 153.2L95 156.6L89.6 155.9L76.7 153.9L69.1 149.5L54.8 141L55.7 139.4L46.3 138.3L40.5 137.6L40 136.5L40.3 134.9L40.2 133L39.5 131.2L38.2 129.2L36.2 127L35.6 127.4L34.7 126.8L35 126.1L34.4 124.5L32.8 124.4L30.5 122.7L30.4 121.7L29 120.2L27.1 119.7L25.6 118.8L23.6 118.5L22.8 117.2L23.6 115.3L23.3 114.8L23.9 113.3L22.6 111.9L23.1 111.2L21.8 108.6L21.3 108.3L19.7 103.6L19 102.7L19 101.2L20.5 99L20 97.5L19 97.4L17.8 95.2L18.2 94L17.8 92.6L18.4 90.7L19.1 90.6L18.9 92.3L20.1 93.8L20.1 92L19.4 91L19.3 89.5L20.4 89.1L19.8 88.2L19.2 88.3L19.2 89.3L18.4 90.4L17.1 88.6L16 88.2L16.8 86.5L16.3 84.8L15.5 83.6L14 80L14.5 79.4L14.4 76.9L15.2 75.6L15.3 73.4L13.5 69.5L13.6 68.1L15.8 65.5L16.5 64.3L16.5 63.4L17.7 61.3L17.9 59L17.5 58.5L18.2 57L17.7 56.1L18 53.4L18.5 52.6L18.2 50.3L19.1 49.3L20.1 47.5L21.9 44.9L22.8 43.2L24.9 37.9L25 37.1L26.4 34.5L27.7 30.8L28 28.7L29 27.2L31 27.1L30.2 26.5L29.3 26.7L28.3 26.2L29.3 24.1L28.9 25.5L29.8 24.6L29.7 23.8L30.5 23.4L29.3 22.8L29.4 21.5L30.9 21.7L29.6 20.7L29.8 18.7L29.5 18L29.8 16.2L29.7 14.5L29.2 13.7L29.3 11.6L30.2 10.1L33 12.7L34.3 13.1L37.4 14.7L38.9 14.6L38.9 16.5L36.7 18.4L37.9 18L38.5 17.2L39.5 16.7L39.4 17.9L37.7 21.6L39.4 21L39.4 19.2L40 17.6L41.2 16.2L40.2 14.2L41.1 14.1L40.5 12.8L41 12.7L41.4 10.6L40.4 10L40.3 8.7L40.7 8.5L68.5 15.7L73.4 16.7L102.4 22L133 25.6L167.2 27.3L177.7 27.3L177.6 24.4L178.6 24.5L179.3 25.1L180.3 29.2L182.2 29.5L182.4 29.8L184.4 30L184.6 30.8L186.3 30.5L186.8 29.9L188.7 29.9L190 30.5L190.1 31L191.1 31.1L191.9 32.8L192.4 31.8L193.4 31.7L193.7 32.4L195.2 32.8L196 33.9L197.6 33.5L199.4 32.2L200.1 33.3L203.3 33L204.7 33.9L206.2 33.7L204.2 35.1L201.4 36.2L199.8 37.4L198.5 38.7L196.8 40.8L193.7 43.5L194.2 44.1L195.2 44.2L196.8 43.6L199.5 42.1L200.7 42.4L200 43.4L199.7 44.6L200.8 43.9L202.5 44.7L204.5 43.8L205.7 42.6L207.5 42.3L209 41.1L209.9 40.9L210.1 40.3L211.7 39L212.6 37.8L213.6 37.2L215.6 36.9L216.1 37.4L214.9 37.9L213.5 39.2L212.6 41L212.6 42.6L213.6 41.2L215.9 41.3L216.6 41.6L218.3 43.9L219 44.1L220.5 43.6L220.8 44.1L222.6 43.9L224.7 42.1L228.1 41.7L229.2 41L230.8 40.7L230.4 41.3L230.7 42.9L231.9 43L232.7 42.6L232.9 43.1L234.8 42L235.3 42.8L236 45.2L237.1 45.8L237.3 45L238.5 44.9L239.2 45.6L238.8 46.2L235.9 46.1L234.5 46.6L233 45.9L232.2 47.4L231.1 46.4L229.5 46L228.4 46.1L227.8 47.1L226.5 47.6L225 47.5L224.3 48L224.2 48.9L222.9 50L222.4 50L223.3 48.5L222 48.6L221.8 49.6L221.2 49.9L220.8 48.8L220.6 49.8L220.1 50.2L219.4 52.1L218.1 54.5L218.2 54.7L218.1 55.6L217.4 55.8L216.4 57.7L216.2 58.9L216.6 59.2L217.6 58.2L218.3 56.7L219.4 56.1L220.1 54L220.9 53L221.1 54.5L220.5 55.5L219.3 58.8L219 60.5L219.2 61.6L218.6 62.2L218.3 64L218.6 65.5L217.8 67.9L217.7 68.9L218.5 71.9L218.8 72.3L218.8 74.5L218.8 76L219.8 77.6L220.9 80.3L222.6 80.8L224.8 79.6L225.8 78.4L227 75.7L227.4 74.1L227.5 72L227.1 69.7L225.9 67.5L224.9 65L225.4 64L224.7 62.1L225.9 59.7L225.9 58L225.6 57.1L226.5 56.6L226.5 55.5L227.1 54.8L227.8 54.9L228.6 53L229 54L228.7 55.6L229.1 56.1L229.6 54.4L229.5 56.2L230 54.8L229.9 52.2L231 51.3L232.2 51L231.2 50.5L231 49.8L231.8 48.6L231.3 48.3L232.6 47.9L234.3 48.8L235.7 48.7L236.6 49.7L237.4 49.7L239.2 50.5L239.7 50.3L241.2 52.7L240.5 52.4L240.4 53.4L241.1 53.8L241.5 55L241.6 57.9L240.6 58.7L240.5 60.2L239.3 60.9L238.8 62.7L239.1 63.3L240.4 63.8L242.3 60.6L244.1 59.6L245.1 60.1L245.8 61L246.8 64.1L247.1 65.7L247.9 67.2L247.8 70.3L247 71.1L247.2 70L246.1 70.4L246 72.3L245.1 72.9L244.7 75.4L243.5 77L243.6 77.6L245.8 78.4L246.7 78.9L247.1 78.3L249.3 79.5L251.8 78.1L253.4 78.1L254.8 76.5L257 74.7L259.5 73.4L263.3 70.5L266.3 67.8L266.6 66.6L267.6 65.7L266.4 64.4L265.8 62.4L268.7 61L270.8 60.6L273 60.5L274.1 61L274.8 60.5L277.1 60.1L278.4 59.3L279.6 57.7L280.6 57.4L280.2 55.3L280.5 54.3L279.1 53.8L279.1 52.5L281 50.8L281.5 49.5L283.4 46.6L285.6 44.8L289.2 44.1L293.3 43L298.7 41.7L302.9 40.5L303.1 38.7L304.5 37.8L304.8 37.4L305.8 38.1L305.8 36.5L306.6 36.6L305.9 35.8L306.5 34.4L307.2 33.7L306.9 33.3L307.5 32.4L306.9 31.2L306.9 29.1L307.5 28.3L307.2 26.2L309.5 19.6L310.4 19.5L310.8 20.8L311.7 21.1L313 19.9L314 19.6L314.6 18.9L317.4 20.3L319.8 27.9L320.4 30.3L322.4 30.3L322.4 31.2L323 31.9L322.9 32.7L324 33.6L324.8 33L326.5 35.3L325.8 36.8L325.1 36.6L324.2 38.9L323.1 38.4L322.9 39.5L322.1 40.5L321.3 40.3L321.3 41.2L320.5 41.6L319.3 40.9L319.9 41.7L319.6 42.6L320 43.6L318.1 41.8L317.9 40.4L317.4 41.7L317.2 43.7L317.7 44.4L316.9 45.3L315.3 46L314.1 47.8L313.5 47.3L312.5 48.5L312.5 49.3L311.8 49.7L311.8 51.1L311.2 51.6L310.9 53.8L310.7 55.3L311.2 56.6L312.3 56.5L312.1 57.2L310.7 59L310.8 59.9L311.4 59.5L313.2 60.8L313.1 61.6L314 61.8L314.3 62.7L316 63L317.2 61.9L316.2 60.4L317.2 61.1L317.8 62.6L315.7 63.7L315.1 64.5L314.2 64.8L314 63.5L313.5 63.5L312.7 64.6L312.6 65.5L311.8 65.8L310.6 66.2L311 64.6L310.8 64.4L309.7 64.1L310 67.3L308.1 68.2L307.6 68.2L305.3 69.4L302.6 70.2L302.4 69.9L301.5 71.3L300.2 71.9L298.8 73.2L298.7 74.1L299.9 73.2L301.3 73.2L301.7 72.6L304.5 71.8L305.7 70.2L307.4 71L306 72.3L302 75.2L298.1 76.8L297.2 75.9L297.1 76.1L297.3 76.5L296.4 77.5L298.2 78.1L298.6 82.8L297.8 85.6L296.4 87.6L296 89.5L295 90.1L295.1 88.3L293.4 88.1L291 86.9L290.6 85.8L290.5 85.7L290.7 85.2L290.3 85.8L290.7 87L291.8 87.9L292.4 89.7L294 91.3L294.5 91.3L295.4 93.8L295 97.2L294.6 98.5L293.6 99.8L293.5 102.1L293 104.4L292.3 104.9L291.7 104L291.7 101.3L292.7 98.3L291.4 98.9L291.2 96.6L290.1 96.1L289.3 96.8L288 95.1L288.3 94L289.6 94.2L287.5 93L288.3 92.5L287.8 91.6L287.2 92.5L287.3 91.1L287.9 91L287.3 90.2L287.5 88.8L288.2 88.1L288.4 86.7L287.7 87L287.8 87.8L286.2 90L286.8 91.3L286.3 92.6L286.8 95L287.9 96.2L287.7 96.7L288.8 98.5L287.9 97.7L285.7 97.6L284.5 97L284.1 96.3L283.1 97.1L282.6 96.3L283.2 95L282.3 96.3L282.8 97.4L284.3 96.8L284.8 97.9L286.9 98L287.6 98.8L289.5 99.5L289.2 101.7L290.2 103.3L290.2 103.9L289.2 103.4L289.6 104.7L290.5 105.6L289.8 106.6L287.5 105.4L289.6 107.2L290.6 107.1L290.4 106.6L292.4 106.4L293.8 109.1L295.2 111.8L297 114.3L295.5 113L294.1 110L292.8 109.6L293.7 110.5L294.9 112.5L293.9 111.4L293.3 112.2L291.1 113.7L289.8 113.8L290 114.7L291.5 113.9L291.8 114.2L293.5 113.5L294.3 115.8L294.2 114.1L295.1 113.4L295.8 114.3L295.9 116.2L295.2 116.4L294.1 118.5L291.4 118.6L288.5 118.2L292.2 119.4L291.9 120.8L290.7 122.1L291 122.4L292.7 120.9L293.8 121.6L293.2 122.4L292.8 123.8L293.8 122.3L292.9 124.6L291.9 123.9L289.8 124.6L288.8 125.3L286.9 127.1L285.7 129.3L285.3 131.8L283.9 131.6L281.7 132.5L280.7 133.1L278.9 135.8L278.7 138L277.8 139.7L276.8 139.7L276.6 140.7L275.1 142.1L274.4 143.4L272.4 144.7L271.5 145L271.9 146L270.8 146.7L269.5 148.6L268.3 151.2L267.9 153.7L267.9 155.3L267.3 155.9L267.5 159.1ZM272 205.2L272.4 204.5L274.3 203L275.9 203.8L272.9 205.2L272 205.2ZM207.9 34.5L208.3 34L210.8 32.3L211.9 31.8L210.8 33.3L209.2 34.2L208.6 34.8L207.9 34.5ZM39 14L40.2 12.9L40.4 13.9L39.3 14.2L40.5 16L40 16.8L39.4 15.7L39.6 14.7L39 14ZM37.7 10.8L39.3 10.3L40 10.9L39.3 12.5L38.2 12L37.7 10.8Z',US_ST='M222.9 166.9L221.5 155.4L221.8 140.2L222 132.5L221.3 131.8L221.3 131.7L237.2 130.3L238.6 135.2L241.6 146L242.3 147.7L243.4 149.3L243.2 150.1L244 150.4L243 151.5L242.8 153.8L243.6 156.2L243.5 158.7L244.4 160L238.7 160.7L227.7 161.8L227.5 162.8L229.2 164.1L229 165.2L229.6 165.9L228.7 167.1M55.7 139.4L57 139.4L57.6 138.3L57.4 137.4L56.3 136.7L56.8 135.4L56.7 134.3L57.9 133.6L58.5 132.4L58.6 130.6L59.5 129.6L61.6 128.6L60.6 127L60.2 124.8L59.4 123.4L59.6 122.5L60.2 121.5L60.1 119.1L60.3 116.4L60.7 115.9L60.5 114.2L61.7 113.9L62.9 114.2L63.5 115.4L64 115.4L64.9 114.2L66 108.2L95.6 113.1L89.6 155.9M244.4 160L245.5 162.1L254.8 161.5L262.7 160.9L263.2 162.5L264.1 162.3L263.7 159.1L264.2 158.7L265.7 159.1L267.5 159.1M237.2 130.3L245 129.4L252.4 128.3L251.3 130.1L251.3 130.9L253.6 132.2L254.4 132.1L255.7 134.4L256.9 135.8L259 137L259.5 137.9L261.4 139L261.4 139.8L262.8 141.1L264.6 141.9L265.5 144.8L266.4 145.1L267.7 147L268 148.3L269.5 148.6M224.8 79.6L236 78.4L236.1 78.8L237.3 89.4L238.3 98.5L237.9 99L238.7 100.3L238.6 100.9L237.7 101.1L236.7 101.9L235 101.9L235.3 103.2L234.3 104.1L234 105.2L233.1 105.5L232.8 107.4L232.2 107.8L230.8 107.4L230.3 106.7L229.3 107.7L229.4 108.5L228 108.8L227.7 108.2L226.3 109.1L225.9 110L224.3 108.9L223 108.8L222.5 109.4L221 109.6L220.6 110.3L220.1 109.6L221.3 106.6L223.1 102.9L222.8 101.3L221.9 99.7L222.5 98.3L220.9 80.3M138.7 94.4L177.4 95.5L178 96.2L179.6 96.3L179.9 96.8L178.6 99L179.7 100.4L180.2 101.4L181.5 102.2L181.7 118.4L159.3 118.3L148.3 117.8L137.3 117.3M310.9 53.8L310.1 53.4L310 52.7L308.8 51.8L308.5 50.4L306 42.5L304.5 37.8M310.8 64.4L310.1 64.1L309.3 62.4L307.1 63.1L307 62.9L297.9 65L297.7 64.8L297.8 59.6L302.2 58.7L308.5 57.3L309.6 55.7L310.7 55.3M311.8 65.8L311 64.6M194.2 44.1L193.8 43.8L192.7 44.5L192.9 48.9L192.6 49.4L190.7 50.4L190 51.7L189.9 52.8L190.5 52.8L191.2 53.8L190.7 54.9L190.8 58.4L190.5 58.9L192 60.4L193.2 60.5L193.7 61.2L195.4 62L195.7 63L197.4 64.2L198.1 64.4L199.1 65.6L199.5 68.1L170.9 68.8L171 55.1L169.8 54.3L168.9 52.8L170.4 51.2L170.4 50.3L170.3 47.3L169.7 46.5L169.3 44.8L169.5 42.8L169.1 42.5L169 37.7L167.7 33.7L167.5 30.6L167.9 29.6L167.2 27.3M290.7 85.2L291.1 84.2L292.5 83.1L292.4 82.7L294.4 80.7L292.1 79.2L291.8 78.3L291 78.2L290.8 77.3L291.3 75.8L290.7 75.1L291.4 74.1L291.9 72.4L292.5 71.7L297.5 73.4L297.2 75.9M297.1 76.1L296.4 76.5L296.4 77.5M290.6 85.8L290.5 85.7M245 129.4L245 127.6L246.6 126.8L246.5 126L247.8 124.6L249.6 124.3L250.9 122.9L252.3 122.4L252.8 120.9L253.2 121.1L254.2 119.9L254.4 120.6L256.6 118.8L257.7 118.8L258.2 117.4L259.1 116.5L259.3 115.1L267.6 114.1L287.6 110.4L293.8 109.1M281.7 132.5L273.5 126.6L266.7 127.6L266.6 126.7L265.5 125.6L264.8 125.3L257.2 126.1L255.6 126.6L252.4 128.3M170.4 50.3L148.9 49.7L131.1 48.5L133 25.6M181.7 118.4L181.7 122.2L183 130.6L182.9 144L180.5 143.2L179.8 142.3L178.2 141.6L177.8 142.3L176.3 142.2L175.9 141.8L174.5 142.6L172.5 142.6L171.4 143.6L169.5 142.5L167.9 142.3L167.8 141.7L166.1 143.3L165.9 141.9L164.4 142.6L162.9 141.3L162 142.3L161.1 142.1L161.3 141.3L160.4 141.1L159.9 140.3L158.7 139.9L158 140.6L157.4 140L156.2 140L154.9 139.3L153.6 139.3L153.5 138.4L152.5 137.5L152.4 138.1L150.4 137.9L149.1 136.4L148.7 136.5L149.3 121.7L131.2 120.7L131.6 116.9M263.3 70.5L263.7 72.5L280.2 69.4L287.8 67.8L288.5 68.6L289.4 68.6L290 70.3L291.2 71.4L292.5 71.7M291.1 84.2L290.1 84.1L289.1 85.3L268.2 89.4L262.3 90.4L261.2 83.4L259.5 73.4M170.9 68.8L170.2 68.8L170.5 69.6L170.3 70.9L171 71.7L170.6 72.2L170.4 73.7L169.9 74.8L170.9 76.5L170 76.4L169.6 75.2L168 74.4L167.2 74.3L166.2 73.6L164.1 73.7L163.2 73.5L162.3 74.3L159.8 72.8L159.7 72.4L142.5 71.7L129.2 70.7L130.4 55.6L130.5 55.6L131.1 48.5M182.9 144L183.7 144.7L184.8 144.3L185.7 144.6L185.8 148.7L185.9 156.5L186.8 157.2L187.5 158.7L187.3 159.4L188.5 161.3L188.9 162.6L189.3 162.5L189.3 165.3L188.5 167L188 169L188.4 169.4L188.5 171.1L187 173L187.6 173.9M106.1 154.5L105.5 153.5L105.7 152.8L128.3 154.9L128.9 147L129.6 140.1L131 120.7L131.2 120.7M129.2 70.7L127.9 85.9M99.7 82.8L127.9 85.9L139.2 86.7L138.7 94.4L138.3 101L137.3 117.3L131.6 116.9L123.6 116.3L108.5 114.7L95.6 113.1L96.8 104.2L96.8 103.4L97.5 98.6L99.7 82.8L88.5 81.1L89.7 73.6L92.7 55L93.3 51.1L95.1 51.4L103.8 52.6L130.4 55.6M307.1 63.1L308.2 67.4L308.1 68.2M298.8 73.2L298.3 72.4L299.4 71.2L298.9 70.7L297.9 65M177.4 95.5L176.4 93.6L175.6 93.1L174.8 91L181.4 91.1L188.5 90.8L197.7 90.3L199.6 92L199.1 93.1L199.3 94.6L200.1 96.9L202.3 99.1L204.1 100.5L204.5 102.8L205 103.2L205.6 102.5L207.8 103.2L207.2 104.2L207.5 105.1L206.5 107.2L206.6 108.2L208.8 109.9L209.8 110.3L211.8 111.8L211.9 113L212.6 114L212 114.9L213.5 117.1L214.5 117.1L214.5 119.5L214 120.3L213.3 119.9L213.1 120.9L212.6 120.9L212.3 120.9L212.5 122.6L211.5 123L212.1 123.4L211.4 124.8L207.5 125.1L209.2 122.9L208.6 121.2L181.7 122.2M268.2 89.4L268.9 93.2L270.7 90.8L271.6 90.9L272.3 89.4L273.2 89.9L274.2 89.9L274.7 88.8L275.6 88.2L277.5 88.9L278.8 90.5L278.4 92L275 90.1L275.1 92.4L273 95.9L272.2 95.4L271.4 98.3L270.9 99L269.9 98.9L268.7 98L268.7 99.3L267.7 101.4L267.4 103L266.6 104.1L266.1 105.4L266.7 105.9L266.3 106.8L265.4 107.6L265.1 107.2L263.8 108.3L263.2 108L262.9 109L261.2 109.8L260.3 109.1L259.3 110.3L258.6 110.4L256.9 109.5L256.5 108.2L255.6 108.1L254.4 107.4L252.9 105.6L253.1 105.2L251.9 104.2L252.2 103.2L251.9 102L253.4 101.6L253.5 100.6L254.1 100.2L253.6 98.9L254.5 96.9L255.5 98L256 96.8L255.9 95.6L256.9 94.7L257.3 93.6L257.8 94L258.8 93.5L260.6 90.7L260.6 87.9L261.1 85.9L260.4 84.1L261.2 83.4M199.6 92L199.8 90.2L201.2 89.6L201.3 88.5L202 87.7L202 86.4L201 85.3L201.3 84L203.5 83.5L205.2 82.4L205.3 81.2L206 80.7L205.9 78.3L204.7 77.7L204.4 76.8L203.1 75.5L213.4 75L218.8 74.5M220.6 110.3L219.9 111.4L220.5 112.8L218.2 113.7L218 114.5L218.5 116.1L215.7 115.1L214.7 115.6L214.2 116.7L214.5 117.1M211.4 124.8L211.9 125.6L211 126.7L210.2 127L210.9 127.6L209 129.4L209.6 129.6L209.2 130.6L209.8 131.5L208.4 132.7L208.8 133.3L207.2 134.2L206.8 135.2L207 137.1L205.9 137.6L205.3 139.9L204 140.8L204.7 142.1L203.7 142.2L204.2 143.1L203.3 143.9L204 144.5L204.3 147.1L203.6 147.4L203.9 148.1L185.8 148.7M18.2 57L23.9 58.7L35.2 62L40.8 63.4L35.1 85.6L40.1 93.1L44.7 100L51.9 110.9L55.9 116.9L59.6 122.5M295.4 93.8L291.7 94.6L289.1 85.3M199.5 68.1L199.7 69.3L200.5 70L199.9 70.9L200.2 72.7L200.7 73.9L202.7 74.6L203.1 75.5M174.8 91L174.1 90L174.5 88.6L173.8 85.7L173.8 84.3L172.9 83.8L173.1 81.7L172.7 80.4L171.9 79.9L170.9 76.5M238.3 98.5L239.6 98.6L240.5 98.2L241.2 98.7L242.1 100.4L244.3 100.5L245.4 101.3L246.2 100.6L247.5 101.2L248.4 101L249.8 99.7L250.2 100.9L251.9 102M256.5 108.2L254.5 110.6L252.5 112L251.8 113.8L250.7 114.3L250.4 115.2L247.4 116.7L247.3 116.8L242.2 117.3L237.7 117.6L236.5 117.9L229.9 118.3L222.4 119.1L221 118.9L221.2 120.3L213.1 120.9M212.6 120.9L212.3 120.9M290.8 98.7L290.5 98.8M295 97.2L292.8 98L292.7 98.3M283.2 95L283.5 93.7M282.8 92.7L283.1 92.2L284 92.8L283.5 93.7L282.8 92.7L281.9 92.2L280.2 91.8L280.4 90.9L278.8 90.5M243.6 77.6L236.1 78.8M218.2 54.7L217.4 54L217.8 52.9L216.7 53L216.8 50.4L216.3 49.9L214.9 49.5L215 48.7L212.8 48.2L211.4 48.3L209.7 47.5L204.2 46.4L203.6 45.1L202.9 44.9L202.5 44.7M208.4 132.7L221.3 131.8M215.7 168.9L215.1 168.6L214.5 166.9L213.3 165.4L213.8 162.8L201.6 163.5L202.1 163L201.5 161.5L202.3 161.4L201.9 160.5L202.6 160.4L202.2 159.5L202.9 159.1L203.1 157.6L205 154.8L204.2 154.2L205.8 153.1L204.4 152.1L205.1 151L204.1 150.9L204 150.1L204.5 149L203.9 148.1M92.7 55L92.3 54.8L91.3 52.6L90.3 53.7L90.5 54.1L88.4 53.6L87.1 53.7L86.2 53.2L85.6 54L83.5 53.4L83 54.3L82.3 53.4L82 50.9L81 50.6L80.5 49.9L80.8 48.4L80.2 47.8L79.6 46.1L79.4 44.6L79.7 44L78.9 43.1L77.9 44.1L76.6 44.6L75.7 43.6L76.2 42.6L76 42L76.9 41.6L76.7 40.4L78.4 36.1L78.3 35.6L77 35.5L77 35L75.6 33.6L75.8 33.2L74.3 30.3L73.3 29.7L72.5 28.6L73 26.6L71.8 24.2L73.4 16.7M302.2 58.7L301.4 57.9L301.7 56.5L301 52.3L301.6 50.6L301.9 48L301.4 46.3L302.5 45.8L303.5 44.4L303.4 43.4L302.7 42.7L303.1 41.3L302.9 40.5M293.3 43L293.8 44.6L293.8 45.8L294.6 47.1L294.8 48.4L294.6 50.2L295.5 52.1L295.4 53.6L296.5 53.6L297.6 59.2L297.8 59.6M31 27.1L32.1 28.3L33 28.3L33.8 29.3L34 30.4L33.7 32.6L35.9 34.2L38.6 33.6L40.1 33.9L41.6 34.7L41.6 35.3L45 35.2L45.3 35.6L46.8 35.7L48.2 35.3L50.9 35.3L52.7 35.6L53.6 35.3L64.2 37.8L64.7 39.3L65.5 39.8L65.9 41.2L64.3 43.1L63.7 44.3L62.9 45.1L62.1 46.7L61.4 46.9L60.1 48.6L59.8 50.1L61.3 51.3L60 53.9L57 67.3L47.9 65.2L40.8 63.4M247.4 116.7L259.3 115.1M66 108.2L70.5 84.9L73.3 70.7L89.7 73.6M68.5 15.7L67.1 22L64.2 34.6L64.4 36.6L64.2 37.8M73.3 70.7L57 67.3';
   let uid=0;
   const INK='var(--ink)',MUT='var(--muted)',N=n=>Math.round(n).toLocaleString('en-US'),esc=t=>pressEsc(String(t)),hue=t=>LORE.hue(t),
     F=v=>+v.toFixed(1),sg=n=>n>0?'+'+n:n<0?'−'+-n:'0';
@@ -23351,28 +23387,26 @@ const US=[[-124.7,48.4],[-122.8,49],[-95.2,49],[-94.6,48.7],[-89.6,48],[-88.4,48
   const poly=P=>'M'+P.map(p=>F(p[0])+' '+F(p[1])).join('L');
 
   /* ---- the country ---- */
-  const xy=([a,b])=>[(a+125.5)*5.75,(50-b)*7.3];
   const miles=(a,b)=>{const r=Math.PI/180,[x,y]=CITY[a],[u,v]=CITY[b],h=Math.sin((v-y)*r/2)**2+Math.cos(y*r)*Math.cos(v*r)*Math.sin((u-x)*r/2)**2;return Math.round(7918*Math.asin(Math.sqrt(h)));};
-  const land=f=>`<path d="${poly(US.map(c=>f(xy(c))))}Z" fill="color-mix(in srgb,var(--ink) 9%,transparent)" stroke="color-mix(in srgb,var(--ink) 24%,transparent)" stroke-width="1.200" stroke-linejoin="round"/>`;
+  const land=(k=1,x=0,y=0)=>`<g transform="matrix(${k.toFixed(3)} 0 0 ${k.toFixed(3)} ${F(x)} ${F(y)})" stroke-linejoin="round"><path d="${US}" fill="color-mix(in srgb,var(--ink) 11%,transparent)" stroke="color-mix(in srgb,var(--ink) 46%,transparent)" stroke-width="1.100" vector-effect="non-scaling-stroke"/><path d="${US_ST}" fill="none" stroke="color-mix(in srgb,var(--ink) 17%,transparent)" stroke-width=".8" vector-effect="non-scaling-stroke"/></g>`;
   function move(a,b,p,sub){
     if(!CITY[a.abbr]||!CITY[b.abbr])return '';const mi=miles(a.abbr,b.abbr);if(mi<60)return '';
-    const A=xy(CITY[a.abbr]),B=xy(CITY[b.abbr]),H=176,k=clamp(Math.min(210/Math.max(1,Math.abs(A[0]-B[0])),78/Math.max(1,Math.abs(A[1]-B[1]))),.98,1.75),
-      cx=(A[0]+B[0])/2,cy=(A[1]+B[1])/2,ox=clamp(170-cx*k,340-338*k,2*k),oy=clamp(H/2+16-cy*k,H-4-182*k,-4*k),f=q=>[q[0]*k+ox,q[1]*k+oy];
-    let P=f(A),Q=f(B);const d=Math.hypot(Q[0]-P[0],Q[1]-P[1]),need=122;if(d<need){const u=d?[(Q[0]-P[0])/d,(Q[1]-P[1])/d]:[1,0],e=(need-d)/2;P=[P[0]-u[0]*e,P[1]-u[1]*e];Q=[Q[0]+u[0]*e,Q[1]+u[1]*e];}
+    const A=CXY[a.abbr],B=CXY[b.abbr],H=176,k=clamp(Math.min(205/Math.max(1,Math.abs(A[0]-B[0])),84/Math.max(1,Math.abs(A[1]-B[1]))),1,3),
+      cx=(A[0]+B[0])/2,cy=(A[1]+B[1])/2,ox=clamp(170-cx*k,340-340*k,0),oy=clamp(H/2+12-cy*k,H-212*k,0),f=q=>[q[0]*k+ox,q[1]*k+oy];
+    let P=f(A),Q=f(B);const P0=P,Q0=Q,pin=(o,q)=>Math.hypot(o[0]-q[0],o[1]-q[1])>9?`<path d="${poly([o,q])}" stroke="var(--ink)" stroke-width="1.400" opacity=".6"/><circle cx="${F(o[0])}" cy="${F(o[1])}" r="3.400" fill="var(--ink)"/>`:'';const d=Math.hypot(Q[0]-P[0],Q[1]-P[1]),need=122;if(d<need){const u=d?[(Q[0]-P[0])/d,(Q[1]-P[1])/d]:[1,0],e=(need-d)/2;P=[P[0]-u[0]*e,P[1]-u[1]*e];Q=[Q[0]+u[0]*e,Q[1]+u[1]*e];}
     const fit=q=>[clamp(q[0],27,313),clamp(q[1],30,H-27)];P=fit(P);Q=fit(Q);
     const M=[(P[0]+Q[0])/2,(P[1]+Q[1])/2],D=Math.hypot(Q[0]-P[0],Q[1]-P[1]),v=[-(Q[1]-P[1])/D,(Q[0]-P[0])/D],up=Math.abs(v[1])>.5?v[1]<0?1:-1:M[0]+v[0]*70>170===(M[0]<170)?1:-1,bow=clamp(D*.3,34,56),
       room=(k,o)=>[M[0]+v[0]*o*k,M[1]+v[1]*o*k],sd=(q=>q[1]<26||q[0]<26||q[0]>314?-up:up)(room(up,bow/2+27)),mx=M[0]+v[0]*bow*sd,my=M[1]+v[1]*bow*sd,L=[...Array(25)].map((_,i)=>{const t=i/24;return [(1-t)**2*P[0]+2*t*(1-t)*mx+t*t*Q[0],(1-t)**2*P[1]+2*t*(1-t)*my+t*t*Q[1]];}).filter(z=>Math.hypot(z[0]-P[0],z[1]-P[1])>25&&Math.hypot(z[0]-Q[0],z[1]-Q[1])>31);
-    if(L.length<2)return '';const e=L.at(-1),b4=L.at(-2),an=Math.atan2(e[1]-b4[1],e[0]-b4[0])*180/Math.PI,m=room(sd,bow/2+(Math.abs(v[1])>.75?22:32)),c=hue(b),i='vzm'+(++uid);
-    return card('The move',svg(H+46,cn(a)+' to '+cn(b)+', '+N(mi)+' miles',`<clipPath id="${i}"><rect width="340" height="${H}" rx="10"/></clipPath><g clip-path="url(#${i})">`+land(f)+G.teams.filter(t=>t!==a&&t!==b&&CITY[t.abbr]).map(t=>{const q=f(xy(CITY[t.abbr]));return `<circle cx="${F(q[0])}" cy="${F(q[1])}" r="2.500" fill="var(--muted)" opacity=".55"/>`;}).join('')+`<path d="${poly(L)}" fill="none" stroke="${c}" stroke-width="4.500" stroke-linecap="round"/><path d="M-3 -9L11 0L-3 9Z" transform="translate(${F(e[0])} ${F(e[1])}) rotate(${F(an)})" fill="${c}"/>`+logo(a,P[0]-22,P[1]-22,44,.75)+logo(b,Q[0]-25,Q[1]-25,50)+`</g>`+(p?face(p,b,clamp(m[0]-23,4,290),clamp(m[1]-23,3,H-49),46):'')
+    if(L.length<2)return '';const e=L.at(-1),b4=L.at(-2),an=Math.atan2(e[1]-b4[1],e[0]-b4[0])*180/Math.PI,m=room(sd,bow/2+(Math.abs(v[1])>.75?27:34)),c=hue(b),i='vzm'+(++uid);
+    return card('The move',svg(H+46,cn(a)+' to '+cn(b)+', '+N(mi)+' miles',`<clipPath id="${i}"><rect width="340" height="${H}" rx="10"/></clipPath><g clip-path="url(#${i})">`+land(k,ox,oy)+[...new Set(G.teams.map(t=>CXY[t.abbr]&&CXY[t.abbr].join()).filter(k=>k&&k!==A.join()&&k!==B.join()))].map(k=>{const q=f(k.split(',').map(Number));return `<circle cx="${F(q[0])}" cy="${F(q[1])}" r="2.500" fill="var(--muted)" opacity=".55"/>`;}).join('')+`<path d="${poly(L)}" fill="none" stroke="${c}" stroke-width="4.500" stroke-linecap="round"/><path d="M-3 -9L11 0L-3 9Z" transform="translate(${F(e[0])} ${F(e[1])}) rotate(${F(an)})" fill="${c}"/>`+pin(P0,P)+pin(Q0,Q)+logo(a,P[0]-22,P[1]-22,44,.8)+logo(b,Q[0]-25,Q[1]-25,50)+`</g>`+(p?face(p,b,clamp(m[0]-23,4,290),clamp(m[1]-23,3,H-49),46):'')
       +tx(2,H+28,N(mi)+' miles',25,INK,'start',800)+tx(2,H+43,cn(a)+' to '+cn(b),13,MUT,'start',600)+(p?tx(338,H+27,p.n||fname(p),16,INK,'end',800)+tx(338,H+43,sub||cap1(posW(p.pos)),13,MUT,'end',600):'')));
   }
   function atlas(ids,out,title){
-    const L=ids.map(id=>{const t=T(id),o=xy(CITY[t.abbr]||[-95,40]);return {t,o:[o[0]*.98+3,o[1]+6],q:[o[0]*.98+3,o[1]+6],x:out.has(id)};}),lv=L.filter(z=>!z.x).length,big=lv<=4?46:lv<=8?40:34,S=z=>z.x?22:big;
+    const L=ids.map(id=>{const t=T(id),o=CXY[t.abbr]||[170,100];return {t,o:o.slice(),q:o.slice(),x:out.has(id)};}),lv=L.filter(z=>!z.x).length,big=lv<=4?46:lv<=8?40:34,S=z=>z.x?22:big;
     for(let k=0;k<500;k++){for(const z of L){z.q[0]+=(z.o[0]-z.q[0])*.02;z.q[1]+=(z.o[1]-z.q[1])*.02;}
       for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];let dx=a.q[0]-b.q[0],dy=a.q[1]-b.q[1],d=Math.hypot(dx,dy);if(d<.5){dx=1;dy=.3*(i+1);d=1.1;}const w=(S(a)+S(b))/2+5;if(d<w){const e=(w-d)/2/d;a.q[0]+=dx*e;a.q[1]+=dy*e;b.q[0]-=dx*e;b.q[1]-=dy*e;}}
-      for(const z of L){const h=S(z)/2+1;z.q[0]=clamp(z.q[0],h,340-h);z.q[1]=clamp(z.q[1],h,194-h);}}
-    const f=q=>[q[0]*.98+3,q[1]+6];
-    return card(title,svg(194,title+': '+L.filter(z=>!z.x).map(z=>cn(z.t)).join(', '),land(f)+L.map(z=>Math.hypot(z.q[0]-z.o[0],z.q[1]-z.o[1])>9?`<path d="${poly([z.o,z.q])}" stroke="var(--muted)" stroke-width="1.300" opacity="${z.x?.3:.7}"/>`:'').join('')+L.map(z=>`<circle cx="${F(z.o[0])}" cy="${F(z.o[1])}" r="2.500" fill="var(--ink)" opacity="${z.x?.3:.9}"/>`).join('')+L.sort((a,b)=>b.x-a.x).map(z=>logo(z.t,z.q[0]-S(z)/2,z.q[1]-S(z)/2,S(z),z.x?.32:1)).join(''))
+      for(const z of L){const h=S(z)/2+1;z.q[0]=clamp(z.q[0],h,340-h);z.q[1]=clamp(z.q[1],h,214-h);}}
+    return card(title,svg(214,title+': '+L.filter(z=>!z.x).map(z=>cn(z.t)).join(', '),land()+L.map(z=>Math.hypot(z.q[0]-z.o[0],z.q[1]-z.o[1])>9?`<path d="${poly([z.o,z.q])}" stroke="var(--muted)" stroke-width="1.300" opacity="${z.x?.3:.7}"/>`:'').join('')+L.map(z=>`<circle cx="${F(z.o[0])}" cy="${F(z.o[1])}" r="2.500" fill="var(--ink)" opacity="${z.x?.3:.9}"/>`).join('')+L.sort((a,b)=>b.x-a.x).map(z=>logo(z.t,z.q[0]-S(z)/2,z.q[1]-S(z)/2,S(z),z.x?.32:1)).join(''))
       +(out.size&&lv<L.length?'<p class="vz-k"><i></i>Faded teams are out</p>':''));
   }
 
@@ -23452,6 +23486,8 @@ const US=[[-124.7,48.4],[-122.8,49],[-95.2,49],[-94.6,48.7],[-89.6,48],[-88.4,48
     const C=LORE.ctx(x),at=C.at;let I=null;if(at&&(x.y===G.year||at.old)&&at.w>0&&G.sched?.length)I=LORE.ix(at.w);
     const p9=at?.p>=0?(G.po?.rounds||[]).slice(0,x.k==='popreview'?0:at.p+1):[];
     const po=t=>p9.flatMap((r,i)=>r.filter(g=>g.played&&(g.a===t||g.h===t)).map(g=>{const me=g.a===t;return {wk:100+i,g,o:me?g.h:g.a,f:me?g.as:g.hs,a:me?g.hs:g.as,won:g.w===t,po:1};}));
+    /* a story about a playoff game: that game, and any before it this January, belong at the end of his line */
+    if(I&&C.g&&C.p&&p9.flat().some(z=>z.id===C.g.id)&&I.by.get(C.p.id)){const g=I.by.get(C.p.id),t=C.t??g.at(-1).t,more=po(t).map(z=>({wk:z.wk,g:z.g,o:z.o,t,s:(z.g.box||[]).find(b=>b[0]===C.p.id)?.[2]})).filter(z=>z.s);if(more.length)I={...I,by:new Map(I.by).set(C.p.id,g.concat(more))};}
     return {...C,I,at,po,rounds:p9};
   }
   const clubOf=(p,I)=>I?.by.get(p.id)?.at(-1)?.t??p.tid;
@@ -23461,6 +23497,12 @@ const US=[[-124.7,48.4],[-122.8,49],[-95.2,49],[-94.6,48.7],[-89.6,48],[-88.4,48
   /* ===== where each one goes ===== */
   const ttl=e=>(e.querySelector('figcaption,h5,.fx-eb,.gl-h,header')?.textContent||e.textContent||'').trim();
   const box=s=>{let v=s.querySelector(':scope>.sun-visual');if(!v){v=document.createElement('div');v.className='sun-visual';s.append(v);}return v;};
+  /* every Game of the Week pick of a season that has been played, before a given week */
+  function picksOfWire(y,wk){
+    const seen=new Set();return [G.gotw?.s1,...(G.recaps||[]).flatMap(r=>r.stories||[])].filter(z=>z&&z.k==='gotw'&&z.y===y&&z.wk<wk&&z.fx?.pick&&!seen.has(z.wk)&&seen.add(z.wk)).map(o=>{const g=gameById(o.gid);if(!g?.played||g.as===g.hs)return null;const [id,a,h]=o.fx.pick,m=Math.abs(a-h),win=g.hs>g.as?g.h:g.a;return {wk:o.wk,g,A:T(g.a),H:T(g.h),id,a,h,m,win,ok:id===win,e:Math.abs(a-g.as)+Math.abs(h-g.hs),sw:id===win?0:m+Math.abs(g.as-g.hs)};}).filter(Boolean).sort((a,b)=>a.wk-b.wk);
+  }
+  /* the season's record is written down before its stories are cleared away */
+  function keepPicks(){const y=(G.recaps||[]).flatMap(r=>r.stories||[]).find(z=>z.k==='gotw')?.y,P=y!=null?picksOfWire(y,99):[];if(P.length)(G.gwR||(G.gwR={}))[y]=[P.filter(q=>q.ok).length,P.filter(q=>!q.ok).length];}
   const node=h=>{const t=document.createElement('template');t.innerHTML=h;return t.content;};
   const put=(s,h,first)=>{if(!s||!h)return false;const v=box(s);first?v.prepend(node(h)):v.append(node(h));return true;};
   const swap=(S,re,h)=>{for(const s of S)for(const e of s.querySelectorAll('.sun-visual>*'))if(re.test(ttl(e))){if(h)e.replaceWith(node(h));else e.remove();return true;}return false;};
@@ -23513,7 +23555,7 @@ const US=[[-124.7,48.4],[-122.8,49],[-95.2,49],[-94.6,48.7],[-89.6,48],[-88.4,48
       for(const k of [m,{pY:'pT',rY:'rT',cY:'cT',tk:'sk',dI:'tk',sk:'tk'}[m],'dI']){const L=R.map(p=>({p,n:p.l,t:T(clubOf(p,I)),v:I.by.get(p.id).reduce((a,z)=>a+(z.s[k]||0),0)})).filter(z=>z.v>0).sort((a,b)=>b.v-a.v||(b.p===p0)-(a.p===p0)).slice(0,5);if(L.length>=3&&L[0].p===p0){put(S[0],track('Rookies, '+LAB[k],L));return;}}
     },
     perf(x,C,S){
-      const I=C.I,p=C.p,k=x.wirePerfStat||(x.k==='record'&&statIn((x.h||'')+' '+(x.dek||'')));if(!I||!p||!k)return;const g=I.by.get(p.id);if(!g||g.length<3||g.at(-1).wk>99)return;const lab={pY:'Passing yards',pT:'Touchdown passes',rY:'Rushing yards',rT:'Rushing touchdowns',cY:'Receiving yards',cT:'Touchdown catches',c:'Catches',sk:'Sacks',tk:'Tackles',dI:'Interceptions',fg:'Field goals'}[k];if(!lab)return;
+      const I=C.I,p=C.p,k=x.wirePerfStat||(x.k==='record'&&statIn((x.h||'')+' '+(x.dek||'')));if(!I||!p||!k)return;const g=I.by.get(p.id);if(!g||g.length<3)return;const lab={pY:'Passing yards',pT:'Touchdown passes',rY:'Rushing yards',rT:'Rushing touchdowns',cY:'Receiving yards',cT:'Touchdown catches',c:'Catches',sk:'Sacks',tk:'Tackles',dI:'Interceptions',fg:'Field goals'}[k];if(!lab)return;
       const h=log(lab+', game by game',p,T(g.at(-1).t),g.map(z=>({wk:z.wk,o:z.o,v:z.s[k]||0})),k,g.at(-1).wk);if(!swap(S,/^After the play/,h))put(S[1]||S[0],h);
     },
     record(x,C,S){DO.perf(x,C,S);},
@@ -23534,13 +23576,28 @@ const US=[[-124.7,48.4],[-122.8,49],[-95.2,49],[-94.6,48.7],[-89.6,48],[-88.4,48
       const f=G.ppi?.st;if(C.t!==G.user||!C.I||!f||f.y!==x.y||f.tids?.[0]!==C.t)return;const m=/^(\d+)–(\d+)$/.exec(f.facts?.find(z=>z[0]===T(C.t).abbr+' projection')?.[1]||'');if(!m)return;const r=C.I.tm[C.t],n=r.w+r.l,off=Math.max(r.w-+m[1],r.l-+m[2]);if(off<1||n<8)return;const t=T(C.t),up=r.w>+m[1];
       S.at(-1).before(sec('What we said in August',['We picked '+dkThe(t)+' to go '+m[1]+'–'+m[2]+'. '+(up?'That was too low: '+vb(t,'it already has','they already have')+' '+nWord(r.w)+' wins.':'That was too kind: '+vb(t,'it already has','they already have')+' '+nWord(r.l)+' losses.')],card('Our pick and the record','<div class="vz-pk">'+[['Our pick',+m[1],+m[2],1],['Through Week '+C.at.w,r.w,r.l]].map(([l,w,q,g])=>'<p><span>'+esc(l)+'</span><b>'+w+'–'+q+'</b></p><div class="'+(g?'g':'')+'" style="--c:'+hue(t)+'">'+'<i></i>'.repeat(w)+'<i class="l"></i>'.repeat(q)+'</div>').join('')+'</div>')));
     },
-    /* how the last pick turned out, at the foot of the next one */
+    /* how our picks have gone, at the foot of each new one: the last call, then the whole season */
     gotw(x,C,S){
-      if(!(x.wk>1)||x.y!==G.year&&!C.at?.old)return;const L=x.wk===2?[G.gotw?.s1]:[],o=L.concat((G.recaps||[]).flatMap(r=>r.stories||[])).find(z=>z&&z.k==='gotw'&&z.y===x.y&&z.wk===x.wk-1),k=o?.fx?.pick,g=o&&gameById(o.gid);if(!k||!g?.played)return;
-      const A=T(g.a),H=T(g.h),[id,a,h]=k,ok=id===g.w,W=T(g.w),e=Math.abs(a-g.as)+Math.abs(h-g.hs),pk=T(id),ls=Math.max(a,h)+'–'+Math.min(a,h),fs=Math.max(g.as,g.hs)+'–'+Math.min(g.as,g.hs);
-      const txt=!e?'We said '+dkThe(W)+', '+fs+'. That was the score, to the point.':ok?'We had '+dkThe(W)+' winning '+ls+'. '+vb(W,'It','They')+' won '+fs+'.':'We picked '+dkThe(pk)+', '+ls+'. '+dkThe(W,1)+' won '+fs+'.';
-      const mx=Math.max(a,h,g.as,g.hs,1),[ca,ch]=gwPair(A,H),row=(t,c,p,f)=>'<div class="t"><span>'+g2L(t)+'</span><div><p style="--w:'+F(p/mx*100)+'%;--c:'+c+'" class="g"><i></i><b>'+p+'</b><small>Our pick</small></p><p style="--w:'+F(f/mx*100)+'%;--c:'+c+'"><i></i><b>'+f+'</b><small>Final</small></p></div></div>';
-      S.at(-1).after(sec(!e?'We nailed the last one':ok?'We got the last one right':'We got the last one wrong',[txt],card('Week '+o.wk+': '+A.abbr+' at '+H.abbr,'<div class="vz-gp">'+row(A,ca,a,g.as)+row(H,ch,h,g.hs)+'</div>')));
+      if(!(x.wk>1)||x.y!==G.year&&!C.at?.old)return;const P=picksOfWire(x.y,x.wk),z=P.at(-1);if(!z)return;
+      const {A,H,g,a,h,ok}=z,W=T(z.win),pk=T(z.id),ls=Math.max(a,h)+'–'+Math.min(a,h),fs=Math.max(g.as,g.hs)+'–'+Math.min(g.as,g.hs),w=P.filter(q=>q.ok).length,l=P.length-w,U=qHash(x.y+'gp'+x.wk)>>>0,pick=L=>L[U%L.length],last=z.wk===x.wk-1?'last week':'in Week '+z.wk;
+      let run=0;for(let i=P.length-1;i>=0&&P[i].ok===ok;i--)run++;
+      const one=!z.e?'We said '+dkThe(W)+', '+fs+', '+last+'. That was the score, to the point.':ok?'We took '+dkThe(W)+' '+last+', '+ls+'. '+vb(W,'It','They')+' won '+fs+'.':'We took '+dkThe(pk)+' '+last+', '+ls+'. '+dkThe(W,1)+' won '+fs+'.',two=[],T1=[one];
+      if(P.length>1){
+        two.push(w===P.length?'We have not missed yet: '+nWord(w)+' for '+nWord(P.length)+' this season.':!w?'We have missed all '+nWord(l)+' this season.':run>2?(ok?'That is '+nWord(run)+' right in a row':'That is '+nWord(run)+' wrong in a row')+', and we are '+w+'–'+l+' this season.':'We are '+w+'–'+l+' on the season.');
+        const best=P.slice(0,-1).filter(q=>q.ok).sort((p,q)=>p.e-q.e)[0],bad=P.slice(0,-1).filter(q=>!q.ok).sort((p,q)=>q.sw-p.sw)[0],off=n=>n===1?'one point':nWord(n)+' points';
+        /* each of these is told once or twice a year, soon after it happened; the rest rotate */
+        const near=(q,...d)=>q&&d.includes(x.wk-q.wk),rc=L=>L.filter(q=>q.ok).length+'–'+L.filter(q=>!q.ok).length,hm=P.filter(q=>q.id===q.g.h),rd=P.filter(q=>q.id===q.g.a),same=P.slice(0,-1).filter(q=>q.id===z.id),avg=Math.round(P.reduce((n,q)=>n+q.e,0)/P.length/2);
+        const say=[near(best,2,3,7)&&best.e<=10&&('Our best call was Week '+best.wk+', when we had '+dkThe(best.A)+' at '+dkThe(best.H)+(best.e?' within '+off(best.e)+' of the final score.':' exactly right.')),near(bad,2,3,8)&&('The one we would like back is Week '+bad.wk+'. We had '+dkThe(T(bad.id))+' by '+nWord(bad.m)+', and '+dkThe(T(bad.win))+' won by '+nWord(bad.sw-bad.m)+'.')].filter(Boolean);
+        if(same.length)say.unshift('We have now picked '+dkThe(pk)+' '+(same.length===1?'twice':nWord(same.length+1)+' times')+' and gone '+rc([...same,z])+'.');
+        if(!say.length&&P.length>4)say.push(...[Math.min(hm.length,rd.length)>1&&'We are '+rc(hm)+' when we take the home team and '+rc(rd)+' when we take the visitors.','On average, we have missed each team’s score by '+plzW(avg,'point')+'.'].filter(Boolean));
+        if(say.length)two.push(say[U%say.length]);
+      }
+      const ly=G.gwR?.[x.y-1];if(ly&&(P.length<3||x.wk===8||x.wk===14)){const n=ly[0]+ly[1],p=w/P.length-ly[0]/n;two.push('We went '+ly[0]+'–'+ly[1]+' last season'+(P.length>5&&Math.abs(p)>.08?p>0?', so this is an improvement.':', so we have been better than this.':'.'));}
+      if(two.length)T1.push(two.join(' '));
+      const mx=Math.max(a,h,g.as,g.hs,1),[ca,ch]=LORE.pair(A,H),row=(t,c,p,f)=>'<div class="t"><span>'+g2L(t)+'</span><div><p style="--w:'+F(p/mx*100)+'%;--c:'+c+'" class="g"><i></i><b>'+p+'</b><small>Our pick</small></p><p style="--w:'+F(f/mx*100)+'%;--c:'+c+'"><i></i><b>'+f+'</b><small>Final</small></p></div></div>';
+      const ti=P.length===1?(ok?'One for one':'We got the first one wrong'):run>2?(ok?nWord(run)+' in a row for us':nWord(run)+' wrong in a row'):w===P.length?'Still perfect':!z.e?'We nailed the last one':pick(['How our picks are going','Our record: '+w+'–'+l,'Keeping score on ourselves']);
+      const grid=P.length<2?'':'<p class="vz-rc"><b>'+w+'–'+l+'</b><span>our picks this season</span></p><div class="vz-wk" role="img" aria-label="'+esc(P.map(q=>'Week '+q.wk+' '+(q.ok?'right':'wrong')).join(', '))+'">'+P.map(q=>'<span style="--c:'+(q.ok?'#22A565':'#DC4545')+'"><small>W'+q.wk+'</small>'+g2L(T(q.id))+'<b>'+(q.ok?'✓':'✗')+'</b></span>').join('')+'</div>';
+      S.at(-1).after(sec(cap1(ti),T1,card(P.length<2?'Week '+z.wk+': '+A.abbr+' at '+H.abbr:'Who we picked',grid+(grid?'<p class="vz-lt">Week '+z.wk+': '+esc(A.abbr+' at '+H.abbr)+'</p>':'')+'<div class="vz-gp">'+row(A,ca,a,g.as)+row(H,ch,h,g.hs)+'</div>')));
     },
     /* an old one-paragraph look back: what became of both clubs afterwards */
     anniversary(x,C,S){
@@ -23555,7 +23612,7 @@ const US=[[-124.7,48.4],[-122.8,49],[-95.2,49],[-94.6,48.7],[-89.6,48],[-88.4,48
     const d=document.createElement('template');d.innerHTML=html;const b=d.content.querySelector('.ar-body');if(!b)return html;const o=b.querySelector(':scope > .gq')||b,S=[...o.querySelectorAll(':scope > .sun-section')];if(!S.length)return html;
     const C=know(x);filler(x,C,S);DO[x.k]?.(x,C,S);return d.innerHTML;
   }
-  return {add,needSnap,move,atlas,odo,season,lines,track,scores,need,log,paper,know};
+  return {add,keepPicks,needSnap,move,atlas,odo,season,lines,track,scores,need,log,paper,know};
 })();
 function storySheet(s){
   const h=storySheet1(s),x=h&&s?wireIssueForTap(s.id,s.edition):null;if(!x)return h;
@@ -23841,7 +23898,7 @@ function glStrip(a){return '<div class="gl-strip">'+a.map(([v,k])=>glVal(typeof 
 function glTeam(id){const t=T(id);return '<span class="gl-team">'+badge(t,'sm')+pressEsc(t.abbr)+'</span>'}
 // Find the person behind a filed name, so a graphic that names him can show him.
 function glWho(name,tid,pos,id){
- if(id!=null){const p=anyP(id);if(p)return p;}
+ if(id!=null){const p=LORE.faced(id);if(p)return p;}
  const n=String(name||'').trim();if(!n)return null;
  const all=G.players.filter(p=>(!pos||p.pos===pos)&&fname(p)===n);
  const hit=all.length?all:G.players.filter(p=>(!pos||p.pos===pos)&&p.l===n&&p.tid===tid);
@@ -26028,7 +26085,7 @@ function kickoff(){
   G.teams.forEach(t=>{if(t.id!==G.user)aiManage(t.id);t.w=t.l=t.pf=t.pa=0;});
   G.players.forEach(p=>{p.s=blankStats();delete p.stm;});
   rememberTradePickNumbers();  // old Final Roster saves still retain the locked draft board
-  G.sched=G.nextSched||makeSchedule();delete G.nextSched;delete G.boxGone;G.recaps=[];G.prevPower=null;G.week=0;G.phase='regular';G.po=null;G.champ=G.runnerUp=null;G.draft=null;G.lastGame=null;G.offNews=[];G.offQuick=[];G.wkEv=[];G.wkEvW=G.year+'|0';
+  try{VZ.keepPicks();}catch(e){softErr('keepPicks',e);}G.sched=G.nextSched||makeSchedule();delete G.nextSched;delete G.boxGone;G.recaps=[];G.prevPower=null;G.week=0;G.phase='regular';G.po=null;G.champ=G.runnerUp=null;G.draft=null;G.lastGame=null;G.offNews=[];G.offQuick=[];G.wkEv=[];G.wkEvW=G.year+'|0';
   addNews(`The ${G.year} season is underway.`);
   try{cached(()=>relTick('kick'));}catch(e){softErr('relTick',e);}
 }
@@ -33983,7 +34040,7 @@ function g2Art(x,v){
     case'h2h':return F.h2h?.length?gotwBlock({...x,fx:{...F,h2h:F.h2h.slice(-3)}},'h2h'):gotwSetupTape(x,F,A,H);
     case'yr':return g2Table(cn(T(v.t))+', last year and now',['Last year','This year'],[['Record',v.y[0],v.n[0]],['Points a game',v.y[1],v.n[1]],['Allowed a game',v.y[2],v.n[2]]]);
     case'swap':return g2C('The change',duo('<div class="off">'+g2Face(v.a,v.t,'big')+'<b>'+e(anyP(v.a)?.l||'')+'</b><small>Out</small></div>','<div>'+g2Face(v.b,v.t,'big')+'<b>'+e(anyP(v.b)?.l||'')+'</b><small>Starting</small></div>'));
-    case'who':{const p=anyP(v.id);return p?g2C('New this year','<div class="g2-wh" style="--c:'+gxInk(gwCol(T(v.t)))+'">'+g2Face(v.id,v.t,'big')+'<div><b>'+e(fname(p))+'</b><small>'+cap1(posW(p.pos))+', '+e(cn(T(v.t)))+'</small></div>'+g2L(T(v.t))+'</div>'):'';}
+    case'who':{const p=LORE.faced(v.id);return p?g2C('New this year','<div class="g2-wh" style="--c:'+gxInk(gwCol(T(v.t)))+'">'+g2Face(v.id,v.t,'big')+'<div><b>'+e(fname(p))+'</b><small>'+cap1(posW(p.pos))+', '+e(cn(T(v.t)))+'</small></div>'+g2L(T(v.t))+'</div>'):'';}
     case'duo':return g2C('Man to man',duo(...[v.a,v.b].map(([id,t])=>{const p=anyP(id);return p?'<div>'+g2Face(id,t,'big')+'<b>'+e(fname(p))+'</b><small>'+cap1(posW(p.pos))+', '+g2A(T(t))+'</small></div>':'<div>'+g2L(T(t))+'</div>';})));
     case'qbs':{const L=v.a.length>2&&v.h.length>2?['Our rating','Completions','Yards a throw','Touchdowns','Interceptions']:['Our rating'],num=s=>parseFloat(s),hd=(q,t)=>{const p=anyP(q[0]);return '<div>'+g2Face(q[0],t.id,'big')+'<b>'+e(p?p.l:'')+'</b></div>';};
       return g2C('Side by side','<div class="g2-duo">'+hd(v.a,A)+hd(v.h,H)+'</div><div class="g2-qb">'+L.map((l,i)=>{const a=v.a[i+1],b=v.h[i+1],d=(num(a)-num(b))*(i===4?-1:1);return '<div><b class="'+(d>0?'w':'')+'">'+a+'</b><span>'+l+'</span><b class="'+(d<0?'w':'')+'">'+b+'</b></div>';}).join('')+'</div>');}
@@ -34143,7 +34200,7 @@ function axLadder(p,x){
   const club=a=>G.teams.find(t=>t.abbr===a),[n0,t0,y0,v0,,id0]=L[0],A=club(t0),q0=glWho(n0,A?.id,null,i0(id0,n0));
   function i0(id,n){return id??(n===fname(p)?p.id:null);}
   const hero='<button type="button" data-act="player" data-v="'+p.id+'" class="gx-hero" style="--tc:'+(A?fxCol(A):'var(--accent)')+'">'+glFace(q0||p,A?.id,'big')+'<span><small>'+pressEsc(LAB[k]||k)+'</small><b>'+pressEsc(n0)+'</b><strong>'+v0+'</strong></span></button>';
-  return axCard('Single-game record','',hero+L.slice(1).map(([n,t,y,v,w,id],i)=>{const c=club(t),q=glWho(n,c?.id,null,i0(id,n)),link=q&&anyP(q.id),tag=link?'button':'div';
+  return axCard('Single-game record','',hero+L.slice(1).map(([n,t,y,v,w,id],i)=>{const c=club(t),q=glWho(n,c?.id,null,i0(id,n)),link=q&&LORE.opens(q.id),tag=link?'button':'div';
     return '<'+tag+(link?' type="button" data-act="player" data-v="'+q.id+'"':'')+' class="gx-pay" style="--tc:'+(c?fxCol(c):'var(--muted)')+'">'+glFace(q,c?.id)+'<span><b>'+pressEsc(n)+' <em>'+pressEsc(t)+' ’'+String(y).slice(2)+'</em></b><i style="width:'+(v/mx*100).toFixed(0)+'%"></i></span><strong>'+v+'</strong></'+tag+'>';}).join(''),'glance','--tc:'+(A?fxCol(A):'var(--accent)'));
 }
 
@@ -35827,7 +35884,7 @@ function lineupRows(tid,pos,row){
 }
 function rosterCard(tid,key){
   if(UI[key]!=='All'&&UI[key]!=='Picks'&&!POS_ORDER.includes(UI[key]))UI[key]='All';   /* Gridiron coins show in the header, not as a roster filter */
-  if(UI[key]==='Picks'){const pk=picksOf(tid);return `<div class="card">${chips(key,true,true)}<div class="list">${pk.map(x=>`<div class="row" style="grid-template-columns:30px minmax(0,1fr)">${badge(T(x.orig),'sm')}<div style="min-width:0"><div class="nm">${x.y} Round ${x.rd}</div><div class="meta">${x.orig!==x.own?'Via '+cn(T(x.orig))+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</div></div></div>`).join('')||'<div class="empty">No draft picks.</div>'}</div></div>`;}
+  if(UI[key]==='Picks'){const pk=picksOf(tid);return `<div class="card">${chips(key,true,true)}<div class="list">${pk.map(x=>`<div class="row" style="grid-template-columns:30px minmax(0,1fr)"><span class="pkb">R${x.rd}</span><div style="min-width:0"><div class="nm">${x.y} Round ${x.rd}</div><div class="meta">${x.orig!==x.own?'Via '+cn(T(x.orig))+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</div></div></div>`).join('')||'<div class="empty">No draft picks.</div>'}</div></div>`;}
   const content=lineupRows(tid,UI[key],(p,isStarter)=>playerRow(p,{meta:(isStarter?' · Starter':'')+(p.req?'<br><b class="loss">Wants out</b>':'')}));
   return `<div class="card">${chips(key,true,true)}<div class="list roster-player-list">${content}</div></div>`;
 }
@@ -35871,8 +35928,8 @@ function recordBook(){
     const L=sc==='career'?careerBoard(k):(G.rec[sc][k]||[]);
     if(!L.length)return `<div class="recrow"><div class="eyebrow">${l}</div><div class="muted" style="font-size:14px;margin-top:4px">No record set yet.</div></div>`;
     return `<div class="recrow"><div class="eyebrow">${l}</div>${L.map((e,i)=>{
-      const live=pm.get(e.pid),pp=live||{id:e.pid,tid:null,pos:e.pos,age:e.age||32},tid=G.teams.find(t=>t.abbr===e.t)?.id;
-      return `<button class="rechold${mine(e)?' mine-r':''}" ${live?`data-act="player" data-v="${e.pid}"`:'disabled'}><span class="rec-rk">${i+1}</span>${ph(historyUniform(pp,tid,e.pos))}<div style="min-width:0;flex:1"><div class="nm">${e.n}</div><div class="meta">${e.pos} · ${where(e)}</div></div><span class="recv">${e.v.toLocaleString()}</span></button>`;}).join('')}</div>`;}).join('');
+      const live=pm.get(e.pid),opens=live||LORE.opens(e.pid),pp=live||LORE.faced(e.pid)||{id:e.pid,tid:null,pos:e.pos,age:e.age||32},tid=G.teams.find(t=>t.abbr===e.t)?.id;
+      return `<button class="rechold${mine(e)?' mine-r':''}" ${opens?`data-act="player" data-v="${e.pid}"`:'disabled'}><span class="rec-rk">${i+1}</span>${ph(historyUniform(pp,tid,e.pos))}<div style="min-width:0;flex:1"><div class="nm">${e.n}</div><div class="meta">${e.pos} · ${where(e)}</div></div><span class="recv">${e.v.toLocaleString()}</span></button>`;}).join('')}</div>`;}).join('');
   return `<div class="card">
     <div class="seg">${[['game','Game'],['season','Season'],['career','Career']].map(([k,l])=>`<button class="${sc===k?'on':''}" data-act="recScope" data-v="${k}">${l}</button>`).join('')}</div>${statTabs('recTab')}${cards}</div>`;
 }
@@ -35949,7 +36006,7 @@ function renderLeague(){
 /* ---------- trade ---------- */
 
 function pickRow(pk,side){const on=(UI.trade[side+'P']||[]).includes(pk.id);
-  return `<button class="row prow ${on?'on':''}" data-act="tglp" data-k="${side}" data-v="${pk.id}"><span class="sel">${on?'✓':''}</span>${badge(T(pk.orig),'sm')}<div style="min-width:0"><div class="nm">${pk.y} Round ${pk.rd}</div><div class="meta">${pk.orig!==pk.own?'Via '+T(pk.orig).city+' · ':''}${/^No/.test(pickProj(pk))?'Pick '+pickProj(pk):'Projected '+pickProj(pk).toLowerCase()+' pick'}</div></div><span></span></button>`;}
+  return `<button class="row prow ${on?'on':''}" data-act="tglp" data-k="${side}" data-v="${pk.id}"><span class="sel">${on?'✓':''}</span><span class="pkb">R${pk.rd}</span><div style="min-width:0"><div class="nm">${pk.y} Round ${pk.rd}</div><div class="meta">${pk.orig!==pk.own?'Via '+T(pk.orig).city+' · ':''}${/^No/.test(pickProj(pk))?'Pick '+pickProj(pk):'Projected '+pickProj(pk).toLowerCase()+' pick'}</div></div><span></span></button>`;}
 function renderTrade(){
   const tv=['make','block','tx'].includes(UI.tview)?UI.tview:'make';
   const seg=`<div class="seg">${[['make','Make a trade'],['block','Trade block'],['tx','Transactions']].map(([k,l])=>`<button class="${tv===k?'on':''}" data-act="tview" data-v="${k}">${l}</button>`).join('')}</div>`;
@@ -36046,12 +36103,12 @@ function renderHistory(){
   if(hv==='records')return b+recordBook();
   if(hv==='awards'){
     const av=['covers','bowls'].includes(UI.awView)?UI.awView:'honors',ak=AWARD_SHORT[UI.awK]?UI.awK:'mvp';
-    const covs=Object.keys(G.cover||{}).filter(y=>G.cover[y].seen||+y<G.year||G.phase!=='regular'||G.week>0).sort((a,b)=>b-a);
+    const CB=coverBook(),covs=Object.keys(CB).filter(y=>CB[y].seen||+y<G.year||G.phase!=='regular'||G.week>0).sort((a,b)=>b-a);
     const yrs=Object.keys(G.awards||{}).filter(y=>G.awards[y].revealed).sort((a,b)=>b-a),pm=new Map(G.players.map(p=>[p.id,p]));
     const top=`<div class="seg">${[['honors','Honors'],['covers','Covers'],['bowls','Bowls']].map(([k,l])=>`<button class="${av===k?'on':''}" data-act="awView" data-v="${k}">${l}</button>`).join('')}</div>`;
     if(av==='bowls')return b+top+bowlList();
     if(av==='covers'){
-      return b+top+(covs.length?`<div class="covlist">${covs.map(y=>{const c=G.cover[y],p=pm.get(c.pid);return `<button class="card covmini" data-act="coverYear" data-v="${y}">${ph(historyUniform(p||covFP(c),c.tid,c.pos,c.editionNumber),'sm')}<div style="min-width:0"><div class="eyebrow">Gridiron ${String((+y)%100).padStart(2,'0')} cover athlete</div><div class="nm">${c.n}<small> · ${c.pos}</small></div></div>${badge(T(c.tid),'sm')}</button>`;}).join('')}</div>`:'<div class="card"><div class="empty">The first cover athlete is named before Week 1.</div></div>');}
+      return b+top+(covs.length?`<div class="covlist">${covs.map(y=>{const c=CB[y],p=pm.get(c.pid);return `<button class="card covmini" data-act="coverYear" data-v="${y}">${ph(historyUniform(p||covFP(c),c.tid,c.pos,c.editionNumber),'sm')}<div style="min-width:0"><div class="eyebrow">Gridiron ${String((+y)%100).padStart(2,'0')} cover athlete${c.n2?'s':''}</div><div class="nm">${c.n}${c.n2?' and '+c.n2:''}<small> · ${c.pos}</small></div></div>${badge(T(c.tid),'sm')}</button>`;}).join('')}</div>`:'<div class="card"><div class="empty">The first cover athlete is named before Week 1.</div></div>');}
     const inHof=id=>(G.hof||[]).some(h=>h.p.id===id&&h.unv);
     const rows=yrs.map(y=>{const a=G.awards[y].list.find(x=>x.k===ak);if(!a)return '';const c=a.c.find(x=>x.pid===a.win);if(!c)return '';const p=pm.get(c.pid);
       const t=T(c.tid),nm=(AWARD_DEFS.find(d=>d[0]===ak)||[])[1]||'';
@@ -37146,7 +37203,11 @@ const jukebox=(()=>{
   document.addEventListener('input',e=>{if(e.target.id==='jkPos'){drag=true;paint();}else if(e.target.id==='jkVol')level(e.target.value/100);});
   document.addEventListener('change',e=>{if(e.target.id!=='jkPos')return;drag=false;const p=e.target.value/1000*len();hush(.05);at=p;tick();});
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){tick();away=!!ctx;seen9=-1;good9=0;if(loading){loading=0;runs++;}if(ahead&&!ahead.ok)ahead=null;if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{});return;}
+    if(document.hidden){tick();away=!!ctx;seen9=-1;good9=0;if(loading){loading=0;runs++;}if(ahead&&!ahead.ok)ahead=null;if(ctx&&ctx.state==='running'){const k=ctx,c=k.currentTime;
+      /* a phone that is frozen mid-note keeps repeating its last few milliseconds, which is a buzz: fade to nothing, then stop */
+      try{out.gain.cancelScheduledValues(c);out.gain.setValueAtTime(out.gain.value,c);out.gain.linearRampToValueAtTime(0,c+.02);}catch(e){}
+      setTimeout(()=>{if(document.hidden&&k===ctx)k.suspend().catch(()=>{});},90);}return;}
+    if(ctx){try{out.gain.cancelScheduledValues(ctx.currentTime);out.gain.setTargetAtTime(loud(vol),ctx.currentTime,.05);}catch(e){}}
     if(ctx&&!rest&&ctx.state!=='running')ctx.resume().catch(()=>{});spin();tick();});
   setInterval(tick,400);
   return {html,tick,get now(){return {track:song()[0],at:spot(),playing:!!src,paused,vol,live:wasLive,state:ctx?.state,loading,failed}}};
@@ -37864,7 +37925,7 @@ const stadium=(()=>{
   const old=ctx;try{stop()}catch{}active.clear();talk=show=trk=null;ringing=0;cheers=surge=bed=bus=noise=null;
   ctx=null;away=false;saidAt=idleAt=-20;said.clear();seen.clear();tail=null;lastClock=0;scene=null;
   if(session&&session.hi){session.held=1}
-  old.onstatechange=null;try{old.close().catch(()=>{})}catch{}
+  old.onstatechange=null;const shut=()=>{try{old.close().catch(()=>{})}catch{}};if(document.hidden)setTimeout(shut,110);else shut();   /* time for the fade to reach the speaker, or the cut is heard as a buzz */
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ctx)renew()},true);
  for(const e of ['touchend','click'])document.addEventListener(e,e=>{
@@ -50928,8 +50989,31 @@ function runSpotlight(){
 }
 
 /* ---------- cover athlete ---------- */
+/* Every edition before the league was yours. The men are in the league's own books, so each reason is read from the season he had. */
+const COVERS_PAST=[[2001,'Eddy Georges','NAS'],[2002,'','MIN','QB'],[2003,'Marcus Falkner','LAC'],[2004,'','ATL','QB'],[2005,'Raymond Lewiston','BAL'],[2006,'Donnell McNally','PHI'],[2007,'Shane Alexandre','SEA'],[2008,'Vaughn Younger','NAS'],[2009,'Bret Lefebvre','GBL'],[2010,'Tavita Palamo','PIT','','Leroy Fitzhugh'],[2011,'Drew Breslin','NOL'],[2012,'','CLE','RB'],[2013,'Calloway Jonson','DET'],[2014,'Barrett Sandoval','DET','','Anders Pedersen'],[2015,'Rashad Shermer','SEA'],[2016,'Odin Beckett','NYE'],[2017,'Rock Gronowski','BOS'],[2018,'Tim Grady','BOS'],[2019,'Antoine Brower','PIT'],[2020,'Patton Mahoney','KCT'],[2021,'Lamont Jacoby','BAL'],[2022,'Tim Grady','TBC','','Patton Mahoney'],[2023,'Cooper Kopp','LAC'],[2024,'Josiah Alden','BUF'],[2025,'Colin McCafferty','SFF'],[2026,'Sekou Barclay','PHI']];
+let COVB=null;
+function coversPast(){
+  if(!G?.hx||typeof PAST==='undefined')return {};if(COVB&&COVB.G9===G&&COVB.s===G.hx.s)return COVB.o;
+  const o={};
+  try{const H=hxPlay(),W=n=>n<10?nWord(n):n.toLocaleString('en-US'),sl=(p,y)=>{const z=p.s[y];return z&&z[z.t];},vol=(p,s)=>s?(s.pY||0)+(s.rY||0)+(s.cY||0)+(s.tk||0):0;
+    const did=(p,s,y)=>{const z=k=>s[k]||0,td=(n,w='touchdown')=>n?' and '+plzW(n,w):'';return {QB:()=>'threw for '+W(z('pY'))+' yards'+td(z('pT')),RB:()=>'ran for '+W(z('rY'))+' yards'+td(z('rT')),WR:()=>'had '+W(z('cY'))+' receiving yards'+td(z('cT')),TE:()=>'had '+W(z('cY'))+' receiving yards'+td(z('cT'))}[p.pos]?.()||(p.pos==='LB'?'made '+W(z('tk'))+' tackles':z('dI')>1?'had '+W(z('dI'))+' interceptions':'made '+W(z('tk'))+' tackles')+(p.pos==='LB'&&z('dI')>1?' and had '+W(z('dI'))+' interceptions':'');};
+    for(const [y,nm,ab,pos,nm2] of COVERS_PAST){
+      if(y<=G.hx.y0+1||y>G.hx.y1)continue;const t=G.teams.find(t=>t.abbr===ab),old=y===2014;if(!t)continue;
+      const L=H.P.filter(p=>nm?p.n===nm:p.pos===pos&&p.s[y-1]?.t===t.id),p=L.sort((a,b)=>vol(b,sl(b,y-1))-vol(a,sl(a,y-1)))[0];if(!p)continue;
+      const by=old?Object.keys(p.s).map(Number).filter(k=>p.s[k].t===t.id).sort((a,b)=>vol(p,sl(p,b))-vol(p,sl(p,a)))[0]:y-1,s=sl(p,by);if(!s||p.s[by].t!==t.id)continue;
+      const R=PAST.seasons(t.id).find(r=>r.y===by),aw=(G.awards?.[by]?.list||[]).filter(a=>a.win===p.id).map(a=>({mvp:'MVP',opoy:'Offensive Player of the Year',dpoy:'Defensive Player of the Year'})[a.k]).filter(Boolean),p2=nm2&&H.P.find(q=>q.n===nm2),nx=p.s[y],n1=nx&&sl(p,y),J=[];
+      if(old)J.push('It was the 25th anniversary edition, so the cover went to a legend. '+p.n+' '+did(p,s,by)+' for '+dkThe(t)+' in '+by+'.');
+      else J.push(p.n+' '+did(p,s,by)+' in '+by+(aw.length?' and was named '+andList(aw):'')+'.',R?.ch?dkThe(t,1)+' won the '+CUP+'.':R?.t?dkThe(t,1)+' made it to the '+CUP+'.':'');
+      if(p2){const f=R?.fin,z2=p2.s[by]?.t,met=f&&(f.a===z2||f.h===z2)&&z2!=null;J.push('He shared the cover with '+p2.n+(old?', who '+did(p2,sl(p2,y-1),y-1)+' the season before.':met?', the '+cn(T(z2))+' '+posW(p2.pos)+' he beat in that game.':', the '+cn(T(z2))+' '+posW(p2.pos)+'.'));}
+      if(!old&&nx&&nx.t!==t.id)J.push('He was playing for '+dkThe(T(nx.t))+' by the time the season started.');
+      else if(!old&&n1&&n1.gp>0&&n1.gp<=8)J.push('He played only '+plzW(n1.gp,'game')+' the year the cover came out.');
+      o[y]={pid:p.id,tid:t.id,age:old?28:y-p.b,n:p.n,n2:p2?p2.n:'',pos:p.pos,why:J.filter(Boolean).join(' '),seen:true,past:1,ls:awardLine(p,s),ly:by};
+    }}catch(e){softErr('coversPast',e);}
+  COVB={G9:G,s:G.hx.s,o};return o;
+}
+const coverBook=()=>({...coversPast(),...(G.cover||{})});
 /* a retired cover athlete is no longer in the league: draw him from the Hall of Fame entry, or rebuild the face from his id (faces are seeded by id) in his cover-year team colors */
-function covFP(c){const hf=((G.hof||[]).find(h=>h.p&&h.p.id===c.pid)||{}).p;return hf||{id:c.pid,tid:c.tid,pos:c.pos,age:c.age||28};}
+function covFP(c){const hf=((G.hof||[]).find(h=>h.p&&h.p.id===c.pid)||{}).p;return hf||c.past&&LORE.faced(c.pid)||{id:c.pid,tid:c.tid,pos:c.pos,age:c.age||28};}
 function pickCover(){
   G.cover=G.cover||{};if(G.cover[G.year])return G.cover[G.year];
   const A=G.awards&&G.awards[G.year-1],win=k=>A&&A.revealed&&A.list.find(a=>a.k===k)?.win;
@@ -51025,7 +51109,7 @@ function coverHTML(c,yr){
  const [pose,fit]=spec;
  const {f,deep,dark,top:fieldTop,base,primary}=coverClubField(t);
  const paper='#fff7eb', bright=coverInk(f,paper,lumOf(f)>.45?.1:.40);
- const saved=G.players.find(x=>x.id===c.pid)||G.hof?.find(h=>h.p?.id===c.pid)?.p;
+ const saved=G.players.find(x=>x.id===c.pid)||covFP(c);
  const number=Number.isInteger(c.editionNumber)&&c.editionNumber>0?c.editionNumber:null;
  const athlete=!number&&saved?.tid===t.id?saved:{...saved,id:c.pid,tid:t.id,pos:c.pos,age:c.age||28,champPortrait:true,jn:number??(saved?.jnT===t.id?saved.jn:undefined)};
  const parts=String(c.n).toUpperCase().trim().split(/\s+/),first=parts.shift(),last=parts.join(' ')||first;
@@ -51067,12 +51151,12 @@ function coverHTML(c,yr){
 
 function renderCover(){
   const el=$('cov');if(!el)return;
-  if(!UI.coverOpen||!G||!G.cover||!G.cover[UI.coverYear||G.year]){el.hidden=true;el.innerHTML='';return;}
+  if(!UI.coverOpen||!G||!coverBook()[UI.coverYear||G.year]){el.hidden=true;el.innerHTML='';return;}
   if(!el.hidden)return;
-  const yr=UI.coverYear||G.year,c=G.cover[yr],t=T(c.tid),p=G.players.find(x=>x.id===c.pid);
+  const yr=UI.coverYear||G.year,c=coverBook()[yr],t=T(c.tid),p=G.players.find(x=>x.id===c.pid);
   el.hidden=false;document.body.style.overflow='hidden';
   const p0=p||(((G.hof||[]).find(h=>h.p&&h.p.id===c.pid)||{}).p),fp=historyUniform(p0||covFP(c),c.tid,c.pos,c.editionNumber),ls=c.ls||(()=>{const h=p0&&(p0.hist||[]).find(h=>h.y===yr-1);return h&&h.s?awardLine(p0,h.s):'';})();
-  const card=`<${p?'button':'div'} class="cov-card" ${p?`data-act="player" data-v="${p.id}"`:''} style="--tc:${t.color}"><span class="cov-cf">${faceSVG(fp)}</span><span class="cov-cb"><small>${c.pos} · ${cn(t)}</small><b>${c.n}</b>${ls?`<em style="white-space:normal">${yr-1}: ${ls}</em>`:''}</span>${c.ovr?`<span class="cov-co"><b class="${ovrCls(c.ovr)}">${c.ovr}</b><small>OVR</small></span>`:''}</${p?'button':'div'}>`;
+  const card=`<${p?'button':'div'} class="cov-card" ${p?`data-act="player" data-v="${p.id}"`:''} style="--tc:${t.color}"><span class="cov-cf">${faceSVG(fp)}</span><span class="cov-cb"><small>${c.pos} · ${cn(t)}</small><b>${c.n}</b>${ls?`<em style="white-space:normal">${c.ly||yr-1}: ${ls}</em>`:''}</span>${c.ovr?`<span class="cov-co"><b class="${ovrCls(c.ovr)}">${c.ovr}</b><small>OVR</small></span>`:''}</${p?'button':'div'}>`;
   el.innerHTML=`<div class="cov-in">${coverHTML(c,yr)}${card}
     <div class="cov-why"><div class="eyebrow">Why he made the cover</div><p>${c.why}</p></div>
     <button class="btn primary cov-btn" data-act="coverClose">Close</button></div>`;
