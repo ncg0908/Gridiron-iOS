@@ -10726,7 +10726,7 @@ function repChartHTML(g){let H=(g.repH||[]).map(h=>({y:h.y,v:h.v}));if(!H.length
     <polygon class="rpc-f" points="${area}"/><polyline class="rpc-l" points="${line}"/>
     ${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i===n-1?4.5:3}" style="fill:var(--${repCls(H[i].v)})"/>`).join('')}${yl}${xl}</svg></div>`;}
 function skButton(g){
-  return `<div class="btns"><button class="btn primary sk-btn" data-act="skills">Skill points <span class="sk-badge">${skStar()}${skUnspent(g)}</span></button></div>`;}
+  return UI.live||G.jobs?'':`<div class="btns"><button class="btn primary sk-btn" data-act="skills">Skill points <span class="sk-badge">${skStar()}${skUnspent(g)}</span></button></div>`;}
 function skStar(){return '<svg viewBox="0 0 22 24" aria-hidden="true"><path d="M11 1L21 6.5V17.5L11 23 1 17.5V6.5Z" fill="#2167cb" stroke="#80d4ff" stroke-width="1.6"/><path d="M11 4.6L13 9 18 9.7 14.4 13.1 15.3 18 11 15.6 6.7 18 7.6 13.1 4 9.7 9 9Z" fill="#fff"/></svg>';}
 function skGlyph(k){
   const paths={
@@ -23659,9 +23659,8 @@ function coachFixtureSeries(games,watched,playoff,record,finish){
           finish(){return cached(()=>raw.finish(),1);}};
         i++;
         coachAttach(game,driver,()=>{
-          record(game);
-          onward();
-          coachCareer=null;
+          try{record(game);onward();}
+          finally{coachCareer=null;}
           saveSoon();
         });
         return;
@@ -35263,6 +35262,7 @@ function playerSheet(s){
   const prospect=prosNow().includes(p);
   let act='';
   if(UI.live)act='<p class="muted" style="margin:0;font-size:13px">Close the game viewer to manage your roster.</p>';
+  else if(own&&G.jobs)act='<p class="muted" style="margin:0;font-size:13px">Choose a job offer first. Then you can manage a roster.</p>';
   else if(own&&p.yrs>0){
     act=s.confirm?`<div class="card ask-in" style="background:var(--surface2)"><b>Release ${fname(p)}?</b><p class="muted" style="margin:6px 0 0;font-size:14px">${(()=>{const d=deadSched(p),now=d.length&&d[0].y===G.year?d[0].amt:0,later=r2(d.slice(1).reduce((t,x)=>t+x.amt,0));
       if(G.phase==='done'&&p.yrs===1)return 'His contract is expiring. Releasing him now saves no cap room next season.';
@@ -35354,7 +35354,7 @@ function gameSheet(s){
       <div class="gx-res">${cn(W)} ${vb(W,'wins','win')} by ${Math.abs(g.hs-g.as)}${g.sgm?' · <b>Scorigami</b>':''}</div></div>
     <div class="seg">${[['box','Summary'],['team','Teams'],['stats','Players']].map(([k,l])=>`<button class="${gt===k?'on':''}" data-act="gameTab" data-v="${k}">${l}</button>`).join('')}</div>
     <div class="pgm-body ${gt}"><div class="pgm-in">${body}</div></div>
-    ${canReplay(g)?`<button class="btn primary" data-act="replay" data-v="${g.id}">Watch the replay</button>`:''}`;
+    ${canReplay(g)&&!UI.live?`<button class="btn primary" data-act="replay" data-v="${g.id}">Watch the replay</button>`:''}`;
 }
 function franchiseSheet(s){
   const t=T(s.id),a=teamAllTime(t),gp=a.w+a.l,H=vHist(t).slice().reverse(),tp=teamPop(t);
@@ -35460,7 +35460,7 @@ function teamSheet(s){
   const t=T(s.id),tt=s.tt||'team';
   const head=`<div style="display:flex;gap:12px;align-items:center">${badge(t,'lg')}<div><div class="eyebrow">${divName(t)} · ${['regular','playoffs','done'].includes(G.phase)?'':(G.year-1)+' record: '}${t.w}–${t.l}</div><h2>${t.city} ${t.name}</h2></div></div>
     <div class="seg">${[['team','Team'],['sched','Schedule']].map(([k,l])=>`<button class="${tt===k?'on':''}" data-act="teamTab" data-v="${k}">${l}</button>`).join('')}</div>`;
-  const foot=G.user<0?'':`${t.id!==G.user&&tradeOpen()&&!G.jobs?`<button class="btn primary" data-act="tradeWith" data-v="${t.id}">Open trade talks</button>`:''}
+  const foot=G.user<0?'':`${t.id!==G.user&&tradeOpen()&&!G.jobs&&!UI.live?`<button class="btn primary" data-act="tradeWith" data-v="${t.id}">Open trade talks</button>`:''}
     <button class="btn" data-act="franchise" data-v="${t.id}">Franchise history</button>`;
   if(tt==='sched')return head+`<div class="card">${teamScheduleHTML(t.id)}</div>`+foot;
   return head+teamOverview(t.id,true)+gmCard(t.id)+rosterCard(t.id,'teamPos')+foot;
@@ -36822,14 +36822,6 @@ function openLive(gid,freshBroadcast=false){
   if(g.neutral)try{document.fonts.load('800 20px "Saira Condensed"','A');}catch(e){}
   if(fly)beginFlyover(UI.live,0);
   if(document.hidden)liveFreeze(UI.live);
-}
-/* Highlights in a game that is still being played: the rest is played out first (the coach's calls go to the staff), then only the
-   big moments from here on are shown. A play already under way finishes. */
-function liveFinishFor(L){
-  const g=liveGame(),waiting=!!g.plays[L.idx]?.coachPending;
-  coachDrain();L.plan=null;L.warmSet=null;L.held=0;if(L.tab==='coach')L.tab='pbp';
-  FV.ahead=null;FV.clap=null;FV.mv=null;
-  if(waiting){L.ph=null;FV.scene=null;FV.key='';}
 }
 function skipLive(){stadium.stop();
   const L=UI.live,g=liveGame();
@@ -50380,7 +50372,7 @@ function handleNavigationAction(a,v,k,el,id){
 /* Action handlers return true for the normal redraw/save, or return early
    when a handler already owns the transition. Unknown taps retain the legacy redraw. */
 const COACH_LIVE_ACTIONS=new Set(['liveDrive','liveShowSkip','liveSpeed','liveReplay','livePause','liveSound','liveSkip','liveClose','liveTab','liveTeam',
-  'coachAuto','coachCall','liveCoachAuto','liveCoachCall','player','team','gameTab','boxTeam','ptab','close','noop','book','bkTab','bkSide','asgSide','txOpen']);
+  'coachAuto','coachCall','liveCoachAuto','liveCoachCall','player','team','game','gm','franchise','story','teamTab','chip','gameTab','boxTeam','ptab','close','noop','book','bkTab','bkSide','asgSide','txOpen']);
 const ACTION_ROUTES=new Map();
 function registerActionGroup(handler,keys){
   for(const key of keys.split(' ')){
