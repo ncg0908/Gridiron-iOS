@@ -3233,6 +3233,7 @@ button,.row,.btn{touch-action:manipulation}
 .plab.bust::after{background:linear-gradient(270deg,#FF5A48,#FF2A18 45%,transparent 75%);box-shadow:5px 0 13px 1px rgba(255,50,30,.85);animation-delay:.55s}
 @keyframes bustsi{0%,50%,100%{opacity:0}12%,30%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.plab.gem>u::before{animation:none}.plab.gem i{animation:none;transform:scale(.8)}.plab.bust::before,.plab.bust::after{animation:none}}
+.pf-tags{display:flex;align-items:center;gap:7px;margin-top:6px}
 .dn-tags{display:flex;align-items:center;gap:9px;padding-top:2px}
 .fx-pkc .plab{font-size:9.5px;padding:2px 8px}
 .os-bids,.os-comp{font:600 13px var(--body);font-variant-numeric:tabular-nums}
@@ -3434,9 +3435,13 @@ button,.row,.btn{touch-action:manipulation}
 .sp-sub{margin:8px 0 0;max-width:300px;font-size:14px;line-height:1.35;opacity:.9;animation:chup .5s .45s both}
 .sp-ww{flex:1 1 0;min-height:160px;width:100%;display:flex;align-items:center;justify-content:center;margin-top:10px;animation:chpop .7s .3s cubic-bezier(.2,1.3,.4,1) both}
 .sp-wi{position:relative;height:100%;max-height:340px;aspect-ratio:1;max-width:100%}
-.sp-w{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 30px rgba(0,0,0,.55)) drop-shadow(0 0 26px rgba(255,226,122,.22))}
-.sp-rot{transform-box:view-box;transform-origin:50% 50%}
-.sp-ptr{position:absolute;left:50%;top:-6px;z-index:2;width:30px;height:38px;margin-left:-15px;background:linear-gradient(180deg,#FFF0B0,#E3A91C);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.sp-w{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.sp-wi::before,.sp-wi::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 26px rgba(255,255,255,.14)}
+.sp-wi::after{box-shadow:0 0 34px 6px rgba(255,255,255,.65);opacity:0;z-index:-1}
+.sp .ch-rays{left:0;top:0;width:100%;height:100%;margin:0;animation:none;background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,230,150,.16) 0deg 7deg,transparent 7deg 18deg);mask-image:radial-gradient(circle 155vmax at 50% 38%,#000 0%,transparent 55%);-webkit-mask-image:radial-gradient(circle 155vmax at 50% 38%,#000 0%,transparent 55%)}
+.sp-rot{position:absolute;inset:0;will-change:transform}
+.sp-hub{will-change:transform}
+.sp-ptr{position:absolute;left:50%;top:-6px;z-index:2;width:30px;height:38px;margin-left:-15px;background:linear-gradient(180deg,#FFF0B0,#E3A91C);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;will-change:transform}
 .sp.going .sp-ptr{animation:sptick .12s ease-in-out infinite alternate}
 @keyframes sptick{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 .sp-res{display:none;flex-direction:column;align-items:center;gap:2px;margin-top:10px}
@@ -3445,15 +3450,15 @@ button,.row,.btn{touch-action:manipulation}
 .sp-res small{margin-top:4px;font-size:13px;opacity:.85}
 .sp.landed .sp-sub{display:none}
 .sp.landed .sp-res{display:flex;animation:chpop .6s cubic-bezier(.2,1.4,.4,1) both}
-.sp.landed .sp-wi{animation:spglow 1.6s ease-in-out 2}
-@keyframes spglow{50%{filter:drop-shadow(0 0 30px rgba(255,226,122,.8))}}
+.sp.landed .sp-wi::after{animation:spglow 1.6s ease-in-out 2}
+@keyframes spglow{50%{opacity:1}}
 .sp:not(.landed) .sp-done{display:none}
 .sp.going .sp-go,.sp.landed .sp-skip{display:none}
 .sp.landed .ch-go{background:linear-gradient(180deg,#FFE27A,#E3A91C);color:#2A1C00;border:none;font-weight:800;font-size:17px;padding:15px;box-shadow:0 8px 24px rgba(242,194,48,.35)}
 .sp .ch-btns{animation-delay:.6s}
-.sp.now .sp-res,.sp.now .sp-wi{animation:none}
+.sp.now .sp-res,.sp.now .sp-wi::after{animation:none}
 @media (max-height:700px){.sp-sub{font-size:13px;margin-top:4px}.sp-res b{font-size:46px}}
-@media (prefers-reduced-motion: reduce){.sp-ww,.sp-sub,.sp.landed .sp-res,.sp.landed .sp-wi,.sp.going .sp-ptr{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.sp-ww,.sp-sub,.sp.landed .sp-res,.sp.landed .sp-wi::after,.sp.going .sp-ptr{animation:none!important}}
 /* --- the champions screen's one button: "Raise the trophy" lifts the trophy, holds still while it goes up, then its words slide
    over to "Continue to skill point wheel" (or "Continue") and the shine comes back --- */
 .ch-raise{display:grid;place-items:center}
@@ -10239,7 +10244,7 @@ function ptsFor(rep,tid){const need=1-((strengthMap()[tid])??.5),r=clamp(((rep??
 function skEffect(k,lv){
   const at=(top,v)=>Math.round(top*skFrac(v)*10)/10,dq=v=>SKX.dev*skFrac(v),range=f=>lv===SKX.max?f(lv):`${f(lv)} → ${f(lv+1)}`;
   switch(k){
-    case 'dr':return `Potential accuracy: ${range(v=>Math.round(SKX.dr*skFrac(v)*100)+'%')}`;
+    case 'dr':return `Potential accuracy: ${range(v=>Math.round(SKX.dr*skFrac(v)*100)+'%')} · Gems and busts spotted: ${range(v=>Math.round(spotP(SKX.dr*skFrac(v))*100)+'%')}`;
     case 'dev':return `Player growth over time: ${range(v=>'+'+Math.round(Math.min(ORG.um-1,ORG.ku*dq(v))*100)+'%')} · Decline: ${range(v=>{const n=Math.round(Math.min(1-ORG.dm,ORG.kd*dq(v))*100);return (n?'−':'')+n+'%';})}`;
     case 'tr':return `Base trade premium: ${range(v=>String(Math.round((5-at(SKX.tr,v))*10)/10).replace('-','−')+'%')}`;
     case 'fa':return `Offer appeal: ${range(v=>'+'+at(SKX.fa,v)+'%')}`;
@@ -24083,7 +24088,7 @@ const LOT_DRAWS=4;
 function lotWeights(n){return Array.from({length:n},(_,i)=>Math.pow(n+1-(i+1),1.25));}
 function lotOdds(pre){const w=lotWeights(pre.length),S=w.reduce((a,b)=>a+b,0);return pre.map((t,i)=>w[i]/S);}
 function gemSpot(tid,p){const g=gmOf(tid);if(!g)return false;const s=tid===G.user||g.user?SKX.dr*usk('dr'):gsk(tid,'dr');return (tid!==G.user&&!g.user||s>0)&&seeded(g.id*131+p.id)()<(tid===G.user||g.user?spotP(s):clamp(.12+.65*s,.02,.8));}
-const spotP=s=>s>0?clamp(.25+.75*s,0,1):0;   /* how often your own scouts see through to a gem when they draft for you */
+const spotP=s=>s>0?clamp(.25+.75*s,0,1):0;   /* how often your own scouts get a gem or a bust right */
 function lotOwn(orig){const pk=(G.picks||[]).find(p=>p.y===G.year&&p.rd===1&&p.orig===orig);return pk?pk.own:orig;}
 function runLottery(){
   const base=draftOrd(true),P=G.po,inPO=new Set(P?P.seeds.flat():[]),pre=base.filter(t=>!inPO.has(t));if(pre.length<2)return null;
@@ -24152,9 +24157,11 @@ function scoutV(p){const e=developmentEstimate(p),s=SKX.dr*usk('dr');if(!s||G.us
   return {...e,lo,hi,mid:(lo+hi)/2,u,conf:u<=3?'High':u<=6?'Medium':'Low'};}
 const potLabel=p=>{const m=scoutV(p).mid;return m>=96?'Generational':m>=88?'Franchise':m>=80?'Elite':m>=70?'Starter':'Bench';};
 const GEM_TAG='<span class="plab gem"><u></u><b>Gem</b><i></i><i></i><i></i></span>',BUST_TAG='<span class="plab bust"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1.2 19 16.600H1Z" fill="#FFD23C"/><path d="M10 6.200v5.200M10 13.200v1.700" stroke="#7A0D06" stroke-width="2.200" stroke-linecap="round"/></svg><span>Bust</span></span>';
-const draftedNow=p=>p.tid!=null&&p.org?.t==='d'&&p.org.y===G.year&&G.phase!=='draft';
-const isGem=p=>!!(p&&p.gem&&p.sr&&draftedNow(p)),isBust=p=>!!(p&&p.bust&&p.org?.rd<=3&&p.pos!=='K'&&p.pos!=='P'&&draftedNow(p));   /* nobody can tell on the board or as the pick is made; the tag shows once the draft is over, through his first season */
-const potChip=p=>{const l=potLabel(p);return `<span class="plab ${l.toLowerCase()}">${l}</span>${isGem(p)?' '+GEM_TAG:isBust(p)?' '+BUST_TAG:''}`;};
+const draftedNow=p=>p.tid!=null&&p.org?.t==='d'&&p.org.y===G.year;
+const userBust=p=>!!(p&&p.bust&&p.tid==null&&p.lo!=null&&G.user>=0&&seeded(p.id*173+7)()<spotP(SKX.dr*usk('dr'))),userGem=p=>!!(p&&p.gem&&p.tid==null&&G.user>=0&&gemSpot(G.user,p));
+const isGem=p=>!!(p&&p.gem&&p.sr&&draftedNow(p)),isBust=p=>!!(p&&p.bust&&draftedNow(p));   /* before the draft your scouts have to catch it; once he is picked it shows through his first season */
+const potOnly=p=>{const l=potLabel(p);return `<span class="plab ${l.toLowerCase()}">${l}</span>`;};
+const potChip=p=>{const l=potLabel(p);return `<span class="plab ${l.toLowerCase()}">${l}</span>${userGem(p)||isGem(p)?' '+GEM_TAG:userBust(p)||isBust(p)?' '+BUST_TAG:''}`;};
 function guessOrigin(p,tid){
   const y=G.year-Math.max(0,p.age-22);
   if(p.ovr<64&&R()<.35){p.org={t:'u',y};return;}
@@ -24717,7 +24724,7 @@ function renderDraft(){
   const tmS=UI.dTm&&live&&!me?`animation-duration:${UI.dTm.dur}ms;animation-delay:-${Math.min(UI.dTm.dur,Date.now()-UI.dTm.at)}ms`:'';
 
   let h=`<div class="dnw">${steps(2)}
-    ${rev?(()=>{const pt=T(last.tid);return `<div class="dn-stage" style="--tc:${pt.color};--tc2:${pt.c2||'#FFFFFF'}"><button class="dn-led rv${ledNew?'':' nofl'}" data-act="player" data-v="${lp.id}"><div class="dn-ledi"><span class="dn-pf2">${faceSVG(lp)}<span class="dn-pfl">${logoSVG(pt)}</span></span><div class="dn-lt"><span>The pick is in · #${last.n}${last.tr!=null?` · Trade with ${T(last.tr).abbr}`:''}</span><b>${fname(lp)}</b><small>${lp.pos} · ${lp.col||'—'} · ${cn(pt)}</small><span class="dn-tags">${potChip(lp)}</span></div></div></button></div>`;})()
+    ${rev?(()=>{const pt=T(last.tid);return `<div class="dn-stage" style="--tc:${pt.color};--tc2:${pt.c2||'#FFFFFF'}"><button class="dn-led rv${ledNew?'':' nofl'}" data-act="player" data-v="${lp.id}"><div class="dn-ledi"><span class="dn-pf2">${faceSVG(lp)}<span class="dn-pfl">${logoSVG(pt)}</span></span><div class="dn-lt"><span>The pick is in · #${last.n}${last.tr!=null?` · Trade with ${T(last.tr).abbr}`:''}</span><b>${fname(lp)}</b><small>${lp.pos} · ${lp.col||'—'} · ${cn(pt)}</small><span class="dn-tags">${potOnly(lp)}</span></div></div></button></div>`;})()
     :trB?(()=>{const U=T(trB.up),Dn=T(trB.dn);return `<div class="dn-stage" style="--tc:${U.color};--tc2:${U.c2||'#FFFFFF'}"><div class="dn-led tr${ledNew?'':' nofl'}"><div class="dn-ledi"><span class="dn-trl">${logoSVG(Dn)}<i>⇄</i>${logoSVG(U)}</span><div class="dn-lt"><span>Trade · Pick ${trB.n}</span><b>${U.abbr} trade up</b><small>${U.city} ${U.name} get it from ${Dn.abbr}</small></div></div></div></div>`;})()
     :`<div class="dn-stage ${me?'me':''}" style="--tc:${ot.color};--tc2:${ot.c2||'#FFFFFF'}">
       <div class="dn-led oc${ledNew?'':' nofl'}" style="${me?`animation-delay:-${Date.now()%1400}ms`:''}"><div class="dn-ledi"><span class="dn-ll">${logoSVG(ot)}</span><div class="dn-lt"><span>${me?"You're on the clock":'On the clock'}</span><b>${cn(ot)}</b><small>${D.orig[D.idx]!==onClock?`Pick via ${T(D.orig[D.idx]).abbr}`:`${ot.w}–${ot.l} last season`}</small></div></div>
@@ -27419,13 +27426,12 @@ function wheelSVG(t){
       <g transform="rotate(${m} ${C} ${C})"><text x="${C}" y="${C-R+52}" text-anchor="middle" font-size="44" fill="${ink(v)}" style="font-family:var(--display),Impact,sans-serif;font-weight:900">${v}</text>
       <text x="${C}" y="${C-R+70}" text-anchor="middle" font-size="11" fill="${ink(v)}" opacity=".75" style="font-family:var(--display),Impact,sans-serif;font-weight:800;letter-spacing:2px">PTS</text></g>`;}).join('');
   const studs=Array.from({length:20},(_,i)=>`<circle cx="${pt(i*18,R+7).split(' ')[0]}" cy="${pt(i*18,R+7).split(' ')[1]}" r="3.2" fill="${i%2?'#FFF6CF':'#E3A91C'}"/>`).join('');
-  return `<svg viewBox="0 0 320 320" class="sp-w" aria-hidden="true"><defs>
+  const defs=`<defs>
       <linearGradient id="wgld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0B0"/><stop offset=".5" stop-color="#F2C230"/><stop offset="1" stop-color="#B07A12"/></linearGradient>
-      <radialGradient id="wsh" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>
-    <circle cx="${C}" cy="${C}" r="${R+14}" fill="#0B0F15" stroke="url(#wgld)" stroke-width="6"/>${studs}
-    <g class="sp-rot">${segs}<circle cx="${C}" cy="${C}" r="${R}" fill="url(#wsh)"/></g>
-    <circle cx="${C}" cy="${C}" r="38" fill="#0B0F15" stroke="url(#wgld)" stroke-width="4"/>
-    <svg x="${C-17}" y="${C-30}" width="34" height="60" viewBox="40 8 80 210">${uniqSVG(bowlSilver(false,false))}</svg></svg>`;}
+      <radialGradient id="wsh" cx=".5" cy=".5" r=".5"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>`,sv=(cls,x)=>uniqSVG(`<svg viewBox="0 0 320 320" class="${cls}" aria-hidden="true">${defs}${x}</svg>`);
+  /* three flat layers: rim, slices, hub. Only the slices turn, as one ready-made picture, so nothing is redrawn while it spins */
+  return sv('sp-w',`<circle cx="${C}" cy="${C}" r="${R+14}" fill="#0B0F15" stroke="url(#wgld)" stroke-width="6"/>${studs}`)+`<div class="sp-rot">${sv('sp-w',`${segs}<circle cx="${C}" cy="${C}" r="${R}" fill="url(#wsh)"/>`)}</div>`+sv('sp-w sp-hub',`<circle cx="${C}" cy="${C}" r="38" fill="#0B0F15" stroke="url(#wgld)" stroke-width="4"/>
+    <svg x="${C-17}" y="${C-30}" width="34" height="60" viewBox="40 8 80 210">${uniqSVG(bowlSilver(false,false))}</svg>`);}
 function renderSpin(){let el=$('spin');
   if(!spinOpen()){if(el)el.remove();return;}
   if(el)return;
@@ -27436,7 +27442,7 @@ function renderSpin(){let el=$('spin');
       <div class="ch-eb">Gridiron Bowl ${G.year} · Champions bonus</div>
       <h1 class="ch-h sp-h">Spin the wheel</h1>
       <p class="sp-sub">Your title is worth 1 to 5 skill points. Where it stops is yours to keep.</p>
-      <div class="sp-ww"><div class="sp-wi"><div class="sp-ptr"></div>${uniqSVG(wheelSVG(t))}</div></div>
+      <div class="sp-ww"><div class="sp-wi">${wheelSVG(t)}<div class="sp-ptr"></div></div></div>
       <div class="sp-res" aria-live="polite"><b>+${S.n}</b><span>${S.n===1?'skill point':'skill points'}</span><small>In your bank now. Spend ${S.n===1?'it':'them'} on your general manager page.</small></div>
       <div class="ch-btns sp-btns"><button class="btn ch-raise sp-go" data-act="spinGo">Spin</button><button class="btn sp-skip" data-act="champSpinSkip">Skip animation</button><button class="btn ch-go sp-done" data-act="spinClose">Continue</button></div>
     </div>`;
@@ -27447,7 +27453,7 @@ function spinGo(skip=false){const el=$('spin'),S=G.spin;if(!el||!S||S.st||el.cla
   if(skip&&el.__go){const a=el.__spinAnimation;el.__spinAnimation=null;if(a){a.onfinish=null;a.cancel();}spinLand(el,true);el.querySelector('.sp-done')?.focus();return;}
   el.__go=true;
   const go=el.querySelector('.sp-go');if(go){go.disabled=true;go.classList.add('gone');}
-  S.spun=1;save();
+  S.spun=1;
   const rot=el.querySelector('.sp-rot'),end=360*6+el.__land;
   if(skip||spinCalm()||!rot||!rot.animate){spinLand(el,true);if(skip)el.querySelector('.sp-done')?.focus();return;}
   el.classList.add('going');
@@ -27455,6 +27461,7 @@ function spinGo(skip=false){const el=$('spin'),S=G.spin;if(!el||!S||S.st||el.cla
     el.__spinAnimation=a;a.onfinish=()=>{el.__spinAnimation=null;spinLand(el,false);};}catch(e){spinLand(el,true);}}
 function spinLand(el,now){const rot=el.querySelector('.sp-rot');if(rot)rot.style.transform=`rotate(${360*6+el.__land}deg)`;
   el.classList.remove('going');el.classList.add('landed');if(now)el.classList.add('now');
+  if(el.__go||now)setTimeout(()=>{if(G?.spin&&!G.spin.st)save();},1800);
   const go=el.querySelector('.sp-go');if(go){go.disabled=true;go.classList.add('gone');}
   try{navigator.vibrate&&navigator.vibrate([60,40,120]);}catch(e){/* harmless: vibration is not in every browser */}}
 /* will Continue on the champions screen lead to the wheel? (the same test bowlSpinStart makes, and not once it has been closed) */
@@ -35228,7 +35235,7 @@ function playerSheet(s){
     :fa?[[`${money(faAsk(p,bidding))} / yr`,'Asking'],[plz(faYearsAsked(p,bidding),'yr'),'Length'],['Free agent','Status']]
     :p.yrs>0?[[`${money(p.salary)} / yr`,'Salary'],[`${p.yrs} ${p.yrs===1?'yr':'yrs'} left`,'Contract'],[pfDead?money(r2(pfDead)):'None','Dead cap']]
     :[[`${money(p.salary)} / yr`,'Salary'],['Expiring','Contract']];
-  return `<div class="pf-top" style="--tp:${team?teamPop(team):'#8A94A2'}"><span class="pf-ph">${ph(p,'xl')}</span><div class="pf-id">${team?`<div class="ps-tm" style="--tp:${teamPop(team)}">${badge(team)}<span><small>${team.city}</small><b>${team.name}</b></span></div>`:`<div class="eyebrow">${prospect?`${G.year} draft prospect`:'Free agent'}</div>`}<h2 class="ps-nm" style="--n:${fname(p).length}">${fname(p)}</h2>${awardChips(p)}</div>
+  return `<div class="pf-top" style="--tp:${team?teamPop(team):'#8A94A2'}"><span class="pf-ph">${ph(p,'xl')}</span><div class="pf-id">${team?`<div class="ps-tm" style="--tp:${teamPop(team)}">${badge(team)}<span><small>${team.city}</small><b>${team.name}</b></span></div>`:`<div class="eyebrow">${prospect?`${G.year} draft prospect`:'Free agent'}</div>`}<h2 class="ps-nm" style="--n:${fname(p).length}">${fname(p)}</h2>${awardChips(p)}${p.tid===G.user&&(isGem(p)||isBust(p))?`<div class="pf-tags">${potChip(p)}</div>`:''}</div>
       <div class="pf-ovr"><b class="${prospect?'':ovrCls(p.ovr)}">${prospect?p.lo+'–'+p.hi:ovrS(p)}</b><span class="eyebrow">${prospect?'Scouted OVR':'Overall'}</span></div></div>
     <div class="pf-meta">${(()=>{const t=`Age <b>${p.age}</b> · <b>${pfHt}</b> · <b>${pfA.wt}</b> lb${pfDr?` · ${pfDr}`:prospect?` · <b>${G.year}</b> prospect`:''}`;return `<span class="pf-vit" style="--n:${t.replace(/<[^>]+>/g,'').length}">${t}</span>`;})()}${prospect?'':(()=>{const v=hofProg(p);return `<span class="pf-hof" title="How much of a Hall of Fame record he has built">Hall of Fame${hofRing(v)}</span>`;})()}</div>
     <div class="pf-ct c${pfCells.length}">${pfCells.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
@@ -50057,7 +50064,7 @@ function orbTick(){if(orbT&&orbT.raf!=null)cancelAnimationFrame(orbT.raf);else c
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)orbTick();});
 let bgPT=null,bgPaused=[];
-function bgCovered(){const vis=id=>{const e=$(id);return !!e&&!e.hidden;};return (!!UI.live&&vis('live'))||(!!sbRun&&!sbRun.closing)||vis('aw')||vis('cov')||!!$('champ');}
+function bgCovered(){const vis=id=>{const e=$(id);return !!e&&!e.hidden;};return (!!UI.live&&vis('live'))||(!!sbRun&&!sbRun.closing)||vis('aw')||vis('cov')||!!$('champ')||!!$('spin');}
 function bgSync(){
   try{
     if(!bgCovered()){clearTimeout(bgPT);bgPT=null;if(bgPaused.length){const L=bgPaused;bgPaused=[];L.forEach(a=>{try{if(a.playState==='paused')a.play();}catch(e){/* harmless: no Web Animations support: nothing was paused */}});}return;}
