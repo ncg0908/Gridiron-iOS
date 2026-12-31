@@ -6,7 +6,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), { execSync
 const root = path.join(__dirname, '..'), globals = execSync('npm root -g').toString().trim();
 const STRICT = [['buttons', 'Version 1 compatibility']];   /* from this section heading up to that one */
 /* no type error from the line holding the first text up to the line holding the second; still too long for the strict list */
-const TYPED = [['a tackle he does not make: he goes for the runner', 'the ball is dead or somebody else\'s: everybody eases up'], ['the seven ways he throws', ' const FY=.62,UZ=.84;']];
+const TYPED = [['a tackle he does not make: he goes for the runner', 'the ball is dead or somebody else\'s: everybody eases up'], ['the seven ways he throws', ' const FY=.62,UZ=.84;'], ['a flag: thrown at the man who did it', ' const can=p=>'], ['one picture of the field', 'function fvNetDraw']];
 const MAX = { complexity: 15, depth: 3 };
 
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -36,14 +36,17 @@ function lintFindings() {
   const { Linter } = require(path.join(globals, 'eslint')), linter = new Linter();
   const rules = { complexity: ['error', MAX.complexity], 'max-depth': ['error', MAX.depth], eqeqeq: ['error', 'always', { null: 'ignore' }], 'no-empty': 'error', 'no-fallthrough': 'error', 'default-case-last': 'error', 'no-dupe-else-if': 'error', 'no-unneeded-ternary': 'error', 'no-useless-return': 'error', 'no-self-compare': 'error', 'no-constant-condition': 'error' };
   const found = linter.verify(code, { languageOptions: { sourceType: 'script', ecmaVersion: 'latest' }, linterOptions: { reportUnusedDisableDirectives: 'off' }, rules }, { allowInlineConfig: false });
-  return { found, branches: branches(linter.getSourceCode().ast) };
+  const source = linter.getSourceCode(), notes = source.getAllComments().reduce((n, c) => n + Buffer.byteLength(c.value) + 4, 0);
+  return { found, branches: branches(source.ast), codeKB: Math.round((Buffer.byteLength(code) - notes) / 1024) };
 }
 
 const BRANCH = new Set(['IfStatement', 'ConditionalExpression', 'LogicalExpression', 'SwitchCase', 'ForStatement', 'ForInStatement', 'ForOfStatement', 'WhileStatement', 'DoWhileStatement', 'CatchClause']);
 const branches = x => (BRANCH.has(x.type) ? 1 : 0) + Object.entries(x).reduce((n, [k, v]) => n + (k !== 'parent' && k !== 'tokens' && k !== 'comments' && v && typeof v === 'object' ? branches(v) : 0), 0);
 
-const types = typeErrors(), { found: lint, branches: count } = lintFindings(), file = path.join(__dirname, 'code-budget.json'), was = JSON.parse(fs.readFileSync(file, 'utf8'));
-const now = { typeErrors: types.length, tooComplex: lint.length, branches: count, codeKB: Math.round(Buffer.byteLength(code) / 1024) };
+/* how far functions are over the limit, all added up: splitting a big one lowers it, moving branches around does not */
+const excess = found => found.reduce((n, e) => n + (e.ruleId === 'complexity' ? +e.message.match(/complexity of (\d+)/)[1] - MAX.complexity : 0), 0);
+const types = typeErrors(), { found: lint, branches: count, codeKB } = lintFindings(), file = path.join(__dirname, 'code-budget.json'), was = JSON.parse(fs.readFileSync(file, 'utf8'));
+const now = { typeErrors: types.length, excess: excess(lint), branches: count, codeKB };
 const bad = [...types.map(e => [e.line, e.text]), ...lint.map(e => [e.line, e.message])].filter(([line]) => strictAt(line)).map(([line, text]) => 'index.html:' + line + ' (' + strictAt(line).name + ') ' + text);
 for (const e of types) if (typed.some(([a, b]) => e.line >= a && e.line < b)) bad.push('index.html:' + e.line + ' (typed part) ' + e.text);
 for (const k in now) { if (now[k] > was[k]) bad.push(k + ' went up: ' + was[k] + ' to ' + now[k]); console.log(k.padEnd(12), was[k], '->', now[k]); }

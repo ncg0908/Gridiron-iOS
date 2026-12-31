@@ -1,6 +1,6 @@
 {
- "typeErrors": 21038,
- "tooComplex": 1427,
- "branches": 57260,
- "codeKB": 13121
+ "typeErrors": 20373,
+ "excess": 22879,
+ "branches": 55934,
+ "codeKB": 12722
 }

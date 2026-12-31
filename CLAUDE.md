@@ -17,7 +17,10 @@ Styles first, then one script. Big sections start with `/* =====================
 - `DESK` lists, for each kind of story, the writing passes in order: each gets the story and the version so far. Change how a story reads there. The Game of the Week is separate: `gotwStory` files the facts, `gotwCall` makes the pick, `gwWrite` writes it.
 - There is one field engine, `FVS`: `scene` plays a snap, `stand` lines both teams up. `fvBuildScene` adds the huddle and the kick.
 - Inside `FVS`: a play is tried in several versions and `search` keeps the first good one, or the best (`flaws` is the mark; lists like `EASIER` and `WIDER` hold what is tried). `whiff` is a missed tackle: `beatOdds` picks how the runner wins and `BEATS` has one entry per way. `chase` is a man after the ball: the first entry of `PURSUIT` that fits runs, then `spread` keeps men apart. `standAside` clears the view. Order of the sums matters: a rounding difference in the last place grows into a different play.
-- `pose` turns what a man is doing (`Pose` in `types/game.d.ts`, amounts from 0 to 1) into joints. Ways to throw, hands in a mood and grips are tables: `THROW_LEGS`, `THROW_ARM`, `MOODS`, `GRIP`. A new one is a new entry.
+- A play is worked out by `runG`, a loop of named steps, 60 a second: each man thinks (`STEPS` by job, `RUSH` and `COVER` for the defence), then blocks, waits, tackles and gangs are settled, legs move, men are kept apart (`noOverlap` and the ones after it), and `settleMan` writes down where he is. The order of the steps is part of the result.
+- `pose` turns what a man is doing (`Pose` in `types/game.d.ts`, amounts from 0 to 1, resting values in `STILL`) into joints. It lays one layer over another on a `Figure`: `STANCE`, `LEGS`, the torso, `ARMS`; the later layer has the last word. Ways to throw, moods and grips are tables: `THROW_LEGS`, `THROW_ARM`, `MOODS`, `GRIP`. A new move is a new layer or a new entry.
+- `fvDraw` paints one picture: clock, where everybody is, the scoreboard, the camera (`fvAim`, `fvMoveCamera`, `fvFraming`), then turf, weather, men, ball, name plate, calls. The value passed along is a `Picture`.
+- Penalties: `FOULS` has one entry per kind: what the card says, who it was on, about when, and how to find the moment the two men were really close.
 - Find a player with `playerBy(id)` and his box line with `boxRow(box,id)`. Wrap work that reads many rosters in `cached(fn)`, and never sign, cut or trade anyone inside it. `G.players` may be pushed to or replaced, not spliced.
 - `softErr(place,error)` is for failures the game can carry on without. Check the console for them: they are real bugs.
 
@@ -50,7 +53,7 @@ Styles first, then one script. Big sections start with `/* =====================
 4. Look at the screens you touched at phone size (402 by 874), and again in reduced motion.
 5. A browser on a computer cannot show heat, sound or haptics on a real iPhone. Say so rather than guess.
 
-6. `node tests/code-check.js` (needs `npm i -g typescript eslint`, takes about 35 seconds). It type-checks the script in strict mode against `types/game.d.ts` and lints it. `tests/code-budget.json` holds the totals for the whole file: type errors, functions that are too complex, branches, size. **They may only go down.** After a clean-up run it with `--lower`. Sections in its `STRICT` list must have no finding at all; when you rewrite a section, add it.
+6. `node tests/code-check.js` (needs `npm i -g typescript eslint`, takes about 35 seconds). It type-checks the script in strict mode against `types/game.d.ts` and lints it. `tests/code-budget.json` holds the totals for the whole file: type errors, excess (how far functions are over the limit of 15, added up), branches, and KB of code without its notes. **They may only go down.** After a clean-up run it with `--lower`. Sections in its `STRICT` list must have no finding at all; when you rewrite a section, add it.
 
 ## Style of the code
 - One table or one function per idea. No wrapper with a single use, no option nobody passes, no guard for something that always exists, no two names for one thing.
