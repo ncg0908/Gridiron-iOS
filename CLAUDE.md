@@ -21,6 +21,8 @@ Styles first, then one script. Big sections start with `/* =====================
 
 ## Do not break
 - `.plab.generational{background:#7B2FE0;color:#FFFFFF}`. Class names are often built in code (`t-`, `pt-`, `w-`, `wx-`, `mq`, `qb`, `press-`, `gw-`), so "never mentioned" does not mean unused. This tag has been lost to cleanups before. Check it before every push.
+- `.gc-n2` / `.gc-n3` turn the Weekly Awards card (`choiceCard` writes `gc-n${n}`). A cleanup once removed them and all three awards piled up on each other. After any CSS cleanup, compare the rules before and after, and look at every rule whose name the code finishes.
+- Retirement recap: `wrapSlides` builds the cards. Every card fills the phone (parts marked `grow` share the spare room), every trophy is shown, and an empty card is left out. Check it with one season, no playoffs, 11 titles and 22 titles, and retired while out of work.
 - Old-save repair (`careerMigrate`, `dropShop` and friends). It looks dead in a new league; players' saves need it.
 - The Las Vegas code is `LVH` inside and `LVN` on screen, on purpose.
 - Refreshing halfway through a coached game goes back to before kickoff, on purpose.

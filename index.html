@@ -1304,6 +1304,9 @@ h2.ps-nm{margin-top:6px;font-size:min(34px,calc(430px / var(--n,12)));line-heigh
  .gc-tr .gc-sl+.gc-sl{border-top:1px solid var(--line)}
  .gc-cat{margin:7px 0 5px}
 }
+/* gc-n2 / gc-n3: the number is added by choiceCard, so a search for the full name finds only this rule. Keep it. */
+.gc-n2 .gc-sl{animation:gcs2 9s infinite backwards}
+.gc-n3 .gc-sl{animation:gcs3 13.5s infinite backwards}
 @keyframes gcs2{0%{transform:translateY(-100%);animation-timing-function:cubic-bezier(.6,0,.2,1)}5.22%,50%{transform:translateY(0);animation-timing-function:cubic-bezier(.6,0,.2,1)}55.22%,100%{transform:translateY(100%)}}
 @keyframes gcs3{0%{transform:translateY(-100%);animation-timing-function:cubic-bezier(.6,0,.2,1)}3.48%,33.33%{transform:translateY(0);animation-timing-function:cubic-bezier(.6,0,.2,1)}36.81%,100%{transform:translateY(100%)}}
 .gc-cell.gc-empty{align-items:center;justify-content:center;color:var(--muted);min-height:60px;font-size:12px}
@@ -3284,140 +3287,167 @@ button,.row,.btn{touch-action:manipulation}
 .adm-ret .btns{margin-top:4px}
 .adm .adm-ret .btn{min-height:46px;flex-direction:row;align-items:center;justify-content:center;padding:8px 14px;text-align:center}
 /* ---- the career wrap-up: one full-screen card at a time, tap right for the next, left to go back ---- */
-.wr{position:fixed;inset:0;z-index:80;overflow:hidden;color:#FFFFFF;background:#05070B;font-family:var(--body)}
-.wr-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 18%,color-mix(in srgb,var(--tc) 80%,#FFFFFF 20%) 0%,var(--tc) 30%,color-mix(in srgb,var(--tc) 45%,var(--tc2)) 62%,var(--tc2) 100%);animation:spfade .4s ease-out}
-.wr-glow{position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 12% 78%,rgba(255,226,122,.22) 0,transparent 32%),radial-gradient(circle at 88% 30%,rgba(255,255,255,.14) 0,transparent 28%);animation:wrdrift 14s ease-in-out infinite alternate}
-@keyframes wrdrift{to{transform:translate3d(4%,-3%,0) rotate(6deg)}}
-.wr-prog{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;gap:4px}
-.wr-prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
-.wr-prog i.done{background:#FFFFFF}
-.wr-prog i.on::after{content:"";position:absolute;inset:0;background:#FFE27A;transform-origin:left;animation:wrbar .6s ease-out both}
-@keyframes wrbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.wr-skip{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 20px);right:10px;padding:6px 12px;border:0;border-radius:999px;background:rgba(0,0,0,.28);color:#FFFFFF;font:800 12px var(--display);letter-spacing:.14em;text-transform:uppercase}
+/* ---- the career wrap-up: full-screen cards, tap right for the next, left to go back. Each card is a column as tall as the screen:
+   .grow parts share whatever room is left, so a card is full on every phone ---- */
+.wr{position:fixed;inset:0;z-index:80;overflow:hidden;color:#FFFFFF;background:#05070B;font-family:var(--body);--hi:color-mix(in srgb,var(--tc) 34%,#FFFFFF)}
+.wr-bg{position:absolute;inset:0;background:linear-gradient(180deg,var(--tc) 0%,color-mix(in srgb,var(--tc) 58%,var(--tc2)) 42%,var(--tc2) 100%);animation:spfade .4s ease-out}
+.wr-prog{position:absolute;z-index:4;top:calc(env(safe-area-inset-top) + 10px);left:14px;right:14px;display:flex;gap:5px}
+.wr-prog i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28)}
+.wr-prog i.done,.wr-prog i.on{background:#FFFFFF}
+.wr-skip{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 22px);right:12px;min-height:34px;padding:0 13px;border:0;border-radius:999px;background:rgba(0,0,0,.34);color:#FFFFFF;font:800 12px/1 var(--display);letter-spacing:.12em;text-transform:uppercase}
 .wr-tap{position:absolute;z-index:2;top:0;bottom:0;border:0;background:transparent;padding:0;-webkit-tap-highlight-color:transparent}
 .wr-tap.l{left:0;width:33%}.wr-tap.r{right:0;width:67%}
-.wr-tap:focus-visible{outline:2px solid #FFE27A;outline-offset:-6px}
-.wr-c{position:absolute;z-index:3;left:0;right:0;top:calc(env(safe-area-inset-top) + 50px);bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:none}
-.wr-in{width:min(430px,100%);margin:auto 0;flex:none;padding:0 22px;text-align:center;transform-origin:top center;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.wr-tap:focus-visible{outline:2px solid #FFFFFF;outline-offset:-6px}
+.wr-c{position:absolute;z-index:3;left:0;right:0;top:calc(env(safe-area-inset-top) + 24px);bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:center;pointer-events:none}
+.wr-in{width:min(460px,100%);min-height:100%;height:max-content;flex:none;box-sizing:border-box;padding:0 14px;transform-origin:top center;display:flex;flex-direction:column;gap:10px}
 .wr-in button{pointer-events:auto}
-.wr-in>*{margin:0}
-.wr-in .a1{animation:chup .5s .05s both}.wr-in .a2{animation:chup .5s .18s both}.wr-in .a3{animation:chup .5s .32s both}.wr-in .a4{animation:chup .5s .46s both}
-.wr-in .a5{animation:chup .5s .6s both}.wr-in .a6{animation:chup .5s .74s both}.wr-in .a7{animation:chup .5s .88s both}
-.wr-eb{font-family:var(--display);font-weight:800;font-size:12.5px;letter-spacing:.26em;text-transform:uppercase;color:#FFE27A}
-.wr-h{font-family:var(--display);font-weight:900;font-size:clamp(28px,8.6vw,40px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
-.wr-name,.wr-arch,.wr-year,.wr-hero b,.wr-verdict.first,.wr-verdict.in{background:linear-gradient(100deg,#FFE9A0 0%,#F2C230 30%,#FFFFFF 46%,#F2C230 60%,#B8860B 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:chpop .8s .2s cubic-bezier(.2,1.4,.4,1) both,chgleam 3.2s 1.2s ease-in-out infinite}
-.wr-name{font-family:var(--display);font-weight:900;font-size:clamp(36px,11.5vw,58px);line-height:.92;text-transform:uppercase;text-wrap:balance}
-.wr-face{width:clamp(104px,30vw,140px);height:clamp(104px,30vw,140px);margin:0 auto;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.12);box-shadow:0 0 0 3px #FFE27A,0 14px 40px rgba(0,0,0,.45)}
-.wr-face svg{width:100%;height:100%;display:block}
-.wr-sub{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
-.wr-lead{font-size:16px;line-height:1.4;opacity:.95;text-wrap:pretty}
-.wr-big{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.03em;text-transform:uppercase}
-.wr-hint{font-family:var(--display);font-weight:700;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.65}
-.wr-in .wr-hint.a7{animation:chup .5s .88s both,wrpulse 1.8s 1.6s ease-in-out infinite}
-@keyframes wrpulse{50%{opacity:.25}}
-.wr-fun{font-size:14.5px;line-height:1.4;opacity:.92;text-wrap:pretty}
-.wr-fun.dim{opacity:.7}
-.wr-hero{display:flex;flex-direction:column;align-items:center;gap:0}
-.wr-hero b{display:block;font-family:var(--display);font-weight:900;font-size:clamp(84px,30vw,148px);line-height:.88;font-variant-numeric:tabular-nums}
-.wr-hero span{font-family:var(--display);font-weight:800;font-size:16px;letter-spacing:.16em;text-transform:uppercase}
-.wr-year{font-family:var(--display);font-weight:900;font-size:clamp(76px,26vw,124px);line-height:.85}
-.wr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));border-radius:16px;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(0,0,0,.26));border:1px solid rgba(255,226,122,.28);overflow:hidden}
-.wr-grid>div{padding:11px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.wr-grid>div+div{border-left:1px solid rgba(255,255,255,.12)}
-.wr-grid b{font-family:var(--display);font-weight:900;font-size:clamp(20px,6.6vw,27px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.wr-grid span{font-family:var(--display);font-weight:700;font-size:10px;line-height:1.2;letter-spacing:.1em;text-transform:uppercase;color:#FFE27A}
-.wr-list{display:flex;flex-direction:column;gap:7px}
-.wr-row,.wr-pl,.wr-rv{background-origin:border-box!important;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--rc,#FFFFFF) 22%,rgba(0,0,0,.34)),rgba(0,0,0,.3));border:1px solid rgba(255,255,255,.13);text-align:left}
-.wr-pl.hi,.wr-gm.hi{border-color:rgba(125,242,155,.45)}.wr-pl.lo,.wr-gm.lo,.wr-deal.lo{border-color:rgba(255,120,110,.45)}
-.wr-lg{width:34px;height:34px;flex:none;display:inline-flex}.wr-lg svg{width:100%;height:100%}
-.wr-pf,.wr-rf{width:42px;height:42px;flex:none;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.12);box-shadow:0 0 0 2px rgba(255,226,122,.7)}
-.wr-pf svg,.wr-rf svg{width:100%;height:100%;display:block}
-.wr-rank{width:18px;flex:none;font-family:var(--display);font-weight:900;font-size:20px;color:#FFE27A;text-align:center}
-.wr-rt{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
-.wr-rt .eyebrow{color:#FFE27A;font-size:10.5px;letter-spacing:.14em}
-.wr-rt b{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wr-rt small{font-size:12px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wr-rr{display:flex;flex-direction:column;align-items:flex-end;flex:none}
-.wr-rr b{font-family:var(--display);font-weight:900;font-size:19px;line-height:1;white-space:nowrap}
-.wr-rr small{font-size:10.5px;opacity:.8;text-transform:uppercase;letter-spacing:.08em;font-family:var(--display);font-weight:700}
-.wr-rr small.up{color:#7DF29B}.wr-rr small.dn{color:#FF8A80}
-.wr-tm{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.05em;text-transform:uppercase}
-.wr-cups{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.wr-cup{display:flex;flex-direction:column;align-items:center;width:44px}
-.wr-cup .aw-tr{width:36px;height:36px;filter:drop-shadow(0 0 10px rgba(255,226,122,.45))}
-.wr-cup small{font-family:var(--display);font-weight:700;font-size:11px;opacity:.85}
-.wr-cup.more{justify-content:center;height:36px;font-family:var(--display);font-weight:900;color:#FFE27A}
-.wr-stk{display:flex;flex-direction:column;gap:8px}
-.wr-stk>div{display:flex;align-items:center;gap:14px;padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.13);text-align:left}
-.wr-stk b{font-family:var(--display);font-weight:900;font-size:46px;line-height:1;min-width:58px;text-align:center;color:#FFE27A}
-.wr-stk span{display:flex;flex-direction:column;font-family:var(--display);font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.03em;line-height:1.1}
-.wr-stk small{font-family:var(--body);font-weight:400;font-size:12.5px;text-transform:none;letter-spacing:0;opacity:.82;margin-top:2px}
-.wr-gms{display:flex;flex-direction:column;gap:7px}
-.wr-gm{padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.13);text-align:left}
-.wr-gm .eyebrow{color:#FFE27A;font-size:10.5px;letter-spacing:.14em}
-.wr-gm-r{display:flex;align-items:center;gap:10px;margin-top:3px}
-.wr-gm-r span{display:flex;flex-direction:column;min-width:0}
-.wr-gm-r b{font-family:var(--display);font-weight:900;font-size:24px;line-height:1}
-.wr-gm-r small{font-size:12.5px;opacity:.85}
-.wr-chartw{padding:10px 10px 6px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.13)}
-.wr-chart{display:block;width:100%;height:clamp(96px,30vw,140px);overflow:visible}
-.wr-chart .mid{stroke:rgba(255,255,255,.35);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
-.wr-chart .fill{fill:rgba(255,226,122,.18)}
-.wr-chart .ln{fill:none;stroke:#FFE27A;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.wr-chart .hi{fill:#7DF29B}.wr-chart .lo{fill:#FF8A80}
-.wr-axis{display:flex;justify-content:space-between;font-family:var(--display);font-weight:700;font-size:11px;opacity:.75;margin-top:3px}
-.wr-in .q1,.wr-in .q2{color:#7DF29B}.wr-in .q3{color:#D7F27D}.wr-in .q4{color:#FFE27A}.wr-in .q5{color:#FFB46B}.wr-in .q6{color:#FF8A80}
-.wr-deal{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.13);text-align:left}
-.wr-deal .eyebrow{color:#FFE27A;font-size:10.5px;letter-spacing:.14em}
-.wr-deal b{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.15}
-.wr-deal small{font-size:12.5px;opacity:.85}
-.wr-ldr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.wr-ldr>div{display:flex;flex-direction:column;align-items:flex-start;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.13);text-align:left;min-width:0}
-.wr-ldr span{font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#FFE27A}
-.wr-ldr b{font-family:var(--display);font-weight:800;font-size:15px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wr-ldr em{font-style:normal;font-family:var(--display);font-weight:900;font-size:20px;line-height:1}
-.wr-aws{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.wr-aws span{padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.32);border:1px solid rgba(255,226,122,.5);font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.08em}
-.wr-aws b{color:#FFE27A;margin-right:4px}
-.wr-bars{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.13)}
-.wr-bars>div{display:grid;grid-template-columns:96px 1fr 30px;align-items:center;gap:8px;text-align:left}
-.wr-bars span{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.wr-bars i{height:8px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
-.wr-bars em{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#F2C230,#FFE9A0);transform-origin:left;animation:wrbar .9s .5s cubic-bezier(.2,.8,.3,1) both}
-.wr-bars b{font-family:var(--display);font-weight:900;font-size:15px;text-align:right}
-.wr-arch{font-family:var(--display);font-weight:900;font-size:clamp(36px,11vw,56px);line-height:.92;text-transform:uppercase;text-wrap:balance}
-.wr-rks{display:flex;flex-direction:column;gap:7px}
-.wr-rk{display:flex;align-items:center;gap:14px;padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.13);text-align:left}
-.wr-rk b{font-family:var(--display);font-weight:900;font-size:34px;line-height:1;min-width:76px;color:#FFE27A}
-.wr-rk sup{font-size:13px;margin-left:2px}
-.wr-rk span{display:flex;flex-direction:column;font-family:var(--display);font-weight:800;font-size:16px;text-transform:uppercase;letter-spacing:.03em;line-height:1.1}
-.wr-rk small{font-family:var(--body);font-weight:400;font-size:12px;text-transform:none;letter-spacing:0;opacity:.8}
-.wr-hofq{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
-.wr-verdict{font-family:var(--display);font-weight:900;font-size:clamp(38px,12vw,60px);line-height:.92;text-transform:uppercase;text-wrap:balance}
-.wr-in .wr-verdict.a3{animation:chpop .9s .9s cubic-bezier(.2,1.4,.4,1) both}
-.wr-in .wr-verdict.first.a3,.wr-in .wr-verdict.in.a3{animation:chpop .9s .9s cubic-bezier(.2,1.4,.4,1) both,chgleam 3.2s 2s ease-in-out infinite}
-.wr-verdict.close{color:#FFB46B}.wr-verdict.out{color:#FFFFFF;opacity:.92}
-.wr-meter{position:relative;height:12px;margin:14px 6px 18px;border-radius:6px;background:rgba(255,255,255,.18)}
-.wr-meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#F2C230,#FFE9A0);transform-origin:left;animation:wrbar 1.2s 1.2s cubic-bezier(.2,.8,.3,1) both}
-.wr-meter b{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:#FFFFFF;border-radius:2px}
-.wr-meter span{position:absolute;top:18px;transform:translateX(-50%);font-family:var(--display);font-weight:700;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;white-space:nowrap}
-.wr-card{padding:14px;border-radius:20px;background:linear-gradient(180deg,rgba(0,0,0,.46),rgba(0,0,0,.3));border:1px solid rgba(255,226,122,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:12px}
-.wr-ch{display:flex;align-items:center;gap:12px;text-align:left}
-.wr-cf{width:58px;height:58px;flex:none;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.12);box-shadow:0 0 0 2px #FFE27A}
-.wr-cf svg{width:100%;height:100%;display:block}
-.wr-ch .wr-rt b{font-size:21px}
-.wr-cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.wr-cg>div{display:flex;flex-direction:column;align-items:center;padding:8px 2px;border-radius:12px;background:rgba(255,255,255,.07)}
-.wr-cg b{font-family:var(--display);font-weight:900;font-size:22px;line-height:1;white-space:nowrap}
-.wr-cg span{font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#FFE27A;margin-top:3px}
-.wr-ct{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:10px;border-top:1px solid rgba(255,255,255,.14)}
-.wr-ct span{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
-.wr-ct b{font-family:var(--display);font-weight:900;font-size:22px;text-transform:uppercase;letter-spacing:.02em}
-.wr-ct b.gold{color:#FFE27A}
+.wr-in>*{margin:0;flex:none;animation:chup .45s both}
+.wr-in>.grow{flex:1 1 auto;min-height:0}
+.wr-in>:nth-child(2){animation-delay:.1s}.wr-in>:nth-child(3){animation-delay:.2s}.wr-in>:nth-child(4){animation-delay:.3s}.wr-in>:nth-child(n+5){animation-delay:.4s}
+.wr-h{min-height:42px;display:flex;align-items:center;padding-right:76px;font-family:var(--display);font-weight:900;font-size:30px;line-height:.95;text-transform:uppercase;text-wrap:balance}
+.wr-p{background:rgba(5,8,13,.4);border:1px solid rgba(255,255,255,.14);border-radius:14px;background-clip:padding-box}
+.wr-lab{display:block;font-family:var(--display);font-weight:800;font-size:12px;line-height:1.15;letter-spacing:.07em;text-transform:uppercase;color:var(--hi)}
+.wr-say{font-size:15px;line-height:1.4;text-align:center;text-wrap:pretty}
+/* a row of numbers */
+.wr-nums{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center}
+.wr-nums>div{padding:11px 4px 10px;min-width:0}
+.wr-nums>div+div{border-left:1px solid rgba(255,255,255,.13)}
+.wr-nums b{display:block;font-family:var(--display);font-weight:900;font-size:clamp(20px,6.7vw,27px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wr-nums .wr-lab{margin-top:4px;font-size:11px}
+/* a man in front of his club's crest */
+.wr-pic{position:relative;display:block;overflow:hidden;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 48%,#0A0F16))}
+.wr-pic>i{position:absolute;left:50%;top:50%;height:150%;aspect-ratio:1;transform:translate(-50%,-50%);opacity:.24}
+.wr-pic>i svg,.wr-pic>span svg{display:block;width:100%;height:100%}
+.wr-pic>span{position:absolute;left:0;right:0;bottom:-1px;height:95%}
+.wr-pic>span>svg>rect:first-child{fill:transparent}
+.wr-lg{flex:none;display:block;width:34px;height:34px}.wr-lg svg{display:block;width:100%;height:100%}
+/* a portrait card: picture on top, words under it */
+.wr-cards{display:grid;gap:8px;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.wr-man{overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.wr-man .wr-pic{flex:1 1 var(--ph,96px);min-height:var(--ph,96px)}
+.wr-man>div{padding:8px 9px 9px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:1px 6px}
+.wr-man .wr-lab{grid-column:1/-1}
+.wr-nm{min-width:0;font-family:var(--display);text-transform:uppercase}
+.wr-nm small{display:block;font-weight:700;font-size:12px;line-height:1.1;letter-spacing:.05em;opacity:.8}
+.wr-nm b{display:block;font-weight:900;font-size:20px;line-height:1.05;overflow-wrap:anywhere}
+.wr-nm b.long{font-size:16px}
+.wr-v{font-family:var(--display);font-weight:900;font-size:25px;line-height:1;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wr-man>div>p{grid-column:1/-1;margin:2px 0 0;font-size:12.5px;line-height:1.3;opacity:.86}
+.wr-lead1{flex-direction:row}
+.wr-lead1 .wr-pic{flex:0 0 46%}
+.wr-lead1>div{flex:1;align-content:center;padding:12px 14px}
+.wr-lead1 .wr-nm b{font-size:30px}.wr-lead1 .wr-nm b.long{font-size:22px}
+.wr-lead1 .wr-v{grid-column:1/-1;text-align:left;font-size:50px;margin-top:6px}
+.wr-lead1>div>p{font-size:14px}
+/* 1. the opening */
+.wr-who{overflow:hidden;border-radius:18px;display:flex;flex-direction:column}
+.wr-who .wr-pic{flex:1 1 250px;min-height:220px}
+.wr-who h1{margin:0;padding:12px 14px 2px;text-align:center;font-family:var(--display);font-weight:900;font-size:clamp(38px,12vw,56px);line-height:.92;text-transform:uppercase;text-wrap:balance}
+.wr-who p{margin:0;padding:0 14px 13px;text-align:center;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--hi)}
+/* 2. every season */
+.wr-yrs{display:flex;flex-direction:column;padding:12px 12px 10px;gap:8px}
+.wr-bars{flex:1 1 170px;min-height:150px;display:flex;align-items:stretch;gap:3px;position:relative}
+.wr-bars::after{content:"";position:absolute;left:0;right:0;bottom:calc(18px + (100% - 40px)/2);border-top:1px dashed rgba(255,255,255,.5);pointer-events:none}
+.wr-bars>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative}
+.wr-bars>div>span{flex:1;width:100%;margin-top:22px;display:flex;align-items:flex-end;position:relative}
+.wr-bars u{display:block;width:100%;max-width:30px;margin:0 auto;border-radius:4px 4px 1px 1px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);position:relative;transform-origin:bottom;animation:wrgrow .7s .3s cubic-bezier(.2,.8,.3,1) both}
+@keyframes wrgrow{from{transform:scaleY(0)}}
+.wr-bars u svg{position:absolute;left:50%;bottom:calc(100% + 2px);width:20px;height:26px;margin-left:-10px}
+.wr-bars small{height:18px;font:700 11px/20px var(--display);white-space:nowrap;opacity:.9}
+.wr-runs{display:flex;gap:3px}
+.wr-runs>div{flex:var(--n) 1 0;min-width:0;border-top:3px solid var(--c);display:flex;justify-content:center;padding-top:4px}
+.wr-runs .wr-lg{width:26px;height:26px}
+.wr-rows{display:flex;flex-direction:column;justify-content:space-evenly;padding:2px 12px}
+.wr-rows>div{display:flex;align-items:center;gap:11px;padding:7px 0;min-width:0;flex:1 1 auto}
+.wr-rows>div+div{border-top:1px solid rgba(255,255,255,.12)}
+.wr-rows span{flex:1;min-width:0}
+.wr-rows .wr-lg{flex:none}
+.wr-rows span b{display:block;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.1}
+.wr-rows span small{display:block;font-size:13px;line-height:1.3;opacity:.86}
+.wr-rows em{font:900 22px/1 var(--display);font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wr-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wr-two>div{padding:10px 11px;min-width:0}
+.wr-two b{display:block;margin:3px 0 2px;font:900 25px/1 var(--display)}
+.wr-two small{display:block;font-size:13px;line-height:1.32;opacity:.88}
+/* a career of one or two seasons gets a poster for each */
+.wr-solo{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 40%,#0A0F16))}
+.wr-solo>i{position:absolute;left:50%;top:50%;height:120%;aspect-ratio:1;transform:translate(-50%,-50%);opacity:.26}
+.wr-solo svg{display:block;width:100%;height:100%}
+.wr-solo>div{position:relative;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.wr-solo b{display:block;font:900 clamp(84px,27vw,128px)/.85 var(--display);font-variant-numeric:tabular-nums}
+.wr-solo span{display:block;margin-top:12px;font:900 34px/1 var(--display)}
+.wr-solo p{margin:6px 0 0;font-size:17px}
+/* 3. the trophy case */
+.wr-case{display:flex;flex-direction:column;padding:12px 10px 10px;gap:6px}
+.wr-case h3{margin:0;display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);text-transform:uppercase}
+.wr-case h3 b{font-weight:900;font-size:62px;line-height:.85}.wr-case h3 span{font-weight:900;font-size:25px;line-height:1}
+.wr-tro{flex:1 1 auto;display:flex;flex-direction:column;gap:7px}
+.wr-tro>div{flex:1 1 var(--th);min-height:var(--th);display:flex;border-bottom:3px solid rgba(255,255,255,.24)}
+.wr-tro>div>div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding-bottom:3px}
+.wr-tro svg.t{flex:1 1 0;min-height:0;width:100%;filter:drop-shadow(0 5px 8px rgba(0,0,0,.4))}
+.wr-tro b{font:900 var(--tf)/1.15 var(--display)}
+.wr-tro .wr-lg{width:20px;height:20px}
+.wr-tr>div{display:grid;grid-template-columns:118px minmax(0,1fr) 34px;align-items:center;gap:9px;font:800 14px/1.1 var(--display)}
+.wr-tr i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden}
+.wr-tr u{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--hi),#FFFFFF);transform-origin:left;animation:wrbar .8s .4s cubic-bezier(.2,.8,.3,1) both}
+@keyframes wrbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.wr-tr b{font-weight:900;font-size:19px;text-align:right}
+/* 4. games and rivals */
+.wr-gms{display:flex;flex-direction:column;gap:8px}
+.wr-gm{flex:1 1 74px;min-height:74px;padding:8px 12px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:auto 1fr auto;align-items:center;text-align:center;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 74%,transparent),rgba(5,8,13,.5) 42%,rgba(5,8,13,.5) 58%,color-mix(in srgb,var(--b) 74%,transparent))}
+.wr-gm .wr-lg{width:44px;height:44px;grid-area:1/1/4/2}
+.wr-gm .wr-lg~.wr-lg{grid-column:3}
+.wr-gm>:not(.wr-lg){grid-column:2}
+.wr-gm .wr-lab{color:#FFFFFF}
+.wr-gm b{font:900 32px/1 var(--display);font-variant-numeric:tabular-nums}
+.wr-gm b i{font-style:normal;opacity:.55}
+.wr-gm small{font-size:13px;line-height:1.2;opacity:.9}
+/* 6. the numbers they put up */
+.wr-aws{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:10px 12px;font:800 16px/1.2 var(--display);text-align:center}
+.wr-aws b{font-weight:900;font-size:24px;margin-right:5px}
+.wr-faces{padding:9px 10px;display:flex;flex-direction:column;gap:7px}
+.wr-faces>div{display:flex;justify-content:center;gap:7px}
+.wr-faces>div>span:not(.wr-pic){flex:1 1 0;min-width:0;max-width:92px;text-align:center;font:800 13px/1.1 var(--display);overflow-wrap:anywhere}
+.wr-faces .wr-pic{height:58px;border-radius:9px;margin-bottom:4px}
+/* 7. moves */
+.wr-swap{padding:9px 10px;display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:7px 6px;align-items:center}
+.wr-swap>.wr-lab{grid-column:1/-1}
+.wr-swap>i{font:900 22px/1 var(--display);font-style:normal;text-align:center;opacity:.8}
+.wr-side{display:flex;align-items:center;gap:8px;min-width:0}
+.wr-side .wr-pic{flex:none;width:58px;height:52px;border-radius:9px}
+.wr-side span b{display:block;font:900 16px/1.05 var(--display);overflow-wrap:anywhere}
+.wr-side span small{display:block;font-size:12px;line-height:1.25;opacity:.86}
+/* 8. the kind of GM */
+.wr-arch{padding:14px;text-align:center}
+.wr-arch b{display:block;font:900 clamp(36px,11vw,50px)/.92 var(--display);text-transform:uppercase;text-wrap:balance}
+.wr-arch p{margin:8px 0 0;font-size:15px;line-height:1.4;text-wrap:pretty}
+.wr-tr{padding:10px 13px;display:flex;flex-direction:column;justify-content:space-evenly;gap:7px}
+.wr-rep{padding:11px 12px 9px;display:flex;flex-direction:column;gap:6px}
+.wr-rep svg{display:block;width:100%;flex:1 1 90px;min-height:84px;overflow:visible}
+.wr-rep .mid{stroke:rgba(255,255,255,.4);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.wr-rep .fill{fill:rgba(255,255,255,.14)}
+.wr-rep .ln{fill:none;stroke:#FFFFFF;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.wr-rep>div{display:flex;justify-content:space-between;gap:8px;font:800 13px/1.2 var(--display)}
+/* 9. the Hall, your place in history, the way out */
+.wr-hall{overflow:hidden;display:flex;flex-direction:column;border-radius:18px}
+.wr-hall .wr-pic{flex:1 1 150px;min-height:130px}
+.wr-hall>div{padding:12px 14px 14px;text-align:center}
+.wr-verdict{margin:3px 0 0;font:900 clamp(32px,10vw,46px)/.92 var(--display);text-transform:uppercase;text-wrap:balance}
+.wr-hall p{margin:8px 0 0;font-size:14.5px;line-height:1.38;text-wrap:pretty}
+.wr-meter{position:relative;height:12px;margin:14px 0 0;border-radius:6px;background:rgba(255,255,255,.2)}
+.wr-meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--hi),#FFFFFF);transform-origin:left;animation:wrbar 1.1s .7s cubic-bezier(.2,.8,.3,1) both}
+.wr-meter b{position:absolute;left:50%;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:#FFFFFF;box-shadow:0 0 0 2px rgba(5,8,13,.6)}
+.wr-ml{display:grid;grid-template-columns:1fr auto 1fr;margin-top:9px;font:800 13px/1.1 var(--display);text-align:left}
+.wr-ml span:last-child{text-align:right}
+.wr-rk{display:flex;flex-direction:column;padding:4px 13px}
+.wr-rk>div{flex:1 1 auto;display:flex;align-items:baseline;gap:10px;padding:7px 0;font:800 16px/1.1 var(--display)}
+.wr-rk>div+div{border-top:1px solid rgba(255,255,255,.12)}
+.wr-rk span{flex:1}.wr-rk b{font-weight:900;font-size:24px}.wr-rk small{font:400 13px/1 var(--body);opacity:.8}
 .wr-btns{display:flex;gap:8px}
-.wr-btns .btn{flex:1;min-height:48px}
-.wr-btns .btn:not(.primary){background:rgba(255,255,255,.14);color:#FFFFFF;border-color:rgba(255,255,255,.3)}
-@media (prefers-reduced-motion:reduce){.wr-glow,.wr-in *,.wr-prog i::after,.wr-bg{animation:none!important}}
+.wr-btns .btn{flex:1;min-height:50px}
+.wr-btns .btn.primary{background:#FFFFFF;color:#0B111A;border-color:#FFFFFF}
+.wr-btns .btn:not(.primary){background:rgba(5,8,13,.4);color:#FFFFFF;border-color:rgba(255,255,255,.34)}
+@media (prefers-reduced-motion:reduce){.wr-in *,.wr-in>*,.wr-bg{animation:none!important}}
 /* --- the Gridiron Bowl prize wheel: the champions screen's colors and rays, a gold-rimmed wheel of skill points, a gold pointer at the top --- */
 .sp .ch-c{justify-content:flex-start}
 .sp-h{font-size:clamp(34px,10vw,50px)!important}
@@ -4684,7 +4714,7 @@ button.cu-t+button.cu-t{margin-top:10px}
 .fa-choice:first-child{border:0}
 .fa-choice>.row{border:0}
 .fa-pool{--fa-face:42px;--fa-gap:9px}
-.fa-pool .row{grid-template-columns:var(--fa-face) minmax(0,1fr) 43px 50px;column-gap:var(--fa-gap);padding:8px 0;min-height:58px}
+.fa-pool .row{grid-template-columns:var(--fa-face) minmax(0,1fr) 54px 50px;column-gap:var(--fa-gap);padding:8px 0;min-height:58px}
 .fa-pool .fw{width:var(--fa-face);height:var(--fa-face)}
 .fa-pool .fa-info{min-width:0;container-type:inline-size}
 /* names, ages and notes read exactly like a roster row (.row .nm / .row .meta) */
@@ -4706,12 +4736,12 @@ button.cu-t+button.cu-t{margin-top:10px}
  .fa-pool .meta .fa-edge{font-size:11px}
 }
 .fa-pool .ovr,.fa-terms.btn{font-family:"Saira Condensed","Gridiron Cover Type",var(--display)}
-.fa-pool .row>.ovr{min-width:0;padding-inline-end:19px}
+.fa-pool .row>.ovr{min-width:0;padding-inline-end:30px}
 .fa-pool .ovr::after,.fa-ask small{font:700 10px/1 var(--display);letter-spacing:.1em;margin-top:2px}
 .fa-ask{font:400 13px/1.4 var(--body);color:var(--muted);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fa-ask small{display:block;color:var(--muted);text-transform:uppercase}
 .fa-terms.btn{min-height:44px;background-clip:padding-box;border-block-width:5px;border-radius:9px / 13px;padding:0 8px;font-size:13px;letter-spacing:.035em}
-.fa-pool .fa-bid{grid-template-columns:var(--fa-face) minmax(0,1fr) 43px 50px 46px}
+.fa-pool .fa-bid{grid-template-columns:var(--fa-face) minmax(0,1fr) 54px 50px 46px}
 .fa-pool .fa-bid.mine-r{padding-inline:10px}
 .fa-pool .fa-bidders{display:flex;margin-top:4px}
 @media(max-width:440px){
@@ -4726,8 +4756,8 @@ button.cu-t+button.cu-t{margin-top:10px}
  .fa-pool .fa-bid.mine-r{margin-inline:-4px;padding-inline:4px;width:calc(100% + 8px)}
  .fa-terms.btn{padding:0 5px;letter-spacing:0;font-size:11.5px}
  .fa-choice{gap:4px}
- .fa-pool .row{grid-template-columns:var(--fa-face) minmax(0,1fr) 43px 44px}
- .fa-pool .fa-bid{grid-template-columns:var(--fa-face) minmax(0,1fr) 43px 44px 44px}
+ .fa-pool .row{grid-template-columns:var(--fa-face) minmax(0,1fr) 50px 44px}
+ .fa-pool .fa-bid{grid-template-columns:var(--fa-face) minmax(0,1fr) 50px 44px 44px}
  .fa-ask{font-size:12px}
 }
 .row .nm,.fr-card .frow .nm,.pf-top h2.ps-nm,.top .tname{white-space:normal;overflow-wrap:anywhere}
@@ -5720,11 +5750,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 body .fa-pool .row .nm{font-size:14px}
 body .fa-pool .fa-info .meta{flex-wrap:nowrap;overflow:hidden;font-size:12px;gap:0 5px}
 body .fa-pool .fa-info .meta .fa-edge{font-size:11px;overflow:hidden;text-overflow:ellipsis}
-body .fa-pool .row>.ovr{padding-inline-end:12px;margin-left:8px}
+body .fa-pool .row>.ovr{padding-inline-end:28px;margin-left:4px}
 /* Keep the Market player name and context readable at phone widths. */
 @media(max-width:440px){
- #main .fa-choice>.row{grid-template-columns:var(--fa-face) minmax(0,1fr) 27px 50px}
- #main .fa-choice>.row>.ovr{padding-inline-end:0;margin-left:0;text-align:center}
+ #main .fa-choice>.row{grid-template-columns:var(--fa-face) minmax(0,1fr) 50px 50px}
+ #main .fa-choice>.row>.ovr{padding-inline-end:23px;margin-left:0;text-align:center}
  #main .fa-choice .fa-forename{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
  #main .fa-choice .fa-init{display:none}
  #main .fa-choice .row .nm{white-space:normal;overflow:visible;overflow-wrap:anywhere;font-size:13.5px;line-height:1.16}
@@ -5733,7 +5763,7 @@ body .fa-pool .row>.ovr{padding-inline-end:12px;margin-left:8px}
  #main .fa-choice .fa-terms.btn{padding-inline:5px;letter-spacing:0}
 }
 @media(max-width:367px){
- #main .fa-choice>.row{grid-template-columns:var(--fa-face) minmax(0,1fr) 25px 45px}
+ #main .fa-choice>.row{grid-template-columns:var(--fa-face) minmax(0,1fr) 46px 47px}
  #main .fa-choice .row .nm{font-size:13px}
 }
 </style>
@@ -10252,7 +10282,6 @@ const ovrToRep=o=>clamp(Math.round((o-GMX.lo)/(GMX.hi-GMX.lo)*100),0,100);
 const REP={drift:.15,max:10,k:2.3,po:1.5,div:1.5,cf:2.5,gb:3.5,bad:3,badP:3};
 function repOf(g){if(!g)return 50;if(g.rep==null)g.rep=ovrToRep(g.ovr??70);return g.rep;}
 const repCls=r=>r>=80?'q1':r>=62?'q2':r>=45?'q3':r>=30?'q5':'q6';
-const repWord=r=>r>=85?'Elite':r>=70?'Respected':r>=55?'Solid':r>=45?'Neutral':r>=30?'Doubted':'Damaged';
 /* the season's verdict: results against the roster's expectations, then the postseason, then the drift back toward 50 */
 function repSeason(g,y,t){const old=repOf(g),gp=y.w+y.l||1,exW=(y.ex??.5)*gp,dw=y.w-exW,why=[];
   let d=dw*REP.k;
@@ -33603,11 +33632,10 @@ function statTables(list,gameTeam){
 }
 
 /* ===================== Retire from league: the career wrap-up =====================
-   When you retire (from the front-office menu, or at 80) the league stops and your career plays back as a run of full-screen cards, one
-   idea each, like a year-end recap: the numbers, the teams, the best season, the trophies, the streaks, the games you remember, the
-   rivals, your reputation over time, the deals, the players, the honors, the front office, the kind of GM you were, where
-   you rank among every GM the league has had, and last, the Hall of Fame verdict. Tap the right of the screen for the next card, the left to
-   go back. The numbers come from wrapBuild (your GM legacy), worked out once when you retired and kept with the save. */
+   When you retire (from the front-office menu, or at 80) the league stops and your career plays back on nine full-screen cards: who you
+   were, every season, the trophy case, games and rivals, your players, what they did for you, the moves you made, the kind of GM you
+   were, and the Hall of Fame vote with the way out. A card with nothing to show is left out. Tap the right of the screen for the next
+   card, the left to go back. The numbers come from wrapBuild (your GM legacy), worked out once when you retired and kept with the save. */
 const WRAP_ACTS=new Set(['wrapNav','wrapAgain','wrapSkip','toMenu','menuContinue','exportSave','importSave','startGo','freshYes','freshNo','gmLook','gmDone','gmRand','gmSet','randTeam','slotSel','pickTeam']);
 const WR_ARCH={dynasty:['The Dynasty Builder','Trophies were the standard, not the dream. You built something that lasted.'],
   miracle:['The Miracle Worker','Year after year your teams won more than anyone thought they had any right to.'],
@@ -33625,166 +33653,123 @@ const wrPct=(w,l)=>w+l?(w/(w+l)).toFixed(3).replace(/^0/,''):'.000';
 const wrOrd=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);};
 const wrNum=n=>Math.round(n).toLocaleString('en-US');
 function wrFace(id,pos,age,tid,look){try{return faceSVG({id,pos:pos||'QB',age:age||27,tid:tid??null,look:look||null});}catch(e){return '';}}
-const wrLogo=tid=>{const t=wrT(tid);return t?`<span class="wr-lg">${logoSVG(t)}</span>`:'';};
 const wrFin=r=>r==='Won Cup'?`Won the ${CUP}`:r==='Lost title game'?`Lost the ${CUP}`:r==='Lost conf. final'?'Lost the conference final':r==='Lost divisional'?'Lost in the divisional round':r==='Lost wild card'?'Lost in the wild-card round':r==='Missed playoffs'?'Missed the playoffs':r==='In progress'?'Season in progress':r||'';
 const wrRound=rd=>['wild-card round','divisional round','conference final',CUP][rd]||'playoffs';
 /* the career's numbers: built when you retired; a save that retired without them builds them now */
 function wrapData(){const R0=G.retired;if(!R0)return null;if(R0.w&&R0.w.v)return R0.w;
   const g=gmById(R0.gid);if(!g)return null;try{R0.w=wrapBuild(g,R0.why||'vol',true);}catch(e){softErr('wrapBuild',e);return null;}return R0.w;}
 
-/* ---------------- the cards ---------------- */
-function wrapSlides(W){const S=[],gm=W.gm,name=`${gm.f} ${gm.l}`,face=wrFace(gm.id,'GM',W.age,gm.tid,gm.look);
-  const add=(k,bg,html)=>S.push({k,bg,html});
-  const nG=W.w+W.l+W.pw+W.pl,G0=W.games||{};
-  /* 1. the opening */
-  add('intro','tc',`<div class="wr-eb a1">${W.why==='age'?'The final whistle':'The last day at the office'}</div>
-    <div class="wr-face a2">${face}</div>
-    <h1 class="wr-name a3">${name}</h1>
-    <div class="wr-sub a4">General manager · ${W.n?`${W.first}–${W.last}`:W.y}</div>
-    <p class="wr-lead a5">${W.why==='age'?`Every general manager retires at ${GM_RET_AGE}. At ${W.age}, your time has come.`:`At ${W.age}, you walked away on your own terms.`} ${W.n?`It started at age ${W.age0}${W.age>W.age0?', '+plz(W.age-W.age0,'year')+' ago':''}.`:'It was a short stay.'}</p>
-    <p class="wr-big a6">This is your career, wrapped.</p>
-    <div class="wr-hint a7">Tap to continue</div>`);
-  if(!W.n){add('none','ink',`<div class="wr-eb a1">The record book</div><h2 class="wr-h a2">No full seasons</h2><p class="wr-lead a3">You retired before your first season was in the books, so there is not much to look back on. The league will remember you as the GM who knew when to leave.</p>`);
-    return wrapClose(S,W,name,face);}
-  /* 2. by the numbers */
-  add('nums','violet',`<div class="wr-eb a1">By the numbers</div>
-    <div class="wr-hero a2"><b class="wr-cnt" data-n="${W.n}">${W.n}</b><span>${W.n===1?'season':'seasons'} in charge</span></div>
-    <div class="wr-grid a3">
-      <div><b class="wr-cnt" data-n="${nG}">${nG}</b><span>Games</span></div>
-      <div><b>${wrRec(W.w,W.l)}</b><span>Regular season</span></div>
-      <div><b>${wrPct(W.w,W.l)}</b><span>Win rate</span></div>
-      <div><b>${wrRec(W.pw,W.pl)}</b><span>Playoffs</span></div></div>
-    ${G0.n?`<div class="wr-grid two a4"><div><b class="wr-cnt" data-n="${G0.pf}">${wrNum(G0.pf)}</b><span>Points scored</span></div><div><b class="wr-cnt" data-n="${G0.pa}">${wrNum(G0.pa)}</b><span>Points allowed</span></div></div>`:''}
-    <p class="wr-fun a5">${W.w>W.l?`You won ${plz(W.w-W.l,'more game')} than you lost.`:W.w===W.l?'Exactly as many wins as losses. Perfectly balanced.':`The losses outnumbered the wins by ${W.l-W.w}, ${W.stints.length>1?'but teams kept calling':'but the job stayed yours'}.`}${W.part?' Your last season was still going when you left; it counts here.':''}</p>`);
-  /* 3. the franchises */
-  {const st=W.stints,one=st.length===1,rows=st.map((c,i)=>{const t=wrT(c.tid);if(!t)return '';
-      const turn=c.pre&&c.n>=2?(c.w/(c.w+c.l||1))-(c.pre.w/(c.pre.w+c.pre.l||1)):null;
-      return `<div class="wr-row a${Math.min(7,3+i)}" style="--rc:${teamPop(t)}">${wrLogo(c.tid)}<span class="wr-rt"><b>${t.city} ${t.name}</b><small>${c.y0===c.y1?c.y0:`${c.y0}–${c.y1}`} · ${plz(c.n,'season')}${c.gb?` · ${plz(c.gb,'title')}`:c.po?` · ${c.po} playoff ${c.po===1?'trip':'trips'}`:''}</small></span><span class="wr-rr"><b>${wrRec(c.w,c.l)}</b>${turn!=null&&Math.abs(turn)>=.08?`<small class="${turn>0?'up':'dn'}">${turn>0?'+':'−'}${Math.round(Math.abs(turn)*100)}% wins</small>`:''}</span></div>`;}).slice(0,6).join('');
-    add('teams','tc',`<div class="wr-eb a1">${one||new Set(st.map(c=>c.tid)).size===1?'One team':`${nWord(new Set(st.map(c=>c.tid)).size)} franchises`}</div>
-      <h2 class="wr-h a2">${one?'You never left':st.length>=4?'Have briefcase, will travel':'Where you made your name'}</h2>
-      <div class="wr-list">${rows}</div>
-      ${(()=>{const f=st.filter(c=>c.first);return f.length?`<p class="wr-fun a7">You brought ${f.map(c=>wrT(c.tid)?wrT(c.tid).city:'').filter(Boolean).join(' and ')} ${f.length===1?'its':'their'} first ever ${CUP}.</p>`:st.length>6?`<p class="wr-fun a7">…and ${st.length-6} more stops.</p>`:'';})()}`);}
-  /* 4. the best season */
-  if(W.best){const b=W.best,t=wrT(b.tid);
-    add('best','gold',`<div class="wr-eb a1">Your best season</div>
-      <div class="wr-year a2">${b.y}</div>
-      <div class="wr-tm a3">${wrLogo(b.tid)}<b>${t?`${t.city} ${t.name}`:''}</b></div>
-      <div class="wr-grid a4"><div><b>${wrRec(b.w,b.l)}</b><span>Record</span></div><div><b>${b.seed?`#${b.seed}`:'—'}</b><span>Seed</span></div><div><b>${wrRec(b.pw,b.pl)}</b><span>Playoffs</span></div></div>
-      <p class="wr-lead a5">${wrFin(b.res)}.${b.ex!=null?` The roster was built to win about ${Math.round(b.ex*(b.w+b.l))}; your team won ${b.w}.`:''}</p>
-      ${W.most&&W.most.y!==b.y&&W.most.over>=2?`<p class="wr-fun a6">Biggest surprise: ${W.most.y}, when your team won ${W.most.w}, about ${Math.round(W.most.over)} more than anyone expected.</p>`:''}
-      ${W.worst&&W.worst.y!==b.y?`<p class="wr-fun dim a7">And the one to forget: ${W.worst.y}, ${wrRec(W.worst.w,W.worst.l)}.</p>`:''}`);}
-  /* 5. the hardware */
-  {const gb=W.gbY,cups=gb.length?`<div class="wr-cups a3">${gb.slice(0,8).map(x=>`<span class="wr-cup">${TROPHY}<small>${x.y}</small></span>`).join('')}${gb.length>8?`<span class="wr-cup more">+${gb.length-8}</span>`:''}</div>`:'';
-    add('hw',gb.length?'gold':'steel',`<div class="wr-eb a1">The trophy case</div>
-      <div class="wr-hero a2"><b class="wr-cnt" data-n="${W.gb}">${W.gb}</b><span>${W.gb===1?CUP:`${CUP}s`}</span></div>${cups}
-      <div class="wr-grid a4"><div><b>${W.cf}</b><span>Conference titles</span></div><div><b>${W.dv}</b><span>Division titles</span></div><div><b>${W.po}</b><span>Playoff trips</span></div></div>
-      <p class="wr-fun a5">${W.gb>=3?`${nWord(W.gb).replace(/^./,c=>c.toUpperCase())} rings. That's a dynasty by any definition.`:W.gb?`${W.gb===1?'One ring':'Two rings'}, and nobody can take ${W.gb===1?'it':'them'} away.`:W.cf?`You reached the ${CUP} ${plz(W.cf,'time')} but never won it. So close.`:W.po?`${plz(W.po,'playoff trip')}, but the big one never came.`:'No trophies this time. Not every career is about the hardware.'}</p>`);}
-  /* 6. streaks */
-  {const R=W.runs,bs=G0.bs,items=[];
-    if(bs&&bs.n>=4)items.push([`${bs.n}`,`straight wins`,bs.y0===bs.y1?`in ${bs.y1}`:`from ${bs.y0} to ${bs.y1}`]);
-    if(R.po.n>=2)items.push([`${R.po.n}`,`seasons in a row in the playoffs`,`${R.po.y0}–${R.po.y1}`]);
-    if(R.win.n>=2)items.push([`${R.win.n}`,`winning seasons in a row`,`${R.win.y0}–${R.win.y1}`]);
-    if(R.gb.n>=2)items.push([`${R.gb.n}`,`straight titles`,`${R.gb.y0}–${R.gb.y1}`]);
-    if(items.length)add('runs','teal',`<div class="wr-eb a1">On a roll</div><h2 class="wr-h a2">Your longest streaks</h2>
-      <div class="wr-stk">${items.map((x,i)=>`<div class="a${3+i}"><b class="wr-cnt" data-n="${x[0]}">${x[0]}</b><span>${x[1]}<small>${x[2]}</small></span></div>`).join('')}</div>`);}
-  /* 7. the games you remember */
-  if(G0.n){const gl=(e,lab,cls)=>{if(!e)return '';const t=wrT(e.o);return `<div class="wr-gm ${cls||''}"><span class="eyebrow">${lab}</span><div class="wr-gm-r">${wrLogo(e.o)}<span><b>${e.us}–${e.th}</b><small>${e.h?'vs':'at'} ${t?t.name:'—'} · ${e.y}${e.po?` · ${wrRound(e.rd)}`:''}${e.ot?' · OT':''}</small></span></div></div>`;};
-    add('games','crimson',`<div class="wr-eb a1">The games you remember</div><h2 class="wr-h a2">Highs and lows</h2>
-      <div class="wr-gms a3">${gl(G0.bw,'Biggest win','hi')}${gl(G0.bl,'Worst loss','lo')}${G0.hb&&(!G0.bl||['y','o','us','th','po','rd','ot','h'].some(k=>G0.hb[k]!==G0.bl[k]))?gl(G0.hb,'The one that hurt most','lo'):''}</div>
-      <div class="wr-grid a5"><div><b>${wrRec(G0.otw,G0.otl)}</b><span>In overtime</span></div><div><b>${G0.so}</b><span>Shutouts</span></div><div><b>${(G0.pf/Math.max(1,G0.n)).toFixed(1)}</b><span>Points a game</span></div></div>`);}
-  /* 8. rivals */
-  {const R=W.riv||{},row=(o,lab,mine)=>{if(!o)return '';const t=wrT(o.tid);return `<div class="wr-rv a${mine?4:3}"><span class="wr-rf">${wrFace(o.id,'GM',o.age,o.tid,o.look)}</span><span class="wr-rt"><span class="eyebrow">${lab}</span><b>${o.n}</b><small>${t?t.name:'Out of the league'}</small></span><span class="wr-rr"><b>${wrRec(o.us,o.them)}</b><small>your record</small></span></div>`;};
-    const tm=(x,lab)=>{if(!x)return '';const t=wrT(x.tid);return `<div class="wr-row a5">${wrLogo(x.tid)}<span class="wr-rt"><span class="eyebrow">${lab}</span><b>${t?`${t.city} ${t.name}`:''}</b></span><span class="wr-rr"><b>${wrRec(x.w,x.l)}</b></span></div>`;};
-    if(R.nem||R.fav||R.favT||R.toughT)add('riv','ink',`<div class="wr-eb a1">Rivals</div><h2 class="wr-h a2">${R.nem?'Your nemesis':'The other side of the field'}</h2>
-      <div class="wr-list">${row(R.nem,'Had your number')}${row(R.fav,'Your favorite opponent',1)}${tm(R.favT,'The team you beat most')}${R.toughT&&(!R.favT||R.toughT.tid!==R.favT.tid)?tm(R.toughT,'Your toughest opponent'):''}</div>`);}
-  /* 9. reputation */
-  if(W.rep&&W.rep.H&&W.rep.H.length>=2){const H=W.rep.H,w=300,h=120,x=i=>8+i*(w-16)/Math.max(1,H.length-1),y=v=>h-8-(v/100)*(h-16);
-    const pts=H.map((p,i)=>`${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(' '),hiI=H.findIndex(p=>p===H.reduce((a,b)=>b.v>a.v?b:a)),loI=H.findIndex(p=>p===H.reduce((a,b)=>b.v<a.v?b:a));
-    const svg=`<svg class="wr-chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(50)}" y2="${y(50)}" class="mid"/><polygon points="8,${h-8} ${pts} ${x(H.length-1).toFixed(1)},${h-8}" class="fill"/><polyline points="${pts}" class="ln"/><circle cx="${x(hiI)}" cy="${y(H[hiI].v)}" r="4.5" class="hi"/><circle cx="${x(loI)}" cy="${y(H[loI].v)}" r="4" class="lo"/></svg>`;
-    add('rep','blue',`<div class="wr-eb a1">Your reputation</div><h2 class="wr-h a2">How the league saw you</h2>
-      <div class="wr-chartw a3">${svg}<div class="wr-axis"><span>${H[0].y}</span><span>${H[H.length-1].y}</span></div></div>
-      <div class="wr-grid a4"><div><b class="${repCls(W.rep.hi.v)}">${W.rep.hi.v}</b><span>Peak · ${W.rep.hi.y}</span></div><div><b class="${repCls(W.rep.lo.v)}">${W.rep.lo.v}</b><span>Low · ${W.rep.lo.y}</span></div><div><b class="${repCls(W.rep.end)}">${W.rep.end}</b><span>At the end</span></div></div>
-      <p class="wr-fun a5">You left ${({Elite:'as one of the most respected executives in the game',Respected:'well respected around the league',Solid:'with a solid name',Neutral:'with the league still making up its mind',Doubted:'with doubters around the league',Damaged:'with a reputation that needed repair'})[repWord(W.rep.end)]}.${W.rep.jump&&W.rep.jump.d>=6?` Your best year for it was ${W.rep.jump.y} (+${W.rep.jump.d}).`:''}${W.rep.out?` You spent ${plz(W.rep.out,'season')} out of work along the way.`:''}</p>`);}
-  /* 10. the draft room */
-  if(W.draft&&W.draft.n){const D=W.draft,pk=(d,lab,cls)=>d?`<div class="wr-pl ${cls||''}"><span class="wr-pf">${wrFace(d.pid,d.pos,24)}</span><span class="wr-rt"><span class="eyebrow">${lab}</span><b>${d.pos} ${d.n}</b><small>${d.y} · round ${d.rd}, pick ${d.pk}</small></span><span class="wr-rr"><b class="${ovrCls(d.peak||0)}">${d.peak||'—'}</b><small>best</small></span></div>`:'';
-    add('draft','green',`<div class="wr-eb a1">The draft room</div>
-      <div class="wr-hero a2"><b class="wr-cnt" data-n="${D.n}">${D.n}</b><span>${D.n===1?'player drafted':'players drafted'}</span></div>
-      <div class="wr-grid a3"><div><b>${D.r1}</b><span>First-rounders</span></div><div><b>${D.p85}</b><span>Became 85+</span></div><div><b>${D.p90}</b><span>Became 90+</span></div></div>
-      <div class="wr-list a4">${pk(D.best,'Your best pick','hi')}${D.steal?pk(D.steal,'The steal','hi'):''}${D.bust&&D.bust.peak<72?pk(D.bust,'The one that got away','lo'):''}</div>`);}
-  /* 11. the deals */
-  if((W.trades&&W.trades.n)||(W.fa&&W.fa.n)){const T0=W.trades,F=W.fa,b=T0.best;
-    const assets=(players=[],picks=[])=>[
-      players.slice(0,2).map(q=>q.pos+' '+q.n).join(', ')+(players.length>2?' and more':''),
-      picks.length?plz(picks.length,'pick'):''
-    ].filter(Boolean).join(' and ');
-    add('deals','coral',`<div class="wr-eb a1">Wheeling and dealing</div>
-      <div class="wr-grid a2"><div><b class="wr-cnt" data-n="${T0.n}">${T0.n}</b><span>Trades</span></div><div><b class="wr-cnt" data-n="${T0.players}">${T0.players}</b><span>Players moved</span></div><div><b class="wr-cnt" data-n="${F.n}">${F.n}</b><span>Free agents signed</span></div></div>
-      ${b&&(b.in.length||b.pin?.length)?`<div class="wr-deal a3"><span class="eyebrow">Your best trade · ${b.y}</span><b>Got ${assets(b.in,b.pin)}</b><small>${wrT(b.o)?`from ${wrT(b.o).name} `:''}for ${assets(b.out,b.pout)||'almost nothing'}${b.in[0]?.bo?` · ${b.in[0].n.split(' ').pop()} reached ${b.in[0].bo} with you`:''}</small></div>`:''}
-      ${T0.worst?`<div class="wr-deal lo a4"><span class="eyebrow">The one you'd take back · ${T0.worst.y}</span><b>Sent away ${assets(T0.worst.out,T0.worst.pout)}</b><small>${T0.worst.out[0]?.pk?`${T0.worst.out[0].n.split(' ').pop()} reached ${T0.worst.out[0].pk}`:'Received '+assets(T0.worst.in,T0.worst.pin)}</small></div>`:''}
-      ${F.best?`<div class="wr-deal a5"><span class="eyebrow">Best signing · ${F.best.y}</span><b>${F.best.pos} ${F.best.n}</b><small>${money(F.best.amt)} × ${F.best.yrs} yr${F.best.ys?` · ${plz(F.best.ys,'season')} with you, best ${F.best.bo}`:''}</small></div>`:''}
-      ${F.spend?`<p class="wr-fun a6">You handed out ${money(F.spend)} in free-agent contracts${F.big?`, the biggest to ${F.big.pos} ${F.big.n} (${money(F.big.amt*F.big.yrs)})`:''}.</p>`:''}`);}
-  /* 12. your guys */
-  if(W.players&&W.players.core.length){const C=W.players.core;
-    add('core','tc',`<div class="wr-eb a1">Your guys</div><h2 class="wr-h a2">The players who defined your teams</h2>
-      <div class="wr-list">${C.map((p,i)=>`<div class="wr-pl a${Math.min(7,3+i)}"><span class="wr-rank">${i+1}</span><span class="wr-pf">${wrFace(p.id,p.pos,p.a)}</span><span class="wr-rt"><b>${p.pos} ${p.n}</b><small>${plz(p.ys,'season')} with you${p.y0?` · ${p.y0===p.y1?p.y0:`${p.y0}–${p.y1}`}`:''}</small></span><span class="wr-rr"><b class="${ovrCls(p.bo)}">${p.bo}</b><small>best</small></span></div>`).join('')}</div>
-      <p class="wr-fun a7">${plz(W.players.n,'player')} suited up for you in all.</p>`);}
-  /* 13. leaders, honors, Hall of Famers, records */
-  {const P=W.players||{},L=P.leaders||[],aw=Object.entries(P.aw||{}),hof=P.hof||[],rec=P.recs||[];
-    if(L.length||aw.length||hof.length||rec.length)add('honors','purple',`<div class="wr-eb a1">Hall of honors</div><h2 class="wr-h a2">What your players did for you</h2>
-      ${L.length?`<div class="wr-ldr a3">${L.slice(0,6).map(x=>`<div><span>${x.lab}</span><b>${x.n}</b><em>${wrNum(x.v)}</em></div>`).join('')}</div>`:''}
-      ${aw.length?`<div class="wr-aws a4">${aw.map(([k,n])=>`<span><b>${n}×</b>${AWARD_SHORT[k]||k}</span>`).join('')}</div>`:''}
-      ${hof.length?`<p class="wr-fun a5">${plz(hof.length,'Hall of Famer')} played for you: ${hof.slice(0,4).map(h=>h.n).join(', ')}${hof.length>4?' and more':''}.</p>`:''}
-      ${rec.length?`<p class="wr-fun a6">League records set on your watch: ${rec.slice(0,3).map(r=>`${(RCATS.find(c=>c[0]===r.k)||[0,r.k])[1].toLowerCase()} (${r.n}, ${r.y})`).join('; ')}.</p>`:''}`);}
-  /* 14. the front office */
-  {const K=W.sk||{},lv=K.lv||{},any=K.earn||K.sp;
-    if(any)add('fo','steel',`<div class="wr-eb a1">The front office</div><h2 class="wr-h a2">How you built your operation</h2>
-      <div class="wr-grid a3"><div><b class="wr-cnt" data-n="${K.earn}">${K.earn}</b><span>Skill points earned</span></div><div><b class="wr-cnt" data-n="${K.sp}">${K.sp}</b><span>Spent</span></div></div>
-      <div class="wr-bars a4">${SK_AREAS.map(([k,l])=>{const r=skRatingAt(lv[k]);return `<div><span>${l}</span><i><em style="width:${Math.round((r-GMX.lo)/(GMX.hi-GMX.lo)*100)}%"></em></i><b>${r}</b></div>`;}).join('')}</div>
-      <p class="wr-fun a5">${(()=>{const top=SK_AREAS.slice().sort((a,b)=>(lv[b[0]]||0)-(lv[a[0]]||0))[0];return (lv[top[0]]||0)?`Your specialty: ${top[1].toLowerCase()}.`:'You kept your skill points in your pocket.';})()}</p>`);}
-  /* 15. the kind of GM you were */
-  {const A=WR_ARCH[W.arch]||WR_ARCH.grinder;
-    add('arch','magenta',`<div class="wr-eb a1">Your front-office personality</div><h2 class="wr-arch a2">${A[0]}</h2><p class="wr-lead a3">${A[1]}</p>
-      <div class="wr-bars a4">${W.bars.map(([l,v])=>`<div><span>${l}</span><i><em style="width:${v}%"></em></i><b>${v}</b></div>`).join('')}</div>`);}
-  /* 16. where you rank */
-  {const R=W.ranks,rk=(r,lab,v)=>r&&v?`<div class="wr-rk"><b>${r.r===1?'1st':wrOrd(r.r)}${r.tie?'<sup>T</sup>':''}</b><span>${lab}<small>of ${r.of} GMs</small></span></div>`:'';
-    add('ranks','ink',`<div class="wr-eb a1">League history</div><h2 class="wr-h a2">Among every GM the league has had</h2>
-      <div class="wr-rks a3">${rk(R.w,'Most wins',W.w)}${rk(R.gb,`Most ${CUP}s`,W.gb)}${rk(R.po,'Most playoff trips',W.po)}${rk(R.n,'Most seasons',W.n)}${rk(R.wp,'Best win rate (5+ seasons)',W.wp)}</div>`);}
-  /* 17. the verdict */
-  {const H=W.hof,v=H.verdict,lab={first:'First-ballot Hall of Famer',in:'Hall of Famer',close:'On the doorstep',out:'Not a Hall of Famer'}[v];
-    const lead={first:'They will not even wait. Your bust goes up the first year you are eligible.',in:'The voters agree: your name belongs with the greats of the front office.',close:`Close, but not quite. About ${plz(Math.max(1,H.need),'more point')} on the scorecard would have done it; one more deep playoff run might have been enough.`,out:W.gb?'A ring, but not enough of a body of work for the voters.':`The Hall wants titles and long runs of winning. It needed ${H.need} more points on the scorecard.`}[v];
-    const pc=Math.min(100,Math.round(H.sc/(H.line*2)*100)),lp=50;
-    add('hof',v==='first'||v==='in'?'hof':'ink',`<div class="wr-eb a1">The Hall of Fame</div><div class="wr-hofq a2">The voters have decided…</div>
-      <h2 class="wr-verdict ${v} a3">${lab}</h2>
-      <div class="wr-meter a4"><i style="width:${pc}%"></i><b style="left:${lp}%"></b><span style="left:${lp}%">The line</span></div>
-      <div class="wr-grid two a5"><div><b>${H.sc}</b><span>Your score</span></div><div><b>${H.line}</b><span>Needed</span></div></div>
-      <p class="wr-lead a6">${lead}${(v==='first'||v==='in')&&H.of?` You'd rank ${wrOrd(H.rank)} of the ${H.of+1} GMs in the Hall.`:''}</p>`);}
-  return wrapClose(S,W,name,face);}
-/* the last card: everything at a glance, and the way out */
-function wrapClose(S,W,name,face){const A=WR_ARCH[W.arch]||WR_ARCH.grinder,v=W.hof?W.hof.verdict:'out',t=wrT(W.gm.tid);
-  S.push({k:'sum',bg:'tc',html:`<div class="wr-card a1">
-      <div class="wr-ch"><span class="wr-cf">${face}</span><span class="wr-rt"><b>${name}</b><small>General manager · ${W.n?`${W.first}–${W.last}`:W.y}</small></span>${t?wrLogo(t.id):''}</div>
-      <div class="wr-cg"><div><b>${W.n}</b><span>Seasons</span></div><div><b>${wrRec(W.w,W.l)}</b><span>Record</span></div><div><b>${W.gb}</b><span>Titles</span></div><div><b>${W.po}</b><span>Playoffs</span></div><div><b>${new Set((W.stints||[]).map(c=>c.tid)).size}</b><span>Teams</span></div><div><b>${W.draft?W.draft.n:0}</b><span>Picks</span></div></div>
-      <div class="wr-ct"><span>${A[0]}</span><b class="${v==='first'||v==='in'?'gold':''}">${v==='first'?'First-ballot Hall of Famer':v==='in'?'Hall of Famer':v==='close'?'Just missed the Hall':'Not in the Hall'}</b></div></div>
-    <p class="wr-fun a2">Thanks for running the show.</p>
-    <div class="wr-btns a3"><button class="btn primary" data-act="toMenu">Main menu</button><button class="btn" data-act="wrapAgain">Watch again</button></div>`});
+/* ---------------- the cards ----------------
+   Every card fills the phone: give the parts that should stretch the class "grow". All of it reads the numbers filed by wrapBuild. */
+function wrapSlides(W){
+  const S=[],add=(k,bg,html)=>S.push({k,bg,html}),G0=W.games||{},gm=W.gm,led=gmById(gm.id)?.lg?.p||{},Y=W.seasons||[];
+  /* the club you ran in a given year */
+  const clubIn=y=>Y.find(s=>s.y===y)?.tid??gm.tid;
+  const box=(cls,html,st)=>`<div class="wr-p ${cls}"${st?` style="${st}"`:''}>${html}</div>`;
+  const nums=(list,cls='')=>box('wr-nums '+cls,list.map(([v,l,n])=>`<div><b${n?` class="wr-cnt" data-n="${n}"`:''}>${v}</b><span class="wr-lab">${l}</span></div>`).join(''));
+  const pic=(svg,tid)=>{const t=wrT(tid);return `<span class="wr-pic" style="--c:${t?gwCol(t):'#3A4654'}"><i>${t?logoSVG(t):gflLogo()}</i><span>${whBust(svg)}</span></span>`;};
+  const man=(id,pos,age,tid)=>pic(faceSVG({...(anyP(id)||(G.hof||[]).find(h=>h.p?.id===id)?.p||{id,pos,age:age||27}),tid,champPortrait:true,jn:0}),tid);
+  const boss=(o,tid)=>pic(wrFace(o.id,'GM',o.age,tid,o.look),tid);
+  const nm=n=>{const w=String(n).split(' '),f=w.length>1?w.shift():'',l=w.join(' ');return `<span class="wr-nm"><small>${pressEsc(f)}</small><b${l.length>9?' class="long"':''}>${pressEsc(l)}</b></span>`;};
+  const card=(p,lab,n,v,line,cls='')=>box('wr-man '+cls,`${p}<div>${lab?`<span class="wr-lab">${lab}</span>`:''}${nm(n)}${v!=null&&v!==''?`<b class="wr-v">${v}</b>`:''}${line?`<p>${line}</p>`:''}</div>`);
+  const span=(a,b)=>a===b?String(a):a+'–'+b,logo=tid=>wrT(tid)?`<span class="wr-lg">${logoSVG(wrT(tid))}</span>`:'';
+  const clubs=new Set(W.stints.map(c=>c.tid)).size;
+
+  /* 1. who you were */
+  add('intro','tc',box('wr-who grow',`${boss({id:gm.id,age:W.age,look:gm.look},gm.tid)}<h1>${pressEsc(gm.f+' '+gm.l)}</h1><p>General manager, ${W.n?span(W.first,W.last):W.y}</p>`)
+    +(W.n?nums([[W.n,W.n===1?'Season':'Seasons',W.n],[wrRec(W.w,W.l),'Record'],[W.gb,W.gb===1?'Title':'Titles'],[clubs,clubs===1?'Club':'Clubs']]):'')
+    +`<p class="wr-say">${W.why==='age'?`Every general manager retires at ${GM_RET_AGE}. Your time has come.`:`At ${W.age}, you walked away on your own terms.`} ${W.n?W.age>W.age0?`You took your first job at ${W.age0}.`:'It was a short stay.':'You left before finishing a season.'} Tap to look back.</p>`);
+
+  if(W.n){
+    /* 2. every season you ran a club */
+    {const b=W.best,w=W.worst&&W.worst.y!==b?.y?W.worst:null,few=Y.length<=6;
+      const step=Math.max(1,Math.ceil(Y.length/7)),bars=Y.map((s,i)=>`<div><span><u style="--c:${teamPop(T(s.tid))};height:${Math.max(3,100*s.w/((s.w+s.l)||1)).toFixed(0)}%">${s.gb?wrTro():''}</u></span><small>${(Y.length-1-i)%step===0?'’'+String(s.y).slice(2):''}</small></div>`).join('');
+      const list=Y.length<=2?Y.map(s=>box('wr-solo grow',`<i>${logoSVG(T(s.tid))}</i><div><b>${wrRec(s.w,s.l)}</b><span>${s.y}</span><p>${wrFin(s.res)}.</p></div>`,`--c:${gwCol(T(s.tid))}`)).join(''):few?box('wr-rows grow',Y.map(s=>`<div>${logo(s.tid)}<span><b>${s.y}</b><small>${wrFin(s.res)}</small></span><em>${wrRec(s.w,s.l)}</em></div>`).join(''))
+        :box('wr-yrs grow',`<span class="wr-lab">Share of games won. A trophy marks a title.</span><div class="wr-bars">${bars}</div>${clubs>1?`<div class="wr-runs">${W.stints.map(c=>`<div style="--n:${c.n};--c:${teamPop(T(c.tid))}">${c.n/Y.length>=.075?logo(c.tid):''}</div>`).join('')}</div>`:''}`);
+      const jobs=!few&&clubs>1?box('wr-rows',W.stints.slice().sort((p,q)=>q.n-p.n).slice(0,4).sort((p,q)=>p.y0-q.y0).map(c=>`<div>${logo(c.tid)}<span><b>${T(c.tid).city} ${T(c.tid).name}</b><small>${span(c.y0,c.y1)}${c.gb?', '+plzW(c.gb,'title'):c.po?', '+plzW(c.po,'playoff trip'):''}</small></span><em>${wrRec(c.w,c.l)}</em></div>`).join('')):'';
+      const two=b&&Y.length>2?`<div class="wr-two">${box('',`<span class="wr-lab">Best season</span><b>${b.y}, ${wrRec(b.w,b.l)}</b><small>${wrFin(b.res)}.</small>`)}${w?box('',`<span class="wr-lab">Worst season</span><b>${w.y}, ${wrRec(w.w,w.l)}</b><small>${wrFin(w.res)}.</small>`):W.most?box('',`<span class="wr-lab">Biggest surprise</span><b>${W.most.y}, ${wrRec(W.most.w,W.most.l)}</b><small>${wrFin(W.most.res)}.</small>`):''}</div>`:'';
+      add('years','blue',`<h2 class="wr-h">${Y.length===1?'Your only season':clubs===1?`${cap1(numW(W.n))} seasons in ${T(gm.tid).city}`:`${cap1(numW(W.n))} seasons, ${numW(clubs)} clubs`}</h2>${list}${jobs}${two}`+(W.gb||!few||!W.po?'':nums([[W.po,W.po===1?'Playoff trip':'Playoff trips'],[W.dv,W.dv===1?'Division title':'Division titles'],[W.cf,W.cf===1?'Conference title':'Conference titles']]))
+        +nums([...(W.pw+W.pl?[[wrRec(W.pw,W.pl),'In the playoffs']]:[]),[wrPct(W.w,W.l),'Win rate'],...(G0.n?[[wrNum(G0.pf),'Points scored'],[wrNum(G0.pa),'Points allowed']]:[])]));}
+
+    /* 3. everything you won: every trophy, however many there are */
+    {const gb=W.gbY,n=gb.length,rows=n<=4?1:n<=8?2:n<=15?3:n<=24?4:Math.ceil(n/8),per=Math.ceil(n/rows),shelf=[...Array(rows).keys()].map(i=>gb.slice(Math.ceil(i*n/rows),Math.ceil((i+1)*n/rows))),mixed=new Set(gb.map(x=>x.tid)).size>1,R=W.runs;
+      /* no titles: the playoff runs themselves, deepest first */
+      const deep=['Lost title game','Lost conf. final','Lost divisional','Lost wild card'],tried=Y.filter(y=>deep.includes(y.res)).sort((a,b)=>deep.indexOf(a.res)-deep.indexOf(b.res)||b.w-a.w).slice(0,9);
+      const run=[[G0.bs?.n>=4&&G0.bs,'wins in a row'],[R.gb.n>=2&&R.gb,'titles in a row'],[R.po.n>=2&&R.po,'playoff trips in a row'],[R.win.n>=2&&R.win,'winning seasons in a row']].filter(r=>r[0]).slice(0,3);
+      if(n||tried.length&&Y.length>6)add('hw','steel',`<h2 class="wr-h">${n?'The trophy case':'Your playoff runs'}</h2>`+(n?box('wr-case grow',`<h3><b class="wr-cnt" data-n="${n}">${n}</b><span>${n===1?CUP:CUP+'s'}</span></h3><div class="wr-tro" style="--th:${rows===1?190:rows===2?120:rows===3?88:64}px;--tf:${per<=4?19:per<=6?16:13}px">${shelf.map(sh=>`<div>${sh.map(x=>`<div>${wrTro('t')}<b>${x.y}</b>${mixed?logo(x.tid):''}</div>`).join('')}</div>`).join('')}</div>`):box('wr-rows grow',tried.map(y=>`<div>${logo(y.tid)}<span><b>${y.y}</b><small>${wrFin(y.res)}</small></span><em>${wrRec(y.w,y.l)}</em></div>`).join('')))
+        +nums([[W.cf,W.cf===1?'Conference title':'Conference titles'],[W.dv,W.dv===1?'Division title':'Division titles'],[W.po,W.po===1?'Playoff trip':'Playoff trips']])
+        +(run.length?nums(run.map(([r,l])=>[r.n,`${l}<br>${span(r.y0,r.y1)}`])):''));}
+
+    /* 4. the games you remember and the people across the field */
+    {const game=(e,lab)=>{if(!e)return '';const u=wrT(clubIn(e.y)),t=wrT(e.o);if(!t||!u)return '';return box('wr-gm',`${logo(u.id)}<span class="wr-lab">${lab}</span>${logo(t.id)}<b>${e.us}<i>–</i>${e.th}</b><small>${e.y}, ${e.po?wrRound(e.rd):e.h?'at home':'on the road'}${e.ot?', overtime':''}</small>`,`--a:${gwCol(u)};--b:${gwCol(t)}`);};
+      const same=G0.hb&&G0.bl&&['y','o','us','th','po','rd'].every(k=>G0.hb[k]===G0.bl[k]),games=[game(G0.bw,'Biggest win'),game(G0.bl,'Worst loss'),same?'':game(G0.hb,'The one that hurt most')].join('');
+      const V=W.riv||{},gmc=(o,lab)=>o?card(boss(o,o.tid),lab,o.n,wrRec(o.us,o.them),wrT(o.tid)?wrT(o.tid).city+' '+wrT(o.tid).name:'Out of the league'):'',foes=gmc(V.nem,'He had your number')+gmc(V.fav,'You had his');
+      const tm=(x,lab)=>x&&wrT(x.tid)?`<div>${logo(x.tid)}<span><small>${lab}</small><b>${T(x.tid).city} ${T(x.tid).name}</b></span><em>${wrRec(x.w,x.l)}</em></div>`:'',teams=(V.favT&&V.favT.w>V.favT.l?tm(V.favT,'You beat them most'):'')+(V.toughT&&V.toughT.l>V.toughT.w?tm(V.toughT,'They beat you most'):'');
+      if(games||foes||teams)add('games','crimson',`<h2 class="wr-h">Games and rivals</h2>${games?`<div class="wr-gms grow">${games}</div>`:''}${foes?`<div class="wr-cards grow" style="--n:${V.nem&&V.fav?2:1};--ph:92px">${foes}</div>`:''}${teams?box('wr-rows',teams):''}`
+        +(G0.n?nums([[wrRec(G0.otw,G0.otl),'In overtime'],[G0.so,'Shutouts'],[(G0.pf/G0.n).toFixed(1),'Points a game']]):''));}
+
+    /* 5. your men */
+    const P=W.players||{},core=P.core||[];
+    if(core.length){const [a,...rest]=core,who=p=>man(p.id,p.pos,p.a,clubIn(p.by||p.y0)),yrs=p=>`${plzW(p.ys,'season')} with you${p.y0?', '+span(p.y0,p.y1):''}`;
+      add('core','tc',`<h2 class="wr-h">The players who made your teams</h2>`+card(who(a),'No. 1, '+posW(a.pos),a.n,a.bo,'His best rating. '+cap1(yrs(a))+'.','wr-lead1 grow')
+        +(rest.length?`<div class="wr-cards grow" style="--ph:86px">${rest.map((p,i)=>card(who(p),`No. ${i+2}, ${p.pos}`,p.n,p.bo,cap1(yrs(p)))).join('')}</div>`:'')
+        +`<p class="wr-say">${plzW(P.n,'player').replace(/^./,c=>c.toUpperCase())} suited up for you in all.</p>`);}
+
+    /* 6. what they did for you */
+    {const L=(P.leaders||[]).slice(0,6),aw=Object.entries(P.aw||{}),hof=P.hof||[],rec=(P.recs||[]).slice(0,3),at=id=>clubIn(led[id]?.y1);
+      if(L.length||aw.length||hof.length||rec.length)add('honors','purple',`<h2 class="wr-h">What they did for you</h2>`
+        +(L.length?`<div class="wr-cards grow" style="--n:${L.length===1?1:2};--ph:70px">${L.map(x=>card(man(x.id,x.pos,28,at(x.id)),x.lab.replace('TDs','touchdowns'),x.n,wrNum(x.v))).join('')}</div>`:'')
+        +(aw.length?box('wr-aws',aw.map(([k,n])=>`<span><b>${n}</b>${({mvp:'MVP',opoy:'Offensive Player of the Year',dpoy:'Defensive Player of the Year',roy:'Rookie of the Year',cpoy:'Comeback Player of the Year'})[k]||AWARD_SHORT[k]||k}</span>`).join('')):'')
+        +(hof.length?box('wr-faces',`<span class="wr-lab">${plzW(hof.length,'Hall of Famer')} played for you</span><div>${hof.slice(0,5).map(h=>`<span>${man(h.id,h.pos,30,at(h.id))}${pressEsc(h.n.split(' ').slice(1).join(' ')||h.n)}</span>`).join('')}</div>`):'')
+        +(rec.length?box('wr-rows',rec.map(r=>`<div><span><small>League record, ${(RCATS.find(c=>c[0]===r.k)||[0,r.k])[1].toLowerCase()}</small><b>${pressEsc(r.n)}, ${r.y}</b></span><em>${wrNum(r.v)}</em></div>`).join('')):''));}
+
+    /* 7. the draft, the trades, the signings */
+    {const D=W.draft||{},T0=W.trades||{},F=W.fa||{},pk=(d,lab,cls)=>d?card(man(d.pid,d.pos,24,clubIn(d.y)),lab,d.n,d.peak||'',`${d.y}, round ${numW(d.rd)}, pick ${d.pk}`,cls):'',miss=D.bust&&D.bust.peak<72&&D.bust.pid!==D.best?.pid?D.bust:null;
+      const men=[[D.best,'Best pick'],[D.steal,'Best steal'],...(D.top||[]).map(d=>[d,'Next best pick'])].filter((m,i,a)=>m[0]&&a.findIndex(q=>q[0]?.pid===m[0].pid)===i).slice(0,miss?3:4);if(miss)men.push([miss,'Biggest miss']);
+      const side=(ps,picks,tid,peak)=>{const p=ps[0],more=ps.length-1+picks.length;return p?`<div class="wr-side">${man(p.id,p.pos,27,tid)}<span><b>${pressEsc(p.n)}</b><small>${p.pos}${peak(p)?', '+peak(p)+' at his best':''}${more>0?`. Plus ${numW(more)} more.`:''}</small></span></div>`:`<div class="wr-side"><span><b>${picks.length?cap1(plzW(picks.length,'draft pick')):'Nothing'}</b></span></div>`;};
+      const deal=(t,lab)=>t&&wrT(t.o)?box('wr-swap',`<span class="wr-lab">${lab}, ${t.y}</span>${side(t.in,t.pin||[],clubIn(t.y),p=>p.bo)}<i>⇄</i>${side(t.out,t.pout||[],t.o,p=>p.pk)}`):'';
+      const sg=F.best?box('wr-swap',`<span class="wr-lab">Best signing, ${F.best.y}</span><div class="wr-side" style="grid-column:1/-1">${man(F.best.pid,F.best.pos,F.best.a,clubIn(F.best.y))}<span><b>${pressEsc(F.best.n)}</b><small>${F.best.pos}, ${moneyW(F.best.amt)} a year for ${plzW(F.best.yrs,'year')}. ${F.best.ys?`He was ${F.best.bo} at his best with you.`:''}</small></span></div>`):'';
+      if(D.n||T0.n||F.n)add('moves','teal',`<h2 class="wr-h">The moves you made</h2>`+nums([[D.n||0,'Drafted',D.n],[T0.n||0,'Trades',T0.n],[F.n||0,'Signed',F.n],...(F.spend?[['$'+(F.spend>=1000?(F.spend/1000).toFixed(1)+'B':F.spend+'M'),'On free agents']]:[])])
+        +(men.length===4?'':men.slice(0,men.length===3?1:2).map(([d,l])=>pk(d,l,'wr-lead1 grow')).join(''))
+        +(men.length>2?`<div class="wr-cards grow" style="--ph:78px">${men.slice(men.length===3?1:0).map(([d,l])=>pk(d,l)).join('')}</div>`:'')
+        +(D.n?nums([[D.r1,'First-rounders'],[D.p85,'Became 85+'],[D.p90,'Became 90+']]):'')+deal(T0.best,'Best trade')+deal(T0.worst,'The one you’d take back')+sg);}
+
+    /* 8. the kind of GM you were */
+    {const A=WR_ARCH[W.arch]||WR_ARCH.grinder,H=W.rep?.H||[],h=100,x=i=>4+i*292/Math.max(1,H.length-1),y=v=>h-6-v/100*(h-12),pts=H.map((p,i)=>x(i).toFixed(1)+','+y(p.v).toFixed(1)).join(' '),lv=W.sk?.lv||{},top=SK_AREAS.slice().sort((a,b)=>(lv[b[0]]||0)-(lv[a[0]]||0))[0];
+      add('gm','magenta',`<h2 class="wr-h">The kind of GM you were</h2>`+box('wr-arch',`<b>${A[0]}</b><p>${A[1]}</p>`)
+        +box('wr-tr grow',W.bars.map(([l,v])=>`<div><span>${l}</span><i><u style="width:${v}%"></u></i><b>${v}</b></div>`).join(''))
+        +(H.length>=2?box('wr-rep grow',`<span class="wr-lab">Your reputation, year by year</span><svg viewBox="0 0 300 ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="300" y1="${y(50)}" y2="${y(50)}" class="mid"/><polygon points="4,${h-6} ${pts} ${x(H.length-1).toFixed(1)},${h-6}" class="fill"/><polyline points="${pts}" class="ln"/></svg><div><span>${H[0].y}</span><span>${H.at(-1).y}</span></div>`)
+          +nums([[W.rep.hi.v,'Highest, '+W.rep.hi.y],[W.rep.lo.v,'Lowest, '+W.rep.lo.y],[W.rep.end,'When you left']]):'')
+        +((lv[top[0]]||0)?`<p class="wr-say">You put the most work into ${top[1].toLowerCase()}.</p>`:''));}
+  }
+
+  /* 9. the Hall of Fame vote, where you rank, and the way out */
+  {const H=W.hof,v=W.n?H.verdict:'out',R=W.ranks||{},rk=(r,lab,has)=>r&&has?`<div><span>${lab}</span><small>${r.tie?'tied, ':''}of ${r.of}</small><b>${wrOrd(r.r)}</b></div>`:'',ranks=W.n?rk(R.w,'Wins',W.w)+rk(R.gb,'Titles',W.gb)+rk(R.po,'Playoff trips',W.po)+rk(R.wp,'Win rate',W.wp)+rk(R.n,'Seasons',W.n):'';
+    const said={first:'The voters didn’t need a second look. You go in the first year you can.',in:'The voters said yes. Your name goes up with the greats.',close:'The voters talked about you for a long time. One more deep playoff run might have done it.',out:W.gb?'You won it all, but the voters wanted to see more seasons like it.':W.n?'The voters want titles and long runs of winning.':'There was nothing for the voters to look at.'}[v];
+    add('end','tc',`<h2 class="wr-h">The Hall of Fame vote</h2>`+box('wr-hall grow',`${boss({id:gm.id,age:W.age,look:gm.look},gm.tid)}<div><h3 class="wr-verdict">${{first:'First-ballot Hall of Famer',in:'Hall of Famer',close:'Just missed',out:'Not a Hall of Famer'}[v]}</h3><p>${said}${(v==='first'||v==='in')&&H.of?` You rank ${wrOrd(H.rank)} of ${H.of+1} GMs in the Hall.`:''}</p>${W.n?`<div class="wr-meter"><i style="width:${Math.min(100,H.sc/H.line*50).toFixed(0)}%"></i><b></b></div><div class="wr-ml"><span>Your score ${H.sc}</span><span>Needed ${H.line}</span><span></span></div>`:''}</div>`)
+      +(ranks?box('wr-rk'+(ranks.split('<b>').length>3?' grow':''),`<div><span class="wr-lab">Among every GM in league history</span></div>${ranks}`):'')
+      +`<div class="wr-btns"><button class="btn primary" data-act="toMenu">Main menu</button><button class="btn" data-act="wrapAgain">Watch again</button></div>`);}
   return S;}
+/* the Gridiron Bowl trophy, the same one the champions lift */
+const wrTro=(cls='')=>uniqSVG(`<svg viewBox="0 0 160 222" class="${cls}" aria-hidden="true">${bowlSilver(true,false)}</svg>`);
 
 /* ---------------- the screen ---------------- */
-const WR_BG={tc:null,violet:['#6A3FD6','#1B0F3F'],gold:['#C79A2A','#2A1C05'],steel:['#3C5A73','#0B141C'],teal:['#0E9C8E','#03211E'],crimson:['#C23A3A','#2A0808'],ink:['#2B3542','#07090C'],blue:['#2D6FD6','#071936'],coral:['#E26A3E','#2E0E04'],purple:['#8E3FC2','#1E0830'],magenta:['#C93F95','#2C0820'],hof:['#5A4214','#0B0803']};
+const WR_BG={steel:['#33506B','#070B11'],teal:['#0C7F75','#03110F'],crimson:['#A83232','#120506'],blue:['#2660BE','#050C1B'],purple:['#7436A6','#0E0418'],magenta:['#A83279','#14040F']};
 function renderWrap(){const W=wrapData();$('top').hidden=true;$('tabs').hidden=true;document.body.classList.remove("hastop");UI.sheet=null;UI.sheetStack=[];renderSheet();
   if(!W){$('main').innerHTML=`<div class="wrap"><div class="card" style="margin-top:40px;text-align:center"><h2>You have retired</h2><p class="muted">Your career is over.</p><div class="btns"><button class="btn primary" data-act="toMenu">Main menu</button></div></div></div>`;return;}
   const S=wrapSlides(W),i=clamp(UI.wrapI||0,0,S.length-1);UI.wrapI=i;UI.wrapN=S.length;const s=S[i],t=wrT(W.gm.tid);
-  const bg=WR_BG[s.bg],c1=bg?bg[0]:(t?t.color:'#1D6B45'),c2=bg?bg[1]:'#05070B',last=i===S.length-1;
-  $('main').innerHTML=`<div class="wr" style="--tc:${c1};--tc2:${c2}"><div class="wr-bg"></div><div class="wr-glow"></div>
+  const [c1,c2]=WR_BG[s.bg]||[t?gwCol(t):'#33506B','#05070B'],last=i===S.length-1;
+  $('main').innerHTML=`<div class="wr" style="--tc:${c1};--tc2:${c2}"><div class="wr-bg"></div>
     <div class="wr-prog" aria-hidden="true">${S.map((x,j)=>`<i class="${j<i?'done':j===i?'on':''}"></i>`).join('')}</div>
-    ${last?'':`<button class="wr-skip" data-act="wrapSkip" aria-label="Skip to the summary">Skip</button>`}
-    ${last?'':`<button class="wr-tap l" data-act="wrapNav" data-v="-1" aria-label="Previous"></button><button class="wr-tap r" data-act="wrapNav" data-v="1" aria-label="Next"></button>`}
+    ${last?'':`<button class="wr-skip" data-act="wrapSkip" aria-label="Skip to the end">Skip</button>`}
+    ${i?'<button class="wr-tap l" data-act="wrapNav" data-v="-1" aria-label="Previous"></button>':''}${last?'':`<button class="wr-tap r" data-act="wrapNav" data-v="1" aria-label="Next"></button>`}
     <div class="wr-c" id="wrC" data-k="${s.k}"><div class="wr-in" id="wrIn">${s.html}</div></div></div>`;
   wrapFit();wrapCount();}
-/* every card fits the screen it is on: if a card would run past the bottom, it shrinks to fit rather than scroll */
-function wrapFit(){const c=$('wrC'),n=$('wrIn');if(!c||!n)return;n.style.transform='';n.style.width='';
-  const go=()=>{const av=c.clientHeight,h=n.offsetHeight;if(h>av&&av>0){const s=Math.max(.6,av/h);n.style.transform=`scale(${s})`;n.style.width=`min(${Math.round(430/s)}px,${(100/s).toFixed(2)}%)`;}};
-  go();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(n.isConnected){n.style.transform='';n.style.width='';go();}});}
+/* a card is as tall as the screen. On a short phone, one that needs more room than that is drawn smaller rather than scrolled */
+function wrapFit(){const c=$('wrC'),n=$('wrIn');if(!c||!n)return;
+  const go=()=>{n.style.transform=n.style.width=n.style.minHeight='';const av=c.clientHeight;let s=1;
+    for(let k=0;k<4&&n.offsetHeight*s>av+1&&s>.6;k++){s=Math.max(.6,Math.min(s-.01,av/n.offsetHeight));n.style.width=`min(${Math.round(460/s)}px,${(100/s).toFixed(2)}%)`;n.style.minHeight=Math.floor(av/s)+'px';n.style.transform=`scale(${s})`;}};
+  go();document.fonts?.ready.then(()=>{if(n.isConnected)go();});}
 /* the big numbers count up as each card arrives (not under reduced motion, or for automated screenshots) */
 function wrapCount(){if((window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||navigator.webdriver||/jsdom/i.test(navigator.userAgent||''))return;
   document.querySelectorAll('#wrIn .wr-cnt').forEach(el=>{const n=+el.dataset.n;if(!(n>1))return;const t0=performance.now(),d=Math.min(1400,500+n*8),fmt=n>=1000?wrNum:x=>String(Math.round(x));
@@ -41925,8 +41910,8 @@ function act(a,v,k,el){
   if(!runActionPress(a,v,k,el))return;
   const liveWas=!!UI.live;
   if(G&&G.retired&&!UI.menu&&!WRAP_ACTS.has(a))return;   /* retired: only the wrap-up and the main menu */
-  if(G&&G.user===-1&&!UI.menu&&!lotteryAction&&!AWAY_ACTS.has(a))return;   /* out of work: no league to look at, just the phone */
-  if(G&&G.jobs&&G.user>=0&&!UI.menu&&!lotteryAction&&!AWAY_ACTS.has(a)&&!JOB_ACTS.has(a))return;   /* Job offers: decide first */
+  if(G&&G.user===-1&&!G.retired&&!UI.menu&&!lotteryAction&&!AWAY_ACTS.has(a))return;   /* out of work: no league to look at, just the phone */
+  if(G&&G.jobs&&G.user>=0&&!G.retired&&!UI.menu&&!lotteryAction&&!AWAY_ACTS.has(a)&&!JOB_ACTS.has(a))return;   /* Job offers: decide first */
   const id=v!=null&&v!==''?+v:null;if(UI.cfm&&a!=='faSubmit'&&a!=='autoDraft'&&a!=='awayTake'&&a!=='awayWait'&&a!=='jobSign'&&a!=='jobWalk'){UI.cfm=null;clearTimeout(cfmTimer);}
   const handler=ACTION_ROUTES.get(a);
   if(handler&&!handler(a,v,k,el,id))return;
