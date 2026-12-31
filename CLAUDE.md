@@ -14,6 +14,9 @@ Styles first, then one script. Big sections start with `/* =====================
 - Phases of a year: `regular`, `playoffs`, `done`, `resign`, `fa`, `draft`, `final`, then `kickoff()`. Between jobs, `G.jobs` or `G.user<0`.
 - The sim decides every play. The live field only draws that result: it may never change a yard, a score or a random number.
 - Stories: each stores facts when filed (`fx`, `body`) and is drawn by `storySheet`. `LORE` adds history sections, `VZ` adds graphs. A story must use what was known the week it ran, never live ratings.
+- `DESK` lists, for each kind of story, the writing passes in order: each gets the story and the version so far. Change how a story reads there. The Game of the Week is separate: `gotwStory` files the facts, `gotwCall` makes the pick, `gwWrite` writes it.
+- There is one field engine, `FVS`: `scene` plays a snap, `stand` lines both teams up. `fvBuildScene` adds the huddle and the kick.
+- Find a player with `playerBy(id)` and his box line with `boxRow(box,id)`. Wrap work that reads many rosters in `cached(fn)`, and never sign, cut or trade anyone inside it. `G.players` may be pushed to or replaced, not spliced.
 - `softErr(place,error)` is for failures the game can carry on without. Check the console for them: they are real bugs.
 
 ## Do not break
@@ -36,9 +39,10 @@ Styles first, then one script. Big sections start with `/* =====================
 
 ## Checking a change
 1. `node tests/season-check.js 1 60` (needs Playwright and Chromium). It plays seasons for 60 seconds and checks rosters, caps, contracts, picks, scores against box scores, opens every story, and prints any crash or soft error. Use several seeds.
-2. For live-field work, play the same games before and after with one seed: results must be identical.
-3. Look at the screens you touched at phone size (402 by 874), and again in reduced motion.
-4. A browser on a computer cannot show heat, sound or haptics on a real iPhone. Say so rather than guess.
+2. For a rewrite, play the same seeded league with the old and new file and compare the whole save and every story's HTML. Mask `blob:` addresses, which are random.
+3. For live-field work, play the same games before and after with one seed: results must be identical.
+4. Look at the screens you touched at phone size (402 by 874), and again in reduced motion.
+5. A browser on a computer cannot show heat, sound or haptics on a real iPhone. Say so rather than guess.
 
 ## Style of the code
 Compact, few comments, and a comment says why. No ticket numbers, version tags or notes about things that are gone: git has the history.
