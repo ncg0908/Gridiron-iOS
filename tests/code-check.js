@@ -5,6 +5,8 @@
 const fs = require('fs'), os = require('os'), path = require('path'), { execSync, spawnSync } = require('child_process');
 const root = path.join(__dirname, '..'), globals = execSync('npm root -g').toString().trim();
 const STRICT = [['buttons', 'Version 1 compatibility']];   /* from this section heading up to that one */
+/* no type error from the line holding the first text up to the line holding the second; still too long for the strict list */
+const TYPED = [['a tackle he does not make: he goes for the runner', 'the ball is dead or somebody else\'s: everybody eases up'], ['the seven ways he throws', ' const FY=.62,UZ=.84;']];
 const MAX = { complexity: 15, depth: 3 };
 
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -15,6 +17,8 @@ const code = '\n'.repeat(html.slice(0, start).split('\n').length - 1) + html.sli
 const lines = code.split('\n'), heading = name => lines.findIndex(l => /^\/\* =+ /.test(l) && l.includes(' ' + name)) + 1;
 const sections = STRICT.map(([from, to]) => ({ name: from, a: heading(from), b: heading(to) }));
 for (const s of sections) if (!s.a || !s.b) throw new Error('No section heading for ' + s.name);
+const typed = TYPED.map(t => t.map(text => lines.findIndex(l => l.includes(text)) + 1));
+if (typed.flat().includes(0)) throw new Error('A typed part is missing: ' + TYPED[typed.findIndex(t => t.includes(0))]);
 const strictAt = line => sections.find(s => line >= s.a && line < s.b);
 
 function typeErrors() {
@@ -41,6 +45,7 @@ const branches = x => (BRANCH.has(x.type) ? 1 : 0) + Object.entries(x).reduce((n
 const types = typeErrors(), { found: lint, branches: count } = lintFindings(), file = path.join(__dirname, 'code-budget.json'), was = JSON.parse(fs.readFileSync(file, 'utf8'));
 const now = { typeErrors: types.length, tooComplex: lint.length, branches: count, codeKB: Math.round(Buffer.byteLength(code) / 1024) };
 const bad = [...types.map(e => [e.line, e.text]), ...lint.map(e => [e.line, e.message])].filter(([line]) => strictAt(line)).map(([line, text]) => 'index.html:' + line + ' (' + strictAt(line).name + ') ' + text);
+for (const e of types) if (typed.some(([a, b]) => e.line >= a && e.line < b)) bad.push('index.html:' + e.line + ' (typed part) ' + e.text);
 for (const k in now) { if (now[k] > was[k]) bad.push(k + ' went up: ' + was[k] + ' to ' + now[k]); console.log(k.padEnd(12), was[k], '->', now[k]); }
 if (process.argv.includes('--lower')) fs.writeFileSync(file, JSON.stringify(Object.fromEntries(Object.keys(now).map(k => [k, Math.min(now[k], was[k])])), null, 1) + '\n');
 console.log(bad.length ? bad.join('\n') : 'clean');
