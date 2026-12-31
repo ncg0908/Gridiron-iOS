@@ -7115,7 +7115,7 @@ function hxSeed(){
     else if(to!=null&&to!==from){const sw=o.y+1+Math.floor(r()*n);if(n>6&&r()<.35){const m=Math.floor(r()*G.teams.length),s0=o.y+1+Math.floor(r()*(n-2));if(m!==from&&m!==to&&s0<sw)path.push([s0,m]);}if(sw<G.year)path.push([sw,to]);}
     else if(to==null&&n>3&&r()<.6)path.push([o.y+2+Math.floor(r()*(n-2)),Math.floor(r()*G.teams.length)]);
     rows.push([p.id,p.f,p.l,p.pos,G.year-p.age,Math.round(p.ovr-hxDev(p.pos,p.age)),path.flat().join(',')]);}
-  G.hx={v:2,sc:2,leg:1,ez:3,s:Math.floor(r()*2147483647),y0:1966+hxO(),y1:G.year-1,A,R:rows};hxLegs();
+  G.hx={v:2,sc:2,leg:1,ez:3,hf:1,s:Math.floor(r()*2147483647),y0:1966+hxO(),y1:G.year-1,A,R:rows};hxLegs();
 }
 let HX=null,HXG=null;
 /* one season at a time, so that a phone can do it quietly in the background; asked for early, it finishes at once */
@@ -7278,13 +7278,25 @@ function* hxGen(){
 }
 const FIRST_L=()=>FIRST_A||(FIRST_A=Array.isArray(FIRST)?FIRST:FIRST.split(' ')),LAST_L=()=>LAST_A||(LAST_A=Array.isArray(LAST)?LAST:LAST.split(' '));let FIRST_A=null,LAST_A=null;
 /* put that past where the rest of the game looks for it: careers, records, champions, club histories, awards, the Hall */
+/* a man's seasons and career out of the replayed history */
+const hxHist=(H,champ,ab,p)=>Object.keys(p.s).map(Number).sort((a,b)=>a-b).flatMap(y=>{const z=p.s[y],t=z.t,s={};for(const k in z[t])if(z[t][k])s[k]=z[t][k];const o=Math.round(clamp(H.rate(p,y),50,99));return [{y,t:ab[t],o,o0:o,a:y-p.b,s,...(champ[y].w===t?{ch:1}:champ[y].l===t?{ru:1}:{})}];});
+function hxCar(h){const SUM=RCATS.map(x=>x[0]),c={seasons:h.length,gp:0};for(const e of h){for(const k in e.s)c[k]=MAXK.has(k)?Math.max(c[k]||0,e.s[k]):(c[k]||0)+e.s[k];c.last=e.t;}for(const k of SUM)if(!MAXK.has(k))c[k]=c[k]||0;return c;}
+const hxHallMan=(h,L,c,aw)=>({id:h.id,f:h.f,l:h.l,pos:h.pos,age:L.at(-1).a+1,ovr:L.at(-1).o,hist:L,car:c,aw,org:h.rd?{t:'d',y:h.y,rd:h.rd,pk:h.pk||(h.rd-1)*32+1+h.id*7%32,tid:h.c}:{t:'u',y:h.y},tid:mainTeam({hist:L,id:h.id,pos:h.pos})});
+const hxHallRow=({p,sc},cm)=>({p,y:p.hist.at(-1).y+1,sc:Math.round(sc),rings:ringsOf(p,cm),peak:Math.max(...p.hist.map(h=>h.o)),y0:p.hist[0].y,y1:p.hist.at(-1).y,unv:true});
+/* a league reopened before this was fixed lost part of its Hall: those men go back in, exactly as they were */
+function hxHallHeal(){
+  const X=G?.hx;if(!X||X.v!==2||X.hf)return;X.hf=1;const H=hxPlay(),ab=G.teams.map(t=>t.abbr),cm=champAbbrs(),champ=Object.fromEntries(H.champs.map(c=>[c.y,c])),
+    on=new Set([...(G.hof||[]).map(e=>e.p?.id),...G.players.map(p=>p.id)]),aw={},add=[];
+  for(const y of Object.keys(G.awards||{}).map(Number).sort((a,b)=>a-b))if(y<=X.y1)for(const a of G.awards[y].list||[])if(a.win!=null)(aw[a.win]||(aw[a.win]=[])).push({k:a.k,y});
+  for(const h of H.P){if(!h.cast||!h.hof||h.real||on.has(h.id))continue;const L=hxHist(H,champ,ab,h);if(!L.length)continue;const p=hxHallMan(h,L,hxCar(L),aw[h.id]||[]);add.push(hxHallRow({p,sc:hofScore(p,cm)},cm));}
+  if(add.length){const old=(G.hof||[]).filter(e=>e.unv).concat(add).sort((a,b)=>b.sc-a.sc);G.hof=[...old,...(G.hof||[]).filter(e=>!e.unv)];}
+}
 function hxApply(){
   const H=hxPlay();if(!H)return;const X=G.hx,Y=G.year,pm=new Map(G.players.map(p=>[p.id,p])),ab=G.teams.map(t=>t.abbr),r=seeded(G.rs?19661077:X.s^77);
   for(const t of G.teams){t.hist=[];t.pw=t.pl=t.titles=t.finl=0;for(let y=X.y0;y<Y;y++){const z=H.tm[y][t.id];if(!z)continue;t.pw+=z.pw||0;t.pl+=z.pl||0;if(z.res==='Won Cup')t.titles++;if(z.res==='Lost title game')t.finl++;t.hist.push({y,w:z.w,l:z.l,pf:z.pf,pa:z.pa,seed:z.seed,res:z.res});}}
   G.history=H.champs.slice().reverse().map(c=>({year:c.y,champ:c.w,ru:c.l,w:null,l:null,sc:c.sc}));
   const champ=Object.fromEntries(H.champs.map(c=>[c.y,c])),SUM=RCATS.map(x=>x[0]),book={game:{},season:{}},put=(sc,k,e)=>{const L=book[sc][k]||(book[sc][k]=[]);if(L.length<5||e.v>L[L.length-1].v)recInsert(L,e);};
-  const histOf=p=>Object.keys(p.s).map(Number).sort((a,b)=>a-b).flatMap(y=>{const z=p.s[y],t=z.t,s={};for(const k in z[t])if(z[t][k])s[k]=z[t][k];const o=Math.round(clamp(H.rate(p,y),50,99));return [{y,t:ab[t],o,o0:o,a:y-p.b,s,...(champ[y].w===t?{ch:1}:champ[y].l===t?{ru:1}:{})}];});
-  const carOf=h=>{const c={seasons:h.length,gp:0};for(const e of h){for(const k in e.s)c[k]=MAXK.has(k)?Math.max(c[k]||0,e.s[k]):(c[k]||0)+e.s[k];c.last=e.t;}for(const k of SUM)if(!MAXK.has(k))c[k]=c[k]||0;return c;};
+  const histOf=p=>hxHist(H,champ,ab,p),carOf=hxCar;
   /* men of today who were not starters yet: they were there, on the bench */
   const bench=(p,y,q)=>{const f=clamp((q-56)/26,.04,.62),g=Math.max(1,Math.round(15*clamp(f+.35,.2,1))),n=x=>Math.max(0,Math.round(x*f*(.6+r()*.8)));return ({QB:()=>f<.45?{gp:1+Math.floor(r()*3),att:n(60),cmp:n(36),pY:n(410),pT:n(3),pI:n(2)}:{gp:4,att:n(150),cmp:n(94),pY:n(1050),pT:n(7),pI:n(4)},RB:()=>({gp:g,car:n(120),rY:n(510),rT:n(5),c:n(20),cY:n(150)}),WR:()=>({gp:g,c:n(62),cY:n(690),cT:n(5)}),TE:()=>({gp:g,c:n(42),cY:n(430),cT:n(4)}),OL:()=>({gp:g}),DL:()=>({gp:g,tk:n(56),sk:n(6)}),LB:()=>({gp:g,tk:n(96),sk:n(3)}),CB:()=>({gp:g,tk:n(60),dI:n(3),pd:n(12)}),S:()=>({gp:g,tk:n(80),dI:n(2),pd:n(8)}),K:()=>({gp:2,fg:n(5),fga:n(6),xpm:n(8),xpa:n(8)}),P:()=>{const c=55+Math.floor(r()*25);return {gp:15,pn:c,pnY:Math.round(c*(43+r()*4)),pnL:56+Math.floor(r()*13),i20:Math.round(c*.36)};}}[p.pos])();};
   const bench9=(p,h,y)=>{const q=H.rate(h,y),o=hxSpot(p,y,q)||bench(p,y,q);if(p.pos==='QB'){const v=Math.max(0,Math.round(hxLeg(h,y)*(o.att||0)/30));if(v){o.rY=v;o.car=Math.max(1,Math.round(v/5.2));}}return o;};
@@ -7313,7 +7325,7 @@ function hxApply(){
     const sets=[['mvp',pick('mvp',off,4.4)],['opoy',pick('opoy',z=>/RB|WR|TE/.test(z.h.pos),.6)],['dpoy',pick('dpoy',z=>/DL|LB|CB|S$/.test(z.h.pos),1.2)],['roy',pick('roy',z=>z.h.y===y,.8)],['cpoy',[]]].map(([k,c])=>{if(X.v!==2)return [k,c];const h=won9[y]?.[k];if(k==='cpoy'){const up=L.filter(q=>!q.h.real&&q.h!==h&&q.h.pos!=='K').map(q=>{const e=Object.keys(q.h.s).map(Number).filter(z=>z<y),V=z=>{const o=q.h.s[z];return o?val(q.h.pos,o[o.t]):0;},hi=Math.max(0,...e.map(V)),pv=V(y-1);return e.length>2&&hi>q.v*.8&&pv<hi*.75?[q.v-pv,q]:null;}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,3).map(z=>z[1]);const z=h&&h.s[y];return [k,z?[{h,s:z[z.t],t:z.t},...up].slice(0,3):up];}if(!h)return [k,[]];const z=h.s[y];if(!z)throw Error('no season '+h.n+' '+y);return [k,[{h,s:z[z.t],t:z.t},...c.filter(q=>q.h!==h&&!(k==='mvp'&&q.h.real&&0)).slice(0,2)]];}).filter(z=>z[1].length>1);
     G.awards[y]={revealed:true,shuffled:true,list:sets.map(([k,c])=>{(aw[c[0].h.id]||(aw[c[0].h.id]=[])).push({k,y});return {k,c:c.map(z=>({pid:z.h.id,n:z.h.n,pos:z.h.pos,tid:z.t,ovr:Math.round(clamp(H.rate(z.h,y),50,99)),line:line(z.h,z.s),why:ab[z.t]+' · '+w(z.t)+'–'+H.tm[y][z.t].l})),win:c[0].h.id};})};}
   for(const id in aw){const p=pm.get(+id);if(p)p.aw=aw[id];}
-  const cm=champAbbrs();G.hof=old.map(({h,L,c})=>{const p={id:h.id,f:h.f,l:h.l,pos:h.pos,age:L.at(-1).a+1,ovr:L.at(-1).o,hist:L,car:c,aw:aw[h.id]||[],org:h.rd?{t:'d',y:h.y,rd:h.rd,pk:h.pk||(h.rd-1)*32+1+h.id*7%32,tid:h.c}:{t:'u',y:h.y},tid:mainTeam({hist:L,id:h.id,pos:h.pos})};return {p,sc:hofScore(p,cm),h};}).filter(z=>X.v===2?z.h.cast&&z.h.hof:z.sc>=HOF_LINE).sort((a,b)=>b.sc-a.sc).slice(0,X.v===2?400:60).map(({p,sc})=>({p,y:p.hist.at(-1).y+1,sc:Math.round(sc),rings:ringsOf(p,cm),peak:Math.max(...p.hist.map(h=>h.o)),y0:p.hist[0].y,y1:p.hist.at(-1).y,unv:true}));
+  const cm=champAbbrs();G.hof=old.map(({h,L,c})=>{const p=hxHallMan(h,L,c,aw[h.id]||[]);return {p,sc:hofScore(p,cm),h};}).filter(z=>X.v===2?z.h.cast&&z.h.hof:z.sc>=HOF_LINE).sort((a,b)=>b.sc-a.sc).slice(0,X.v===2?400:60).map(z=>hxHallRow(z,cm));G.hofV=2;
 }
 
 /* a new league gets its past here. If anything goes wrong it starts clean, the way leagues used to */
@@ -10907,7 +10919,7 @@ function fixTxt(s){if(typeof s!=='string'||!s)return s;
 const TAG9={'Trade fallout':'Trade',Bargain:'Signing'};
 function tags9(){for(const x of [...(G?.recaps||[]).flatMap(q=>q.stories||[]),...(G?.offNews||[])])if(x&&TAG9[x.tag])x.tag=TAG9[x.tag];}
 function gmOld9(){const st=G?.ppi?.st;if(!st?.gq||!st.gq.includes('gq-gmk')||!G.ppi.gmr)return;const d=document.createElement('template');d.innerHTML=st.gq;const g=d.content.querySelector('.gq-gmg');if(!g)return;d.content.querySelectorAll('.gq-gmk,.gq-gmr,.gq-gmg~.gq-gap,.gq-gap:has(+.gq-gmr),.gq-gap:has(~.gq-gmg)').forEach(e=>e.remove());g.outerHTML=gmList9(G.ppi.gmr);st.gq=d.innerHTML;}
-function dropWeekly9(){tags9();try{hxMend();}catch(e){softErr('hxMend',e);if(G?.hx)G.hx.leg=1;}try{hxEaseOld();}catch(e){softErr('hxEase',e);if(G?.hx)G.hx.ez=3;}for(const e of G?.recaps||[])if(e.stories?.some(z=>z.k==='hist'&&!z.fx?.v2))e.stories=e.stories.filter(z=>z.k!=='hist'||z.fx?.v2);if(G)delete G.histL;try{gmOld9();}catch(e){softErr('gmOld9',e);}if(!G||!G.weekly&&!G.recaps?.some(r=>r.stories?.some(z=>/^gw(?:follow|result)$/.test(z.k))))return;delete G.weekly;for(const r of [...(G.recaps||[])])if(r.stories)r.stories=r.stories.filter(z=>!/^gw(?:follow|result)$/.test(z.k));for(const p of G.players){delete p.conductLog;delete p.gwAcq;delete p.gwDraftGM;}}
+function dropWeekly9(){tags9();try{hxMend();}catch(e){softErr('hxMend',e);if(G?.hx)G.hx.leg=1;}try{hxEaseOld();}catch(e){softErr('hxEase',e);if(G?.hx)G.hx.ez=3;}try{hxHallHeal();}catch(e){softErr('hxHallHeal',e);if(G?.hx)G.hx.hf=1;}for(const e of G?.recaps||[])if(e.stories?.some(z=>z.k==='hist'&&!z.fx?.v2))e.stories=e.stories.filter(z=>z.k!=='hist'||z.fx?.v2);if(G)delete G.histL;try{gmOld9();}catch(e){softErr('gmOld9',e);}if(!G||!G.weekly&&!G.recaps?.some(r=>r.stories?.some(z=>/^gw(?:follow|result)$/.test(z.k))))return;delete G.weekly;for(const r of [...(G.recaps||[])])if(r.stories)r.stories=r.stories.filter(z=>!/^gw(?:follow|result)$/.test(z.k));for(const p of G.players){delete p.conductLog;delete p.gwAcq;delete p.gwDraftGM;}}
 function cleanStory(x){
   if(!x||x._c)return x;
   try{
@@ -23972,7 +23984,7 @@ function negSubmit(pid){
   if(S.amt>dealMax(S.amt)){S.msg=`The most you can offer is ${money(dealMax(S.amt))} per year.`;return;}
   if(S.ext?(!p.neg.ext||!extOK(p)):p.tid===null?(!p.neg.fa||p.spurn||['resign','fa'].includes(G.phase)):(p.tid!==G.user||p.yrs>0||G.phase!=='resign'))return;
   const isFA=p.tid===null;
-  if(r2(S.ext?S.amt-p.salary:S.amt)>capRoom(G.user)){S.msg=`Not enough cap room. You have ${money(capRoom(G.user))}.`;return;}
+  if(r2(S.ext?S.amt-p.salary:S.amt)>tradeCapRoom(G.user)){S.msg=`Not enough cap room. You have ${money(tradeCapRoom(G.user))}.`;return;}
   if(isFA&&roster(G.user).length>=RMAX+(inSeason()?0:12)){S.msg='Your roster is full. Release someone first.';return;}
   if(R()<negChance(negLike(p,S.amt,S.yrs))){
     if(isFA){joinAsFreeAgent(p,G.user);try{wireStreetBargain(p,G.user,S.amt,S.yrs);}catch(e){softErr('wireStreetBargain',e);}logTx({k:'sign',tid:G.user,pid:p.id,txt:`${cn(T(G.user))} signed ${p.pos} ${fname(p)} (${p.ovr}) for ${money(S.amt)} × ${S.yrs} yr.`});}
@@ -25026,7 +25038,7 @@ function faValue(tid,p){
 }
 /* a team over the cap can pay a team with room to take a bad contract; disciplined GMs with space take those deals */
 function salaryDump(tid){if(tid===G.user||!tradeOpen())return false;
-  const bad=roster(tid).filter(p=>p.yrs>0&&!tradedNow(p)&&p.salary>=5&&p.salary>askSalary(p)*1.3&&!franchiseP(p,tid)).sort((a,b)=>(b.salary-askSalary(b))*b.yrs-(a.salary-askSalary(a))*a.yrs)[0];if(!bad)return false;
+  const bad=roster(tid).filter(p=>tradable(p)&&p.salary>=5&&p.salary>askSalary(p)*1.3&&!franchiseP(p,tid)).sort((a,b)=>(b.salary-askSalary(b))*b.yrs-(a.salary-askSalary(a))*a.yrs)[0];if(!bad)return false;
   const cost=(bad.salary-askSalary(bad))*Math.min(bad.yrs,3)*7;
   const takers=G.teams.map(t=>t.id).filter(r=>r!==tid&&r!==G.user&&gsk(r,'cap')>.15&&capRoom(r)-reserve(r,roster(r).length+1)>=bad.salary+6&&roster(r).length<RMAX);if(!takers.length)return false;
   const r=takers.sort((a,b)=>gsk(b,'cap')-gsk(a,'cap'))[0];
@@ -25245,7 +25257,7 @@ function capFixAfterTrade(tid,keep){
 }
 // Match the public Trade Block, independent of the viewer's position filter.
 function tradeBlockListed(p){
-  if(!p||p.tid==null||p.yrs<=0||out(p)||tradedNow(p))return false;
+  if(!p||p.tid==null||out(p)||!tradable(p))return false;
   if(p.tid===G.user)return (G.block||[]).includes(p.id);
   return !!p.req||(p.age>=27&&p.ovr>=70&&leagueCtx().rk[p.tid]>=18);
 }
@@ -25352,6 +25364,8 @@ const shedsCap=(out,inn)=>r2(out-inn)>0;
 const tradeRoom=()=>r2(tradeCapRoom(G.user)-pendingTradeBids());
 /* his deal is over (or ends with the season just played) */
 const dealUp=p=>p.yrs<=0||G.phase==='done'&&p.yrs<=1;
+/* the one rule on who can be traded: offers, buttons, the trade board and the trade itself all ask this */
+const tradable=p=>!!p&&!dealUp(p)&&!tradedNow(p);
 /* after the Gridiron Bowl a trade belongs to next season: its cap, its contracts */
 const tradeHit=p=>G.phase==='done'?(p.yrs>=2?p.salary:0):contractCapHit(p);
 const tradeCapRoom=tid=>G.phase==='done'?r2(capNow()-nextYear(tid)):capRoom(tid);
@@ -25585,8 +25599,8 @@ function tryDeal(b,s,p,repl){
     const pkg=[];let sum=0;
     const push=a=>{pkg.push(a);sum+=a.v;};
     if(qbSet(b,p)||tradedNow(p)||s!==G.user&&!p.req&&franchiseP(p,s))return false;   /* nobody sells the man the club is built around */
-    if(repl&&repl.yrs>0&&!repl.req&&!tradedNow(repl))push({pl:repl,v:Math.max(0,aiSideValue([repl],s,true))});
-    const assets=[...picksOf(b).map(pk=>({pk,v:pickValue(pk,s)})),...bR.filter(x=>!st.has(x.id)&&x.yrs>0&&!out(x)&&!tradedNow(x)&&x.age<=27&&x!==repl).map(x=>({pl:x,v:aiSideValue([x],s,true)}))].filter(a=>a.v>0).sort((x,y)=>y.v-x.v);
+    if(repl&&!repl.req&&tradable(repl))push({pl:repl,v:Math.max(0,aiSideValue([repl],s,true))});
+    const assets=[...picksOf(b).map(pk=>({pk,v:pickValue(pk,s)})),...bR.filter(x=>!st.has(x.id)&&tradable(x)&&!out(x)&&x.age<=27&&x!==repl).map(x=>({pl:x,v:aiSideValue([x],s,true)}))].filter(a=>a.v>0).sort((x,y)=>y.v-x.v);
     while(sum<need&&pkg.length<(p.salary>=10?4:3)&&assets.length){
       const remaining=need-sum;
       let chosen=0;
@@ -25603,25 +25617,25 @@ function tryDeal(b,s,p,repl){
     return !!execTrade(s,b,{pl:[p.id]},{pl:pkg.filter(a=>a.pl).map(a=>a.pl.id),dp:pkg.filter(a=>a.pk).map(a=>a.pk.id)});
 }
 function blockOffers(pid,max){
-  const p=G.players.find(x=>x.id===pid);if(!p||p.tid!==G.user||tradedNow(p))return [];
+  const p=G.players.find(x=>x.id===pid);if(!p||p.tid!==G.user||!tradable(p))return [];
   const offers=[];
   G.teams.forEach(t=>{if(t.id===G.user)return;
     if(p.age>=28&&aiTradeMode(t.id)==='rebuild')return;   /* rebuilding teams don't chase veterans */
     const v=aiSideValue([p],t.id,true);if(v<=40)return;
     const rr=seeded(t.id*7919+pid*31+G.year*13+(G.week||0)*101+(G.phase==='regular'?0:7)),target=v*(.97+rr()*.08),st=new Set(starterIds(t.id));
-    const assets=[...picksOf(t.id).map(pk=>({pk,v:pickValue(pk,t.id)})),...roster(t.id).filter(x=>x.yrs>0&&!out(x)&&!tradedNow(x)&&x.pos!==p.pos&&(!st.has(x.id)||(x.age<=26&&v>=500))).map(x=>({pl:x,v:aiSideValue([x],t.id,false,[p])}))].filter(a=>a.v>15).sort((x,y)=>y.v-x.v);
+    const assets=[...picksOf(t.id).map(pk=>({pk,v:pickValue(pk,t.id)})),...roster(t.id).filter(x=>tradable(x)&&!out(x)&&x.pos!==p.pos&&(!st.has(x.id)||(x.age<=26&&v>=500))).map(x=>({pl:x,v:aiSideValue([x],t.id,false,[p])}))].filter(a=>a.v>15).sort((x,y)=>y.v-x.v);
     let pkg=[],sum=0;
-    {const at=roster(t.id).filter(x=>x.pos===p.pos&&!out(x)).sort((a,b)=>b.ovr-a.ovr),rp=at[POS[p.pos].start-1];if(rp&&rp.yrs>0&&!tradedNow(rp)&&rp.ovr<p.ovr-4&&contractCapHit(p)>capRoom(t.id)){const v2=aiSideValue([rp],t.id,false);if(v2<target*.8){pkg.push({pl:rp,v:v2});sum+=v2;}}}   /* the starter he'd replace goes back to balance salary */
+    {const at=roster(t.id).filter(x=>x.pos===p.pos&&!out(x)).sort((a,b)=>b.ovr-a.ovr),rp=at[POS[p.pos].start-1];if(rp&&tradable(rp)&&rp.ovr<p.ovr-4&&tradeHit(p)>tradeCapRoom(t.id)){const v2=aiSideValue([rp],t.id,false);if(v2<target*.8){pkg.push({pl:rp,v:v2});sum+=v2;}}}   /* the starter he'd replace goes back to balance salary */
     for(const a of assets){if(sum>=target*.95||pkg.length>=4)break;if(sum+a.v>target*1.05)continue;pkg.push(a);sum+=a.v;}
     if(sum<v*.9||!pkg.length)return;
-    const inSal=pkg.filter(a=>a.pl).reduce((s,a)=>s+a.pl.salary,0);
-    if(r2(tradeRoom()+contractCapHit(p)-inSal)<0&&!shedsCap(contractCapHit(p),inSal))return;
+    const inSal=pkg.filter(a=>a.pl).reduce((s,a)=>s+tradeHit(a.pl),0);
+    if(r2(tradeRoom()+tradeHit(p)-inSal)<0&&!shedsCap(tradeHit(p),inSal))return;
     {let pl=capPlan(t.id,[p],pkg.filter(a=>a.pl).map(a=>a.pl));
       /* still short of cap room: add a veteran contract to the package as salary ballast (the seller takes it back) */
-      if(!pl.ok){const used=new Set(pkg.filter(a=>a.pl).map(a=>a.pl.id)),bal=roster(t.id).filter(x=>!used.has(x.id)&&x.yrs>0&&!out(x)&&!tradedNow(x)&&x.salary>=4&&x.age>=27&&x.pos!=='QB').map(x=>({pl:x,v:Math.max(0,aiSideValue([x],t.id,false))})).sort((a,b)=>b.pl.salary/(b.v+60)-a.pl.salary/(a.v+60));
+      if(!pl.ok){const used=new Set(pkg.filter(a=>a.pl).map(a=>a.pl.id)),bal=roster(t.id).filter(x=>!used.has(x.id)&&tradable(x)&&!out(x)&&x.salary>=4&&x.age>=27&&x.pos!=='QB').map(x=>({pl:x,v:Math.max(0,aiSideValue([x],t.id,false))})).sort((a,b)=>b.pl.salary/(b.v+60)-a.pl.salary/(a.v+60));
         while(!pl.ok&&bal.length&&pkg.length<6){const a=bal.shift();a.v*=.3;pkg.push(a);sum+=a.v;pl=capPlan(t.id,[p],pkg.filter(z=>z.pl).map(z=>z.pl));}}
       if(!pl.ok||v-pl.cost<sum*.9)return;
-      const in9=pkg.filter(a=>a.pl).reduce((s,a)=>s+a.pl.salary,0);if(r2(tradeRoom()+contractCapHit(p)-in9)<0&&!shedsCap(contractCapHit(p),in9))return;}
+      const in9=pkg.filter(a=>a.pl).reduce((s,a)=>s+tradeHit(a.pl),0);if(r2(tradeRoom()+tradeHit(p)-in9)<0&&!shedsCap(tradeHit(p),in9))return;}
     if(roster(t.id).length+1-pkg.filter(a=>a.pl).length>RMAX+(inSeason()?2:14))return;
     offers.push({k:offKey(),tid:t.id,pid,pl:pkg.filter(a=>a.pl).map(a=>a.pl.id),dp:pkg.filter(a=>a.pk).map(a=>a.pk.id),
       score:pkg.reduce((s,a)=>s+(a.pk?pickValue(a.pk,null):tradeValue(a.pl)),0)});
@@ -25649,10 +25663,10 @@ function offersSheet(s){
 }
 function ownsOfferAssets(o){
   const mine=G.players.find(p=>p.id===o.pid);
-  return !!mine&&mine.tid===G.user&&!tradedNow(mine)
+  return !!mine&&mine.tid===G.user&&tradable(mine)
     &&o.k===offKey()
     &&roster(o.tid).length+1-o.pl.length<=RMAX+(inSeason()?2:14)
-    &&o.pl.every(id=>G.players.some(p=>p.id===id&&p.tid===o.tid&&!tradedNow(p)))
+    &&o.pl.every(id=>G.players.some(p=>p.id===id&&p.tid===o.tid&&tradable(p)))
     &&o.dp.every(id=>G.picks.some(p=>p.id===id&&p.own===o.tid));
 }
 function currentOffers(id){
@@ -25673,9 +25687,9 @@ function acceptOffer(i,obj){
   const mp=G.players.find(p=>p.id===o.pid),ok=ownsOfferAssets(o);
   if(!ok){refreshOffers();warn('That offer is no longer on the table.');return false;}
   /* offers are cached for the week: re-check cap room in case you signed or took on salary since they were made */
-  {const inSal=o.pl.reduce((s,id)=>{const x=G.players.find(p=>p.id===id);return s+(x&&x.yrs>0?x.salary:0);},0);
-    if(r2(capRoom(o.tid)+inSal-contractCapHit(mp))<0&&!capPlan(o.tid,[mp],o.pl.map(id=>G.players.find(p=>p.id===id))).ok){warn('The other team no longer has cap space for this deal.');return false;}
-    if(r2(tradeRoom()+contractCapHit(mp)-inSal)<0&&!shedsCap(contractCapHit(mp),inSal)){warn(`You lack the cap room for this deal. You have ${money(tradeRoom())}${pendingTradeBids()?" after free-agent offers":""}.`);return false;}}
+  {const inSal=o.pl.reduce((s,id)=>{const x=G.players.find(p=>p.id===id);return s+(x?tradeHit(x):0);},0);
+    if(r2(tradeCapRoom(o.tid)+inSal-tradeHit(mp))<0&&!capPlan(o.tid,[mp],o.pl.map(id=>G.players.find(p=>p.id===id))).ok){warn('The other team no longer has cap space for this deal.');return false;}
+    if(r2(tradeRoom()+tradeHit(mp)-inSal)<0&&!shedsCap(tradeHit(mp),inSal)){warn(`You lack the cap room for this deal. You have ${money(tradeRoom())}${pendingTradeBids()?" after free-agent offers":""}.`);return false;}}
   const done=!!execTrade(G.user,o.tid,{pl:[o.pid]},{pl:o.pl,dp:o.dp});refreshOffers();
   if(!done)warn('That offer is no longer on the table.');
   return done;
@@ -26804,7 +26818,7 @@ function renderInner2(){
   if(G.jobs){renderJobs();return;}
   if(G.back){renderBack();return;}
   $('top').hidden=false;$('tabs').hidden=false;document.body.classList.add('hastop');
-  const t=T(G.user),room=capRoom(G.user),ovr=Math.round(teamRatings(G.user).ovr),capLabel=money(room);
+  const t=T(G.user),room=tradeCapRoom(G.user),ovr=Math.round(teamRatings(G.user).ovr),capLabel=money(room);
   setHTML($('top'),`<div class="wrap"><button class="hbtn" data-act="admin" aria-label="Front office menu"><span class="badge logo"><img src="${teamLogoURL(t.abbr)}" data-club="${t.abbr}" alt="" decoding="sync" draggable="false"></span></button><div class="tt"><div class="tname">${t.city} ${t.name}</div><div class="tsub">${phaseLabel()}${['regular','playoffs','done'].includes(G.phase)?` · ${t.w}–${t.l}`:''}</div></div>
     <div class="topStats" role="group" aria-label="Team balances">${pointsTop()}<button type="button" class="topRosterLink" data-act="myRoster" aria-controls="main" aria-label="Open My Roster, team OVR ${ovr}, cap room ${capLabel}" ${UI.sheet?'disabled':''}><span class="caproom tovr topMetric"><span class="eyebrow topMetricLabel">OVR</span><span class="num">${ovr}</span></span><span class="caproom topMetric topCap"><span class="eyebrow topMetricLabel">Cap Room</span><span class="num ${room<0?'neg':''}">${capLabel}</span></span></button></div></div><div class="hash"></div>`);
   const alert=!!rosterIssue(G.phase==='final');
@@ -34772,8 +34786,8 @@ function renderTrade(){
     return `<div class="poshd"><b>${pos}</b><span>${h} healthy${outN||inN?` · ${after} after trade`:''}</span></div>`;};
   const picks=(tid,side)=>picksOf(tid).map(pk=>pickRow(pk,side)).join('')||'<div class="empty">No picks.</div>';
   const list=(tid,side)=>lineupRows(tid,UI[tk(side)],(p,isStarter)=>{const on=UI.trade[side].includes(p.id);
-    const tn=tradedNow(p);
-    return `<div class="row trade-player">${`<input type="checkbox" class="trade-check sel" data-act="tgl" data-k="${side}" data-v="${p.id}" aria-label="Include ${pressEsc(fname(p))} in trade" ${on?'checked':''} ${tn&&!on?'disabled':''}>`}<button type="button" class="row trade-profile" data-act="player" data-v="${p.id}" aria-label="View ${pressEsc(fname(p))} profile"${tn?' style="opacity:.5"':''}>${ph(p)}<div style="min-width:0"><div class="nm">${fname(p)}</div>${tn?`<div style="margin:2px 0 1px;line-height:1"><span class="stt sus" style="margin:0">TRADED THIS SEASON</span></div>`:''}${p.req&&!tn?'<div style="margin:2px 0 1px;line-height:1"><span class="stt sus" style="margin:0">WANTS OUT</span></div>':''}<div class="meta">${tn?'':statusTag(p)}Age ${p.age} · ${money(p.salary)} × ${p.yrs}${isStarter?' · Starter':''}</div></div><span class="ovr ${ovrCls(p.ovr)}">${ovrS(p)}</span></button></div>`;});
+    const tn=!tradable(p);
+    return `<div class="row trade-player">${`<input type="checkbox" class="trade-check sel" data-act="tgl" data-k="${side}" data-v="${p.id}" aria-label="Include ${pressEsc(fname(p))} in trade" ${on?'checked':''} ${tn&&!on?'disabled':''}>`}<button type="button" class="row trade-profile" data-act="player" data-v="${p.id}" aria-label="View ${pressEsc(fname(p))} profile"${tn?' style="opacity:.5"':''}>${ph(p)}<div style="min-width:0"><div class="nm">${fname(p)}</div>${tn?`<div style="margin:2px 0 1px;line-height:1"><span class="stt sus" style="margin:0">${dealUp(p)?'CONTRACT IS UP':'TRADED THIS SEASON'}</span></div>`:''}${p.req&&!tn?'<div style="margin:2px 0 1px;line-height:1"><span class="stt sus" style="margin:0">WANTS OUT</span></div>':''}<div class="meta">${tn?'':statusTag(p)}Age ${p.age} · ${money(p.salary)} × ${p.yrs}${isStarter?' · Starter':''}</div></div><span class="ovr ${ovrCls(p.ovr)}">${ovrS(p)}</span></button></div>`;});
 
   const U=T(G.user),qb=x=>x>=1?1:x>=.9?2:x>=.75?3:x>=.6?4:x>=.4?5:6;
   // This measures progress toward the asking price, not a random chance.
@@ -34785,7 +34799,7 @@ function renderTrade(){
   // and contract line, the overall with its change, and the remove x.
   const it=(side,row,act,id)=>`<button class="tb-it tb-row" data-act="${act}" data-k="${side}" data-v="${id}"><span class="tb-sr">Remove </span>${row}</button>`;
   const col=(t,side,pl,pk,room)=>{
-    const me=side==='mine',before=me?tradeRoom():capRoom(t.id),delta=r2(room-before);
+    const me=side==='mine',before=me?tradeRoom():tradeCapRoom(t.id),delta=r2(room-before);
     return `<div class="tb-col" style="--tc:${t.color}"><div class="tb-hd">${badge(t,'xs')}<b>${t.abbr}</b><span>${me?'You send':'You get'}</span></div>
     <div class="tb-list">${pl.map(p=>`<div class="tb-it tb-row tb-player" data-trade-player="tgl" data-k="${side}" data-v="${p.id}"><button type="button" class="row trade-profile" data-act="player" data-v="${p.id}" aria-label="View ${pressEsc(fname(p))} profile">${ph(p)}<span style="min-width:0"><span class="nm">${fname(p)}</span><span class="meta">${statusTag(p)}Age ${p.age} · ${money(p.salary)} × ${p.yrs}</span></span><span class="ovr ${ovrCls(p.ovr)}">${ovrS(p)}</span></button><button type="button" class="tb-remove" data-act="tgl" data-k="${side}" data-v="${p.id}" aria-label="Remove ${pressEsc(fname(p))} from trade">×</button></div>`).join('')}${pk.map(x=>it(side,`<span class="row prow"><span class="pkb"${pickSty(x.orig)}>R${x.rd}</span><span style="min-width:0"><span class="nm">${x.y} Round ${x.rd}</span><span class="meta">${x.orig!==x.own?'Via '+T(x.orig).city+' · ':''}${/^No/.test(pickProj(x))?'Pick '+pickProj(x):'Projected '+pickProj(x).toLowerCase()+' pick'}</span></span><span></span><i aria-hidden="true">×</i></span>`,'tglp',x.id)).join('')}${pl.length+pk.length?'':'<div class="tb-empty">Nothing yet</div>'}</div>
     <div class="tb-cap"><div>${me&&pendingTradeBids()?'Net room':t.abbr+' room'} <span>${cash(before)}</span></div>${e.empty||stale?'':`<div>After <b class="${room<0?'neg':''}">${cash(room)}</b></div><div>Change <span class="${delta>0?'tb-delta':delta<0?'tb-decrease':''}">${delta>0?'+':''}${cash(delta)}</span></div>`}</div></div>`;};
@@ -34795,7 +34809,7 @@ function renderTrade(){
     return after<now&&after<REQ[pos]?`${pos} ${after}/${REQ[pos]}`:'';
   }).filter(Boolean);
   return seg+`<div class="card tp-card">${badge(ai)}<div class="tp-sel"><select id="tradeTeam" aria-label="Trade partner">${ais.map(t=>`<option value="${t.id}" ${t.id===ai.id?'selected':''}>${cn(t)}</option>`).join('')}</select>
-      <div class="tp-meta"><b>${mode==='contend'?'Contending':mode==='rebuild'?'Rebuilding':'On the fence'}</b> · ${money(capRoom(ai.id))} cap room</div></div></div>
+      <div class="tp-meta"><b>${mode==='contend'?'Contending':mode==='rebuild'?'Rebuilding':'On the fence'}</b> · ${money(tradeCapRoom(ai.id))} cap room</div></div></div>
     ${pendingTradeBids()?`<p class="muted" style="font-size:13px">Your cap room below reserves ${money(pendingTradeBids())} for free-agent offers.</p>`:''}
     <div class="card tb" tabindex="-1" role="region" aria-label="Trade review">${col(U,'mine',e.mine,e.mineP,e.userRoom)}${col(ai,'theirs',e.theirs,e.theirsP,e.aiRoom)}
       <div class="tb-acc"><div class="tb-acch"><span>${e.empty?'Add players or picks':e.verdict}</span>${e.empty||e.block?'':`<b>${progress}%</b>`}</div><div class="tb-bar" ${e.block?'hidden':''}><i style="width:${e.empty?0:Math.max(4,progress)}%;background:var(--q${qb(e.pct)})"></i></div>
@@ -34921,7 +34935,7 @@ function faBrowse(){
   if(faBrowseKeys.get(G)!==key){faBrowseKeys.set(G,key);UI.faAll=0;}
   const bidding=G.phase==='fa'&&G.fae?.stage==='offer';
   const bids=new Map(bidding?myOffers(G.user).map(o=>[o.pid,o.amt]):[]);
-  const room=r2(capRoom(G.user)-(bidding?committed(G.user):0));
+  const room=r2(tradeCapRoom(G.user)-(bidding?committed(G.user):0));
   const healthy=roster(G.user).filter(p=>!out(p)).sort((a,b)=>b.ovr-a.ovr);
   const low=new Map(POS_ORDER.map(pos=>[pos,healthy.filter(p=>p.pos===pos)[POS[pos].start-1]?.ovr]));
   const rows=G.players.filter(p=>p.tid===null&&(UI.faPos==='All'||p.pos===UI.faPos)).sort((a,b)=>b.ovr-a.ovr).map(p=>{
@@ -35223,7 +35237,8 @@ function liveHide(p){const L=UI.live;if(!L?.freshBroadcast||!p||!p.s)return p;co
     let m=0;(G.sched||[]).forEach(wk=>(wk||[]).forEach(x=>{if(x===g||!x.played)return;const b=(x.box||[]).find(b=>b[0]===p.id);if(b&&b[2][k]>m)m=b[2][k];}));s[k]=m;}
   if((e||starterIds(p.tid).includes(p.id))&&s.gp>0)s.gp--;return {...p,s};}
 const TRADED_NOTE=oneLine('Traded this season · can’t be traded again until next season','muted','14',2.05,'margin:0');
-const tradedNote=()=>TRADED_NOTE;
+const DEAL_NOTE=oneLine('His contract is up, so he can’t be traded','muted','14',2.05,'margin:0');
+const tradedNote=p=>p&&dealUp(p)?DEAL_NOTE:TRADED_NOTE;
 /* The sim knows the final diagnosis before the broadcast reaches the injury.
    Only veil this game's unrevealed injury, not a suspension or an existing diagnosis. */
 function livePlayerSheetStatus(p){
@@ -35252,11 +35267,11 @@ function playerSheet(s){
     act=s.confirm?`<div class="card ask-in" style="background:var(--surface2)"><b>Release ${fname(p)}?</b><p class="muted" style="margin:6px 0 0;font-size:14px">${(()=>{const d=deadSched(p),now=d.length&&d[0].y===G.year?d[0].amt:0,later=r2(d.slice(1).reduce((t,x)=>t+x.amt,0));
       if(G.phase==='done'&&p.yrs===1)return 'His contract is expiring. Releasing him now saves no cap room next season.';
       return d.length?`It frees <b>${money(r2(p.salary-d[0].amt))}</b> of cap room ${now?'this':'next'} season. <b class="neg">${money(now||d[0].amt)}</b> stays on your cap as dead money ${now?'this season':'next season'}${later?`, plus <b class="neg">${money(later)}</b> over the ${now?'next':'following'} ${d.length-1===1?'season':nWord(d.length-1)+' seasons'}`:''}.`:`His full ${money(p.salary)} comes off your cap${G.phase==='done'?' next season':''} and he becomes a free agent.`;})()}</p><div class="btns"><button class="btn danger" data-act="releaseYes" data-v="${p.id}">Release</button><button class="btn" data-act="releaseNo" data-v="${p.id}">Keep him</button></div></div>`
-      :`${tradeOpen()&&tradedNow(p)?tradedNote(p):''}<div class="btns">${extOK(p)?`<button class="btn primary" data-act="extOpen" data-v="${p.id}">Negotiate an extension</button>`:''}${tradeOpen()&&!tradedNow(p)?`<button class="btn" data-act="offer" data-v="${p.id}">Put in a trade offer</button>`:''}${tradeOpen()&&!tradedNow(p)?`<button class="btn" data-act="getOffers" data-v="${p.id}">Get trade offers</button>`:''}<button class="btn" data-act="release" data-v="${p.id}">Release</button></div>`;
+      :`${tradeOpen()&&!tradable(p)?tradedNote(p):''}<div class="btns">${extOK(p)?`<button class="btn primary" data-act="extOpen" data-v="${p.id}">Negotiate an extension</button>`:''}${tradeOpen()&&tradable(p)?`<button class="btn" data-act="offer" data-v="${p.id}">Put in a trade offer</button>`:''}${tradeOpen()&&tradable(p)?`<button class="btn" data-act="getOffers" data-v="${p.id}">Get trade offers</button>`:''}<button class="btn" data-act="release" data-v="${p.id}">Release</button></div>`;
   }else if(G.user<0)act='';
-  /* an expired contract can still be traded */
-  else if(own&&tradeOpen())act=tradedNow(p)?tradedNote(p):`<div class="btns"><button class="btn" data-act="offer" data-v="${p.id}">Put in a trade offer</button><button class="btn" data-act="getOffers" data-v="${p.id}">Get trade offers</button></div>`;
-  else if(!own&&!fa&&tradeOpen())act=tradedNow(p)?tradedNote(p):`<div class="btns"><button class="btn primary" data-act="ask" data-v="${p.id}">Trade for him</button></div>`;
+  /* his deal is up: he can be re-signed, not traded */
+  else if(own)act=G.phase==='resign'&&p.neg?`${tradedNote(p)}<div class="btns"><button class="btn primary" data-act="negOpen" data-v="${p.id}" ${p.neg.leave?'disabled':''}>${p.neg.leave?'Won’t re-sign':'Negotiate a new contract'}</button></div>`:tradedNote(p);
+  else if(!own&&!fa&&tradeOpen())act=!tradable(p)?tradedNote(p):`<div class="btns"><button class="btn primary" data-act="ask" data-v="${p.id}">Trade for him</button></div>`;
   /* past the deadline the button stays where it was, greyed out, so it is clear why you can't trade for him */
   else if(!own&&!fa&&(G.phase==='regular'||G.phase==='playoffs'))act=`<div class="btns"><button class="btn" disabled aria-disabled="true">Past the trade deadline</button></div>`;
   else if(fa&&!prospect&&G.phase==='fa'&&G.fae&&G.fae.stage==='offer'){
@@ -35403,7 +35418,7 @@ function negSettle(S){try{
   const bar=$('negBar');if(bar){bar.style.transition='width .6s cubic-bezier(.3,0,.2,1),background-color .4s';bar.style.width='100%';bar.className=S.done.ok?'hi':'lo';}
   fade('negMood',want('negMood'),150);fade('negInfo',want('negInfo'),330);
   /* the cap room: count from the old figure to the new one */
-  const room=capRoom(G.user),cap=$('negCap'),hd=[...document.querySelectorAll('.caproom')].map(c=>c.querySelector('.num')).filter(Boolean).pop();
+  const room=tradeCapRoom(G.user),cap=$('negCap'),hd=[...document.querySelectorAll('.caproom')].map(c=>c.querySelector('.num')).filter(Boolean).pop();
   const from=(()=>{const t=(hd&&hd.textContent)||'';const m=/([−-])?\$([\d.]+)M/.exec(t);return m?(m[1]?-1:1)*parseFloat(m[2]):room;})();
   if(cap){const tail=cap.textContent.indexOf(' · ');if(tail>0){cap.innerHTML=`<span class="ng-cv">${cap.textContent.slice(0,tail)}</span><span class="ng-ct" style="transition:opacity .3s ease">${cap.textContent.slice(tail)}</span>`;setTimeout(()=>{const t=cap.querySelector('.ng-ct');if(t)t.style.opacity='0';},120);}}
   if(Math.abs(from-room)>.004){let t0=0;const dur=900;
@@ -35430,7 +35445,7 @@ function negSheet(s){
     </div>
     ${s.msg&&!D?(()=>{const pop=s._msgSeen!==s.msg;if(pop)queueMicrotask(()=>{s._msgSeen=s.msg;});   /* a new message pops in once; later re-draws leave it still */
       return negMsgHTML(s.msg,pop);})():''}
-    <p class="muted" id="negCap" style="margin:0;font-size:13px">${s.ext&&!D?`This replaces his ${money(p.salary)} × ${p.yrs} yr deal. `:''}Cap room ${money(capRoom(G.user))}${D?'':` · ${2-N.tries} offer${2-N.tries===1?'':'s'} before ${s.ext?'talks end':'he '+(isFA?'moves on':'walks')}`}</p>
+    <p class="muted" id="negCap" style="margin:0;font-size:13px">${s.ext&&!D?`This replaces his ${money(p.salary)} × ${p.yrs} yr deal. `:''}Cap room ${money(tradeCapRoom(G.user))}${D?'':` · ${2-N.tries} offer${2-N.tries===1?'':'s'} before ${s.ext?'talks end':'he '+(isFA?'moves on':'walks')}`}</p>
     ${D?`<button class="btn primary st-done ${D.fa?'fa-receipt':''} ${D.ok?'is-accepted':'is-declined'}" tabindex="-1" aria-live="polite">${D.ok?ACC_OK:ACC_NO}</button>`:`<button class="btn primary" data-act="negSubmit" data-v="${p.id}">Offer contract</button>`}
     <button class="btn" data-act="negReset" data-v="${p.id}" ${dis}>Reset to his ask</button>`;
 }
@@ -35439,7 +35454,7 @@ function updateNeg(){
   const c=negChance(negLike(p,S.amt,S.yrs)),bar=$('negBar');if(!bar)return;
   $('negAmtV').textContent=money(S.amt);$('negYrsV').textContent=S.yrs+' yr';$('negMood').textContent=negMood(c);
   bar.style.width=Math.max(4,c*100)+'%';bar.className=c>=.7?'hi':c>=.35?'md':'lo';
-  $('negInfo').textContent=`About ${Math.round(c*100)}% chance he signs · ${money(r2(S.amt*S.yrs))} total`+(r2(S.ext?S.amt-p.salary:S.amt)>capRoom(G.user)?' · over your cap room':'');
+  $('negInfo').textContent=`About ${Math.round(c*100)}% chance he signs · ${money(r2(S.amt*S.yrs))} total`+(r2(S.ext?S.amt-p.salary:S.amt)>tradeCapRoom(G.user)?' · over your cap room':'');
 }
 function teamSheet(s){
   const t=T(s.id),tt=s.tt||'team';
@@ -50297,16 +50312,16 @@ function handlePersonnelAction(a,v,k,el,id){
 function handleTradeAction(a,v,k,el,id){
   switch(a){
     case 'deadlineGo':UI.tab='market';UI.market='trade';UI.tview='block';UI.sheet=null;UI.sheetStack=[];window.scrollTo(0,0);break;
-    case 'offer':{const p=G.players.find(x=>x.id===id);if(tradedNow(p))break;if(!UI.trade.mine.includes(id))UI.trade.mine.push(id);UI.tview='make';UI.tside='mine';UI.sheet=null;UI.sheetStack=[];UI.tab='market';UI.market='trade';window.scrollTo(0,0);break;}
-    case 'ask':{const p=G.players.find(x=>x.id===id);if(!p||tradedNow(p))break;UI.tside='theirs';UI.tview='make';if(UI.trade.tid!==p.tid){UI.trade.tid=p.tid;UI.trade.theirs=[];UI.trade.theirsP=[];}if(!UI.trade.theirs.includes(id))UI.trade.theirs.push(id);UI.sheet=null;UI.sheetStack=[];UI.tab='market';UI.market='trade';window.scrollTo(0,0);break;}
+    case 'offer':{const p=G.players.find(x=>x.id===id);if(!tradable(p))break;if(!UI.trade.mine.includes(id))UI.trade.mine.push(id);UI.tview='make';UI.tside='mine';UI.sheet=null;UI.sheetStack=[];UI.tab='market';UI.market='trade';window.scrollTo(0,0);break;}
+    case 'ask':{const p=G.players.find(x=>x.id===id);if(!tradable(p))break;UI.tside='theirs';UI.tview='make';if(UI.trade.tid!==p.tid){UI.trade.tid=p.tid;UI.trade.theirs=[];UI.trade.theirsP=[];}if(!UI.trade.theirs.includes(id))UI.trade.theirs.push(id);UI.sheet=null;UI.sheetStack=[];UI.tab='market';UI.market='trade';window.scrollTo(0,0);break;}
     case 'tradeWith':UI.trade.tid=id;UI.trade.theirs=[];UI.trade.theirsP=[];UI.tview='make';UI.sheet=null;UI.sheetStack=[];UI.tab='market';UI.market='trade';window.scrollTo(0,0);break;
-    case 'tgl':{const arr=UI.trade[k],i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else if(!tradedNow(G.players.find(x=>x.id===id)))arr.push(id);break;}
+    case 'tgl':{const arr=UI.trade[k],i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else if(tradable(G.players.find(x=>x.id===id)))arr.push(id);break;}
     case 'tglp':{const arr=UI.trade[k+'P']=UI.trade[k+'P']||[],i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else arr.push(id);break;}
     case 'tview':UI.tview=v;break;
     case 'txf':UI.txf=v;break;
     case 'txAll':UI.txAll=!UI.txAll;break;
     case 'txOpen':openSheet({type:'tx',id});break;
-    case 'getOffers':{const p=G.players.find(x=>x.id===id);if(!p||p.tid!==G.user||!tradeOpen()||tradedNow(p))break;const offs=currentOffers(id);rememberOffers(offs);openSheet({type:'offers',pid:id,offers:offs.slice()});break;}
+    case 'getOffers':{const p=G.players.find(x=>x.id===id);if(!p||p.tid!==G.user||!tradeOpen()||!tradable(p))break;const offs=currentOffers(id);rememberOffers(offs);openSheet({type:'offers',pid:id,offers:offs.slice()});break;}
     case 'offAccept':{const S=UI.sheet;if(!S||S.type!=='offers')break;const o=S.offers[id];if(o&&acceptOffer(null,o)){UI.sheet=null;UI.sheetStack=[];}break;}
     case 'offDecline':{const S=UI.sheet;if(S&&S.type==='offers'){const o=S.offers[id];if(o)recordDecline(o);S.offers.splice(id,1);}break;}
     case 'offCounter':{const S=UI.sheet;if(!S||S.type!=='offers')break;const o=S.offers[id];if(!o)break;Object.assign(UI.trade,{tid:o.tid,mine:[o.pid],theirs:o.pl.slice(),mineP:[],theirsP:o.dp.slice()});UI.sheet=null;UI.sheetStack=[];UI.tab='market';UI.market='trade';UI.tview='make';UI.tside='theirs';window.scrollTo(0,0);break;}
@@ -50589,7 +50604,7 @@ function migrateSave(){dropShop();
 
 function migrateLeagueHonors(){
   if(G.hofV!==2){
-    try {
+    if(G.hx?.v!==2)try {   /* a generated history votes its own Hall in: only leagues from before that are scored again */
       const champions=champAbbrs();
       G.hof=(G.hof||[]).filter(entry=>{
         if(!entry.p?.hist?.length)return true;
