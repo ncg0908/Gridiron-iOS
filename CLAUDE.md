@@ -9,7 +9,7 @@ Styles first, then one script. Big sections start with `/* =====================
 - `G` is the league. It is the save. Anything put on `G` must survive `JSON.stringify` and be handled when an older save lacks it.
 - `UI` is what is on screen. It is never saved.
 - `render()` draws the page, `renderSheet()` the sheet on top.
-- Buttons carry `data-act`, `data-v`, `data-k`. `act()` sends them to a handler listed with `registerActionGroup`. A new button needs a `case` **and** its name in that list. If it should work during a live game, the job offers or retirement, also add it to `COACH_LIVE_ACTIONS`, `JOB_ACTS`, `AWAY_ACTS` or `WRAP_ACTS`; otherwise it is a dead button there.
+- Buttons carry `data-act`, `data-v`, `data-k`. Every button has one entry in the `ACTIONS` table: `name:[kind, what it does, where else it works]`. The kind (`view`, `sheet`, `live`, `board`, `edit`, `exit`) decides how the screen redraws and whether it saves. `where` lists the places it must also work: `coach` (a live game you coach), `lottery`, `retired`, `away` (out of work), `jobs` (choosing an offer). An action that draws the screen itself returns `DONE`.
 - `act(a,v,k,el)`: with a real element the press animation plays first and the action lands about half a second later. Tests should pass `null`.
 - Phases of a year: `regular`, `playoffs`, `done`, `resign`, `fa`, `draft`, `final`, then `kickoff()`. Between jobs, `G.jobs` or `G.user<0`.
 - The sim decides every play. The live field only draws that result: it may never change a yard, a score or a random number.
@@ -24,7 +24,7 @@ Styles first, then one script. Big sections start with `/* =====================
 - `.gc-n2` / `.gc-n3` turn the Weekly Awards card (`choiceCard` writes `gc-n${n}`). A cleanup once removed them and all three awards piled up on each other. After any CSS cleanup, compare the rules before and after, and look at every rule whose name the code finishes.
 - Quarterback in the pocket: `pocket9` plans his one move (step up, slide, spin or weave) as a `glide`, a curve he eases into and out of. The idle sway in `setP` must stay off while a move or a scramble is under way, or the two add up and he looks jumpy. The rusher he beats normally stays on his feet and runs by; diving is rare, so the quarterback sells the move and not the defender.
 - Retirement recap: `wrapSlides` builds the cards. Every card fills the phone (parts marked `grow` share the spare room), every trophy is shown, and an empty card is left out. Check it with one season, no playoffs, 11 titles and 22 titles, and retired while out of work. Club logos are 512px pictures, so none is drawn larger than about 230px there, and portraits sit on the bottom edge of their frame.
-- A button drawn while you are out of work (`AWAY_ACTS`), choosing between job offers (`JOB_ACTS`) or retired (`WRAP_ACTS`) must be in that list, or it does nothing when tapped. Hide it or list it.
+- A button drawn while you are out of work, choosing between job offers or retired must name that place (`away`, `jobs`, `retired`) in its `ACTIONS` entry, or it does nothing when tapped. Hide it or list it.
 - Old-save repair (`careerMigrate`, `dropShop` and friends). It looks dead in a new league; players' saves need it.
 - The Las Vegas code is `LVH` inside and `LVN` on screen, on purpose.
 - Refreshing halfway through a coached game goes back to before kickoff, on purpose.
@@ -48,5 +48,11 @@ Styles first, then one script. Big sections start with `/* =====================
 4. Look at the screens you touched at phone size (402 by 874), and again in reduced motion.
 5. A browser on a computer cannot show heat, sound or haptics on a real iPhone. Say so rather than guess.
 
+6. `node tests/code-check.js` (needs `npm i -g typescript eslint`, takes about 35 seconds). It type-checks the script in strict mode against `types/game.d.ts` and lints it. `tests/code-budget.json` holds the totals for the whole file: type errors, functions that are too complex, branches, size. **They may only go down.** After a clean-up run it with `--lower`. Sections in its `STRICT` list must have no finding at all; when you rewrite a section, add it.
+
 ## Style of the code
+- One table or one function per idea. No wrapper with a single use, no option nobody passes, no guard for something that always exists, no two names for one thing.
+- A value with several shapes is a discriminated union in `types/game.d.ts` (`SheetKind` for sheets, for example), told apart by its tag, never by guessing from which fields exist.
+- New functions: complexity 15 at most, three levels deep at most, every parameter typed. No `any` in a strict section.
+- "Did not run in my test" is not "cannot run". Many stories and plays come up once in several seasons. Delete a branch only when you can show it is unreachable, then compare builds.
 Compact, few comments, and a comment says why. No ticket numbers, version tags or notes about things that are gone: git has the history.
