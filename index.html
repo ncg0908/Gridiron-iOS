@@ -7115,7 +7115,7 @@ function hxSeed(){
     else if(to!=null&&to!==from){const sw=o.y+1+Math.floor(r()*n);if(n>6&&r()<.35){const m=Math.floor(r()*G.teams.length),s0=o.y+1+Math.floor(r()*(n-2));if(m!==from&&m!==to&&s0<sw)path.push([s0,m]);}if(sw<G.year)path.push([sw,to]);}
     else if(to==null&&n>3&&r()<.6)path.push([o.y+2+Math.floor(r()*(n-2)),Math.floor(r()*G.teams.length)]);
     rows.push([p.id,p.f,p.l,p.pos,G.year-p.age,Math.round(p.ovr-hxDev(p.pos,p.age)),path.flat().join(',')]);}
-  G.hx={v:2,sc:2,leg:1,ez:1,s:Math.floor(r()*2147483647),y0:1966+hxO(),y1:G.year-1,A,R:rows};hxLegs();
+  G.hx={v:2,sc:2,leg:1,ez:2,s:Math.floor(r()*2147483647),y0:1966+hxO(),y1:G.year-1,A,R:rows};hxLegs();
 }
 let HX=null,HXG=null;
 /* one season at a time, so that a phone can do it quietly in the background; asked for early, it finishes at once */
@@ -7148,22 +7148,25 @@ function hxMend(){
    season or career here can catch them. Ordinary seasons keep their numbers; the order of the book never changes.
    Each line: [was, is] points, measured against leagues simulated for decades. */
 const HX_EZ={pY:[[2600,2600],[4000,3370],[5135,4650]],pT:[[14,14],[32,26.2],[52,45]],cmp:[[270,270],[410,333],[470,415],[519,457]],c:[[95,95],[120,107.5],[154,134]],cY:[[1000,1000],[1350,1157],[1841,1510]],cT:[[5,5],[12,10.8],[22,18]],car:[[280,280],[441,388]],fg:[[26,26],[40,36.6]],fgL:[[57,57],[60,58]]};
-function hxEz(k,v){const K=HX_EZ[k];if(!K||!(v>K[0][0]))return v;let i=1;while(i<K.length-1&&v>K[i][0])i++;const [a,A]=K[i-1],[b,B]=K[i];return Math.round(A+(v-a)*(B-A)/(b-a));}
-function hxEase(s,D){if(!s)return;const set=(k,v)=>{v=Math.max(0,Math.round(v));if(v===s[k])return;if(D&&!MAXK.has(k))D[k]=(D[k]||0)+v-s[k];s[k]=v;},c0=s.cmp,r0=s.c,f0=s.fg;for(const k in HX_EZ)if(s[k])set(k,hxEz(k,s[k]));
+/* sacks go the other way: men here get to the passer more often than the old stars did, so the old marks go up to meet them */
+const HX_UP={sk:[[0,0],[16,21.5],[22,30]]},HX_LV=[HX_EZ,HX_UP];
+function hxEz(k,v){const K=HX_EZ[k]||HX_UP[k];if(!K||!(v>K[0][0]))return v;let i=1;while(i<K.length-1&&v>K[i][0])i++;const [a,A]=K[i-1],[b,B]=K[i];return Math.round(A+(v-a)*(B-A)/(b-a));}
+/* from, to: which of the two changes to make, so a save that already has the first gets only the second */
+function hxEase(s,D,from=0,to=2){if(!s)return;const set=(k,v)=>{v=Math.max(0,Math.round(v));if(v===s[k])return;if(D&&!MAXK.has(k))D[k]=(D[k]||0)+v-s[k];s[k]=v;},c0=s.cmp,r0=s.c,f0=s.fg;for(let i=from;i<to;i++)for(const k in HX_LV[i])if(s[k])set(k,hxEz(k,s[k]));if(from<2&&to>1&&s.sk&&s.tk<s.sk)set('tk',s.sk);
   if(c0&&s.cmp<c0)for(const k of ['att','pI','skd'])if(s[k])set(k,s[k]*s.cmp/c0);if(r0&&s.tgt)set('tgt',s.tgt-r0+s.c);if(f0&&s.fga)set('fga',s.fga-f0+s.fg);}
 /* a league made before that: the same change to everything it has written down, and anybody the old marks kept out of the book gets his place */
 function hxEaseOld(){
-  const X=G?.hx;if(!X||X.v!==2||X.ez)return;const H=hxPlay(),Y1=X.y1,ab=G.teams.map(t=>t.abbr),here=new Set(G.players.map(p=>p.id));X.ez=1;
-  const man=q=>{if(!q||!Array.isArray(q.hist)||!q.hist.length)return;const D={};for(const e of q.hist)if(e.y<=Y1&&e.s)hxEase(e.s,D);if(!q.car)return;for(const k in D)if(q.car[k])q.car[k]=Math.max(0,q.car[k]+D[k]);if(q.car.fgL)q.car.fgL=Math.max(...q.hist.map(e=>e.s?.fgL||0),0)||q.car.fgL;};
+  const X=G?.hx;if(!X||X.v!==2||X.ez>=2)return;const lv=X.ez||0,H=hxPlay(),Y1=X.y1,ab=G.teams.map(t=>t.abbr),here=new Set(G.players.map(p=>p.id));X.ez=2;
+  const inH=(id,y)=>!!H.byId.get(id)?.s[y],man=q=>{if(!q||!Array.isArray(q.hist)||!q.hist.length)return;const D={};for(const e of q.hist)if(e.y<=Y1&&e.s)hxEase(e.s,D,lv,inH(q.id,e.y)?2:1);if(!q.car)return;for(const k in D)if(q.car[k])q.car[k]=Math.max(0,q.car[k]+D[k]);if(q.car.fgL)q.car.fgL=Math.max(...q.hist.map(e=>e.s?.fgL||0),0)||q.car.fgL;};
   const done=new Set(),once=q=>{if(q&&!done.has(q)){done.add(q);man(q);}};
   G.players.forEach(once);(G.hof||[]).forEach(h=>once(h.p));[...(G.offNews||[]),...(G.recaps||[]).flatMap(q=>q.stories||[])].forEach(x=>once(x?.rp));
-  const seas=(l,tid)=>{const h=H.byId.get(l.pid);if(!h||h.n!==l.n)return null;const D={};let L=0;for(const y in h.s){const z=h.s[y];if(tid!=null&&z.t!==tid)continue;const e={...z[z.t]};hxEase(e,D);L=Math.max(L,e.fgL||0);}return [D,L];};
-  const fix=(l,c,tid)=>{const q=seas(l,tid);if(!q||!c)return;for(const k in q[0])if(c[k])c[k]=Math.max(0,c[k]+q[0][k]);if(c.fgL&&l.y1<=Y1)c.fgL=q[1];else if(c.fgL)c.fgL=hxEz('fgL',c.fgL);};
+  const seas=(l,tid)=>{const h=H.byId.get(l.pid);if(!h||h.n!==l.n)return null;const D={};let L=0;for(const y in h.s){const z=h.s[y];if(tid!=null&&z.t!==tid)continue;const e={...z[z.t]};hxEase(e,D,lv);L=Math.max(L,e.fgL||0);}return [D,L];};
+  const fix=(l,c,tid)=>{const q=seas(l,tid);if(!q||!c)return;for(const k in q[0])if(c[k])c[k]=Math.max(0,c[k]+q[0][k]);if(lv)return;if(c.fgL&&l.y1<=Y1)c.fgL=q[1];else if(c.fgL)c.fgL=hxEz('fgL',c.fgL);};
   for(const l of G.legends||[])fix(l,l.car);for(const tid in G.fr||{})for(const l of G.fr[tid])fix(l,l.s,+tid);
-  for(const p of H.P)for(const y in p.s)hxEase(p.s[y][p.s[y].t]);
+  for(const p of H.P)for(const y in p.s)hxEase(p.s[y][p.s[y].t],null,lv);
   for(const y in G.awards||{})if(+y<=Y1)for(const a of G.awards[y].list||[])for(const c of a.c||[]){const z=H.byId.get(c.pid)?.s[y];if(z&&c.line)c.line=awardLine({pos:c.pos,id:c.pid},z[z.t]);}
   /* the season book */
-  const S=G.rec?.season||{},put=(k,e)=>{const L=S[k]||(S[k]=[]);if(!(e.v>0)||L.some(z=>z.pid===e.pid&&z.y===e.y))return;if(L.length<5||e.v>L[L.length-1].v)recInsert(L,e);},KS=Object.keys(HX_EZ);
+  const S=G.rec?.season||{},put=(k,e)=>{const L=S[k]||(S[k]=[]);if(!(e.v>0)||L.some(z=>z.pid===e.pid&&z.y===e.y))return;if(L.length<5||e.v>L[L.length-1].v)recInsert(L,e);},KS=HX_LV.slice(lv).flatMap(o=>Object.keys(o));
   for(const k of KS){for(const e of S[k]||[])if(e.y<=Y1)e.v=hxEz(k,e.v);S[k]?.sort((a,b)=>b.v-a.v);}
   for(const q of [...G.players,...(G.hof||[]).map(h=>h.p)])if(q?.f)for(const e of q.hist||[])for(const k of KS)if(e.s?.[k])put(k,{v:e.s[k],pid:q.id,n:fname(q),pos:q.pos,t:e.t,y:e.y});
   for(const p of H.P)for(const y in p.s){const z=p.s[y],s=z[z.t];for(const k of KS)if(s[k])put(k,{v:s[k],pid:p.id,n:p.n,pos:p.pos,t:ab[z.t],y:+y});}
@@ -7171,12 +7174,18 @@ function hxEaseOld(){
   for(const y in G.arc?.s||{})for(const q of G.arc.s[y].split(';')){if(!q)continue;const [id,t,v,v2]=q.split(',').map(Number),n=nm(id),K=n&&ARC_K[n[2]];if(!K)continue;const w={pid:id,n:n[0]+' '+n[1],pos:n[2],t:ab[t],y:+y};if(KS.includes(K[0]))put(K[0],{...w,v});if(KS.includes(K[1]))put(K[1],{...w,v:v2});
     if(here.has(id))continue;let m=tot.get(id);if(!m)tot.set(id,m={...w,car:{seasons:0}});m.t=w.t;m.y1=Math.max(m.y1||0,+y);m.car.seasons++;m.car[K[0]]=(m.car[K[0]]||0)+v;m.car[K[1]]=(m.car[K[1]]||0)+(v2||0);}
   /* single games: a six-touchdown day can be matched again */
-  const P6=(G.rec?.game?.pT||[]);if(P6.length===5&&P6.every(e=>e.v===6&&e.y<=Y1))P6.forEach((e,i)=>{if(i>1)e.v=5;});for(const e of G.rec?.game?.fgL||[])if(e.y<=Y1)e.v=hxEz('fgL',e.v);G.rec?.game?.fgL?.sort((a,b)=>b.v-a.v);
+  const P6=(G.rec?.game?.pT||[]);if(!lv&&P6.length===5&&P6.every(e=>e.v===6&&e.y<=Y1))P6.forEach((e,i)=>{if(i>1)e.v=5;});for(const e of G.rec?.game?.fgL||[])if(!lv&&e.y<=Y1)e.v=hxEz('fgL',e.v);G.rec?.game?.fgL?.sort((a,b)=>b.v-a.v);
   /* the career book: men who retired behind the old marks */
   const L=G.legends||(G.legends=[]),old=m=>{const h=H.byId.get(m.pid);if(!h||h.n!==m.n)return;for(const y in h.s){const z=h.s[y],s=z[z.t];m.car.seasons++;for(const k of ARC_K[m.pos])m.car[k]=(m.car[k]||0)+(s[k]||0);}};
   const cand=[...(G.hof||[]).filter(h=>h.p?.car&&!here.has(h.p.id)).map(h=>({pid:h.p.id,n:fname(h.p),pos:h.p.pos,t:h.p.car.last||'—',car:h.p.car,y1:h.p.hist?.at(-1)?.y??h.y-1,age:h.p.age,...(h.p.my?{my:1}:{})}))];
-  const hf=new Set(cand.map(m=>m.pid));for(const m of tot.values())if(!hf.has(m.pid)){old(m);delete m.y;m.age=36;cand.push(m);}
-  for(const k of KS){const B=careerBoard(k),low=B.length<5?0:B[4].v;for(const m of cand.filter(m=>(m.car[k]||0)>low).sort((a,b)=>b.car[k]-a.car[k]).slice(0,5))if(!L.some(l=>l.pid===m.pid))L.push(m);}
+  const hf=new Set(cand.map(m=>m.pid));for(const m of tot.values())if(!hf.has(m.pid)){old(m);delete m.y;m.age=36;cand.push(m);hf.add(m.pid);}
+  /* the men of the old days: a raised mark can bring one back into the league's book or his club's */
+  const SUM=FCATS.map(z=>z[0]),add=(o,z)=>{for(const k of SUM)if(z[k])o[k]=MAXK.has(k)?Math.max(o[k]||0,z[k]):(o[k]||0)+z[k];},lowF={};
+  for(const tid in G.fr||{})lowF[tid]=G.fr[tid].map(e=>e.s.sk||0).sort((a,b)=>b-a)[4]||0;
+  for(const h of H.P){if(h.real||here.has(h.id))continue;const ys=Object.keys(h.s).map(Number).sort((a,b)=>a-b);if(!ys.length)continue;const car={seasons:ys.length},by={};for(const y of ys){const t=h.s[y].t,z=h.s[y][t];add(car,z);add(by[t]||(by[t]={}),z);by[t].yrs=(by[t].yrs||0)+1;}
+    const age=ys.at(-1)-h.b+1,w={pid:h.id,n:h.n,pos:h.pos,age};if(!hf.has(h.id))cand.push({...w,t:ab[h.s[ys.at(-1)].t],car,y1:ys.at(-1)});
+    for(const t in by)if((by[t].sk||0)>(lowF[t]??1e9)&&!G.fr[t].some(e=>e.pid===h.id))G.fr[t].push({...w,s:by[t]});}
+  for(const k of HX_LV.flatMap(o=>Object.keys(o))){const B=careerBoard(k),low=B.length<5?0:B[4].v;for(const m of cand.filter(m=>(m.car[k]||0)>low).sort((a,b)=>b.car[k]-a.car[k]).slice(0,5))if(!L.some(l=>l.pid===m.pid))L.push(m);}
   resetCaches();}
 function hxPlay(){const X=G.hx;if(!X)return null;if(HX&&HX.s===X.s&&HX.R9===X.R)return HX;while(!hxStep());return HX;}
 function* hxGen(){
@@ -7492,7 +7501,7 @@ function* hxGen2(){
     for(const t of C)for(const p of xtra[t]){const q=rng(y*5003+p.ci*31),[v,v2]=p.goal[y],o=({QB:()=>({gp:8,pY:Math.round(v*.5),pT:Math.round(v2*.5),pI:4+q.int(6),att:Math.round(v*.5/7),cmp:Math.round(v*.5/7*.57)}),RB:()=>({gp:13+q.int(3),rY:v,rT:v2,car:Math.round(v/4.2),c:20+q.int(14),cY:150+q.int(120)}),WR:()=>({gp:15,c:Math.round(v/13.5),cY:v,cT:v2}),TE:()=>({gp:15,c:Math.round(v/11),cY:v,cT:v2}),DL:()=>({gp:15,sk:v,tk:v2}),LB:()=>({gp:15,tk:v,sk:v2,dI:q.int(3)}),CB:()=>({gp:15,dI:v,pd:v2,tk:30+q.int(25)}),S:()=>({gp:15,tk:v,dI:v2}),K:()=>({gp:15,fg:v,fga:v+4+q.int(5),xpm:v2,xpa:v2+1}),OL:()=>({gp:13+q.int(3)})}[p.pos])();for(const k in o)add(p,y,t,k,o[k]);}
     yield 1;
   }
-  if(X.ez)for(const p of P)for(const y in p.s)hxEase(p.s[y][p.s[y].t]);
+  if(X.ez)for(const p of P)for(const y in p.s)hxEase(p.s[y][p.s[y].t],null,0,X.ez);
   if(O9){/* from the book's calendar to the league's */
     const mv=o=>Object.fromEntries(Object.entries(o).map(([y,v])=>[+y+O9,v]));
     for(const p of P){p.b+=O9;p.y+=O9;if(p.end!=null)p.end+=O9;p.s=mv(p.s);if(p.rt)p.rt=mv(p.rt);if(p.goal)p.goal=mv(p.goal);if(p.yr)p.yr=mv(p.yr);if(p.aw)p.aw=p.aw.map(a=>({...a,y:a.y+O9}));}
@@ -10898,7 +10907,7 @@ function fixTxt(s){if(typeof s!=='string'||!s)return s;
 const TAG9={'Trade fallout':'Trade',Bargain:'Signing'};
 function tags9(){for(const x of [...(G?.recaps||[]).flatMap(q=>q.stories||[]),...(G?.offNews||[])])if(x&&TAG9[x.tag])x.tag=TAG9[x.tag];}
 function gmOld9(){const st=G?.ppi?.st;if(!st?.gq||!st.gq.includes('gq-gmk')||!G.ppi.gmr)return;const d=document.createElement('template');d.innerHTML=st.gq;const g=d.content.querySelector('.gq-gmg');if(!g)return;d.content.querySelectorAll('.gq-gmk,.gq-gmr,.gq-gmg~.gq-gap,.gq-gap:has(+.gq-gmr),.gq-gap:has(~.gq-gmg)').forEach(e=>e.remove());g.outerHTML=gmList9(G.ppi.gmr);st.gq=d.innerHTML;}
-function dropWeekly9(){tags9();try{hxMend();}catch(e){softErr('hxMend',e);if(G?.hx)G.hx.leg=1;}try{hxEaseOld();}catch(e){softErr('hxEase',e);if(G?.hx)G.hx.ez=1;}for(const e of G?.recaps||[])if(e.stories?.some(z=>z.k==='hist'&&!z.fx?.v2))e.stories=e.stories.filter(z=>z.k!=='hist'||z.fx?.v2);if(G)delete G.histL;try{gmOld9();}catch(e){softErr('gmOld9',e);}if(!G||!G.weekly&&!G.recaps?.some(r=>r.stories?.some(z=>/^gw(?:follow|result)$/.test(z.k))))return;delete G.weekly;for(const r of [...(G.recaps||[])])if(r.stories)r.stories=r.stories.filter(z=>!/^gw(?:follow|result)$/.test(z.k));for(const p of G.players){delete p.conductLog;delete p.gwAcq;delete p.gwDraftGM;}}
+function dropWeekly9(){tags9();try{hxMend();}catch(e){softErr('hxMend',e);if(G?.hx)G.hx.leg=1;}try{hxEaseOld();}catch(e){softErr('hxEase',e);if(G?.hx)G.hx.ez=2;}for(const e of G?.recaps||[])if(e.stories?.some(z=>z.k==='hist'&&!z.fx?.v2))e.stories=e.stories.filter(z=>z.k!=='hist'||z.fx?.v2);if(G)delete G.histL;try{gmOld9();}catch(e){softErr('gmOld9',e);}if(!G||!G.weekly&&!G.recaps?.some(r=>r.stories?.some(z=>/^gw(?:follow|result)$/.test(z.k))))return;delete G.weekly;for(const r of [...(G.recaps||[])])if(r.stories)r.stories=r.stories.filter(z=>!/^gw(?:follow|result)$/.test(z.k));for(const p of G.players){delete p.conductLog;delete p.gwAcq;delete p.gwDraftGM;}}
 function cleanStory(x){
   if(!x||x._c)return x;
   try{
