@@ -36049,7 +36049,7 @@ const FVS=(()=>{
  /* how a carry ends: a score, out of bounds, the tackle, or the ball on the ground */
  function close(/** @type {LivePlay} */W,c,res){const {I}=W;W.car=c;W.carP=res.P;W.res=res;W.Tc=res.Tc;
   if(res.score){W.Tgl=res.Tgl;W.seg('h',c,res.Tc,res.Tc+4,W.yd(c));W.Td=res.Tgl;W.end=Math.max(res.Tc,res.Tgl+1.3)+1.5;W.score=1;c.ev.push({k:'td',t0:res.Tc+.1,t1:99});return;}
-  if(res.oob){W.Td=res.Tc;c.after=mkPath([[res.P.end().u,res.P.end().v],[res.P.end().u+1.5,res.P.end().v+Math.sign(res.P.end().v)*.8],[res.P.end().u+2.3,res.P.end().v+Math.sign(res.P.end().v)*.95]],{top:5.4,acc:6,brk:7,v0:5.1,t0:res.Tc,v1:0});W.seg('h',c,res.Tc,res.Tc+2,{down:1,oob:1});W.end=res.Tc+.75;return;}
+  if(res.oob){W.Td=res.Tc;c.after=mkPath([[res.P.end().u,res.P.end().v],[res.P.end().u+1.5,res.P.end().v+Math.sign(res.P.end().v)*.8],[res.P.end().u+2.3,res.P.end().v+Math.sign(res.P.end().v)*.95]],{top:5.4,acc:6,brk:7,v0:5.1,t0:res.Tc,v1:0});W.seg('h',c,res.Tc,res.Tc+3.4,{down:1,oob:1});W.end=res.Tc+.75;if(W.pass&&tapsToes(W)){/* his feet were in, and the rest of him goes over the line */const s=Math.sign(res.P.end().v);c.ev.push({k:'fall',t0:res.Tc+.04,d:.42,t1:99,carry:1,th:s*.95});W.end=res.Tc+2.1;}return;}
   W.fwd=res.fwd;W.Td=res.Tc+.95+.16*res.fwd;if(I.fum)return fumble(W,c,res);
   W.seg('h',c,res.Tc,W.Td,W.yd(c));W.seg('h',c,W.Td,W.Td+4.2,{down:1});W.end=W.Td+(hero(W)?3.2:1.1);}
 
@@ -36109,20 +36109,22 @@ const FVS=(()=>{
   let s=ELI.filter(s=>W.rts[s]).sort((a,b)=>fit(a)-fit(b))[0];if(!s){s=cur&&ELI.includes(cur.slot)?cur.slot:'X';const [kind,far]={d:['go',20],m:['dig',12]}[dp]||['hitch',5];W.rts[s]=route(kind,far,o(s),M);o(s).job=null;}
   const t=cast(W,tid,[o(s)])||o(s);if(t!==o(s)&&!W.rts[t.slot])W.rts[t.slot]=W.rts[s];W.tg=t;t.job=null;return {t,r:W.tr=W.rts[t.slot]||W.rts[s]};}
  /* the catches people talk about: how often a man makes one, and how high he climbs, is his spectacular catch rating */
- function wowCatch(/** @type {LivePlay} */W,{t,r,dp,scr,spc}){const {I,rr,R}=W,mv=moveOf(I),named=mv==='one'||mv==='sky';if(!(I.kind==='pass'&&!I.fum&&!I.oob&&!scr&&(I.gain>=4||named)&&t.slot!=='B'))return null;
+ /* caught on the very edge of the field: the book says so, or it is a throw downfield that ended out of bounds */
+ const tapsToes=(/** @type {LivePlay} */{I,i})=>I.kind==='pass'&&!I.td&&!I.fum&&(moveOf(I)==='toe'||I.oob&&!I.m.scr&&I.gain>=8&&!MOVES.test(moveOf(I))&&(i*.618)%1<.7);
+ function wowCatch(/** @type {LivePlay} */W,{t,r,dp,scr,spc}){const {I,rr,R}=W,mv=moveOf(I);if(I.oob&&tapsToes(W))return spc>=76&&(W.i*.38)%1<.5?'one':'sky';const named=mv==='one'||mv==='sky';if(!(I.kind==='pass'&&!I.fum&&!I.oob&&!scr&&(I.gain>=4||named)&&t.slot!=='B'))return null;
   const chance=(named?9:mv&&mv!=='toe'?-9:0)+cl(.25+(spc-70)*.012+({d:.12,m:.06}[dp]??-.04)+(I.td?.12:0),.1,.62);if(!(rr(0,1)<chance))return null;const u=R();return named?mv:!r.settle&&u<.36?'dive':spc>=76&&u<.68?'one':'sky';}
  /* how far down the field a completed pass is caught */
  function caughtAt(/** @type {LivePlay} */W,{r,dp,scr}){const {I,m,rr}=W,g=I.gain,mv=moveOf(I),cu=r.cu[0],deep=dp==='d',foul=foulSpot(m);
   if(I.td&&!I.fum){/* a screen is caught behind the line and run in, not thrown to a man jogging into the end zone */if(scr)return Math.min(cu,I.toGoal-1.5);let u=deep?Math.max(cu,I.toGoal-rr(0,14)):cu;if(I.toGoal<=9||u>I.toGoal-3)u=I.toGoal+cl(rr(1.5,5),1.2,6);return Math.min(u,I.toGoal+6.4);}
   /* a man running under it is still running when he is hit: there is room left to carry him on */let u=deep?Math.max(g-rr(2.6,5.6),Math.min(g-2.4,14)):scr?Math.min(cu,g):Math.min(cu,g-(g>5?(r.settle?rr(.2,1.6):rr(1.9,3.2)):0));
-  const makesMove=MOVES.test(mv)&&!scr;if(makesMove)u=Math.min(u,Math.max(Math.min(1.5,g-3),g-Math.max(11,(I.m.bf.v||0)+4)));if(mv==='toe')u=Math.max(Math.min(1,g),g-2.4);
+  const makesMove=MOVES.test(mv)&&!scr;if(makesMove)u=Math.min(u,Math.max(Math.min(1.5,g-3),g-Math.max(11,(I.m.bf.v||0)+4)));if(tapsToes(W))u=Math.max(Math.min(1,g),g-(I.oob?1:2.4));
   /* a man who has stopped for the ball has everybody round him: he catches it near where he goes down, he does not wade through them for it */if(!makesMove&&r.settle&&!scr&&r.kind!=='check'&&!deep&&g-u>3)u=Math.max(u,Math.min(g-rr(1,2.8),dp==='m'?24:11));
   if(W.big==='dive')u=g-1.6;u=Math.min(u,I.toGoal-.6);return foul!=null&&W.big!=='dive'?Math.min(foul+.4,g):u;}
  /* and where it was meant to be caught when it was not. null: the route is right as it is */
  function aimedAt(/** @type {LivePlay} */W,{r,dp}){const {I,m,rr}=W,cu=r.cu[0],foul=foulSpot(m),end=I.toGoal;if(I.kind==='int')return I.int.at;if(I.kind==='inc'){if(foul!=null)return Math.min(foul+({d:2.6,m:.6}[dp]??.2)-(/broken up/.test(I.txt)?1.4:0),end+5);if(m.ez)return m.ez===1?end+rr(1.6,4.6):Math.min(end+4,rr(44,50));if(I.p.down===4&&cu<I.p.togo+.8&&!/dropped/.test(I.txt||''))return Math.min(I.p.togo+rr(1.2,3.4),end+5);}
   if(cu>end+6.5||dp==='d'&&cu<16)return Math.min(dp==='d'?rr(20,28):cu,end+6);return dp==='m'&&cu<8?Math.min(11,end+6):null;}
  /* a play that ends out of bounds is thrown toward the sideline to begin with */
- function toSideline(/** @type {LivePlay} */W,{t,r}){const {I,M,sg}=W,toe=moveOf(I)==='toe'&&!I.td;if(!((I.oob||toe)&&I.kind==='pass'&&!I.td))return;const [cu,cv]=r.cu,s=Math.abs(cv)>4&&!(cv*t.v0<0&&Math.abs(t.v0)>3)?Math.sign(cv):Math.sign(t.v0||sg),edge=s>0?M.vHi:-M.vLo,room=toe?1:1.3+Math.min(7,Math.max(0,I.gain-cu)*1.1);if(!(edge-s*cv>room+1.5))return;
+ function toSideline(/** @type {LivePlay} */W,{t,r}){const {I,M,sg}=W,toe=tapsToes(W);if(!((I.oob||toe)&&I.kind==='pass'&&!I.td))return;const [cu,cv]=r.cu,s=Math.abs(cv)>4&&!(cv*t.v0<0&&Math.abs(t.v0)>3)?Math.sign(cv):Math.sign(t.v0||sg),edge=s>0?M.vHi:-M.vLo,room=toe?1:1.3+Math.min(7,Math.max(0,I.gain-cu)*1.1);if(!(edge-s*cv>room+1.5))return;
   const n=edge-room;r.pts=[r.pts[0],[Math.max(t.u0+1.2,cu-Math.min(3,Math.max(1,cu*.3))),t.v0+(s*n-t.v0)*(Math.abs(t.u0)>3?.45:.12),1.6],[cu,s*n,1.2],[Math.min(M.uMax,cu+.4),s*(edge-.3)]];r.cu=[cu,s*n];r.settle=0;}
  /* his route as far as the catch */
  function upToCatch({pts,settle,cu:[cu,cv]}){let k=pts.length-1;if(!settle){const off=j=>{const a=pts[j-1],b=pts[j],x=b[0]-a[0],y=b[1]-a[1],f=cl(((cu-a[0])*x+(cv-a[1])*y)/(x**2+y**2||1),0,1);return hyp(a[0]+x*f-cu,a[1]+y*f-cv);};let near=1e9;k=1;for(let j=1;j<pts.length;j++){const d=off(j);if(d<near-.01){near=d;k=j;}}}return [...pts.slice(0,k),[cu,cv,.8]];}
@@ -37763,7 +37765,7 @@ const FVS=(()=>{
     TR holds a row of [u, v, heading, speed] for every man, thirty to the second */
  const frames=T=>T.length/4|0,fadeAt=(k,s,e,L)=>k<s?ease((k-s+L)/L):k>=e?ease((e+L-k)/L):1;
  /* half a second after the whistle is enough to finish what they were doing */
- function lastFrame(/** @type {LivePlay} */W,T){const D=W.score?W.Tgl:W.Td<90?W.Td:null;if(D==null||!(D<T))return T;const oob=W.shv&&W.shv.shd&&W.res&&W.res.oob,met=W.hit&&W.res&&W.res.end||W.gang&&W.gang.length||W.tk&&W.hit;return Math.min(T,Math.max(W.incEnd||0,D+(oob?.9:.5),W.score?met?W.Tc+1.02:Math.min(W.Tc+.25,D+.64):0,W.score&&!W.I.p.nul?D+2.7:0,!W.rec&&hero(W)?D+(W.sack?2.5:3.1):0));}
+ function lastFrame(/** @type {LivePlay} */W,T){const D=W.score?W.Tgl:W.Td<90?W.Td:null;if(D==null||!(D<T))return T;const oob=W.shv&&W.shv.shd&&W.res&&W.res.oob,met=W.hit&&W.res&&W.res.end||W.gang&&W.gang.length||W.tk&&W.hit;return Math.min(T,Math.max(W.incEnd||0,D+(oob?.9:.5),W.score?met?W.Tc+1.02:Math.min(W.Tc+.25,D+.64):0,W.score&&!W.I.p.nul?D+2.7:0,W.pass&&W.res?.oob&&tapsToes(W)?D+1.9:0,!W.rec&&hero(W)?D+(W.sack?2.5:3.1):0));}
  /* every man's path is run through a short, even smoothing: a body has weight, so a shove or a change of mind takes a couple of steps to show */
  const HEAVIER=Array.from({length:10},(_,k)=>Math.exp(-k*k/32)),SMOOTH=[.198,.175,.121,.065,.028,.012];
  /* by: SMOOTH near the ball, HEAVIER away from it, where a man carries his weight through every change of direction */
@@ -39309,7 +39311,7 @@ const FVP=(()=>{
   return best.sort((a,b)=>b.v-a.v)[0];}
  /* two feet down at the paint, and the blow that takes the ball away */
  function atThePaint(/** @type {Scene} */S,/** @type {LivePlay} */W){const t=S.tg,E=t&&t.ev.find((/** @type {Loose} */e)=>e.k==='catch');if(!E)return;const y=on(t,E.t+.12).y,up=y<FV_FW/2,gap=up?y:FV_FW-y,Tc=W.Tc<90?W.Tc:null,toe=W.I.m.bf?.mv==='toe',dive=/dive/.test(E.how);
-  if(!E.no&&gap<3.4&&!dive&&(toe||W.res&&W.res.oob||W.oob||W.I.oob||(Tc!=null?Tc-E.t:9)<.7||gap<1.2)&&!t.ev.some((/** @type {Loose} */e)=>e.k==='fall'&&e.t0<E.t+(toe?.12:.45)))t.ev.push({k:'toe',t0:E.t-.16,t1:Math.min(E.t+.62,(Tc??99)-.02),o:up?-1:1});
+  if(!E.no&&gap<3.4&&!dive&&(toe||W.res&&W.res.oob||W.oob||W.I.oob||(Tc!=null?Tc-E.t:9)<.7||gap<1.2)&&!t.ev.some((/** @type {Loose} */e)=>e.k==='fall'&&e.t0<E.t+(toe?.12:.35)))t.ev.push({k:'toe',t0:E.t-.16,t1:Math.min(E.t+.62,(Tc??99)-.02),o:up?-1:1});
   const f=t.ev.find((/** @type {Loose} */e)=>e.k==='fall'&&e.sup&&Math.abs(e.t0-E.t)<.2),g=dive&&t.ev.find((/** @type {Loose} */e)=>e.k==='fall');if(E.no&&W.why==='hit'&&f){S.bam.push({t:E.t+.03,p:1,k:'hit',a:t});thud(S,f.t0+.33,.5,t);}if(g)thud(S,g.t0+(g.d||.5),.3,t);}
 
  /* ---- the man with the ball ---- */
