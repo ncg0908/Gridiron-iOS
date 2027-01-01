@@ -36597,10 +36597,12 @@ const FVS=(()=>{
     if(pu||pv){const w=U(c.u-q.u,c.v-q.v),b0=q.du*w[0]+q.dv*w[1],l=hyp(pu,pv),k=l>4.5?4.5/l:1;q.du+=pu*k;q.dv+=pv*k;const b1=q.du*w[0]+q.dv*w[1],lo=b0>0?b0*.62:b0;if(b1<lo){q.du+=w[0]*(lo-b1);q.dv+=w[1]*(lo-b1);}slowTo(q,q.top);}}
    if(!W.st&&d<13&&d>2.6){/* four men can make a tackle: the rest keep coming, but a few yards further out, each at his own depth */const rk=mates(q,x=>upright(x)&&hyp(x.u-c.u,x.v-c.v)<d).length,v=hyp(c.vu,c.vv);if(rk>=4)slowTo(q,Math.max(.8,v*.55,v*.92+(d-(4.2+(rk-4)*1.25+(q.n%3)*.5))*1.4));}};
    /* a man after the ball. What he sees goes into a Chase, the first rule in PURSUIT that fits moves him, then he decides whether to go for the runner */
+  const atHisHeels=(/** @type {FieldMan} */q,/** @type {FieldMan} */c,/** @type {Chase} */{d,al,s0,l0,left})=>{if(W.heels||q===W.tk||q.big===1||q.missd!=null&&t-q.missd<1.5||q.lat||W.back||!(c.u>9&&s0>4.4&&al<.1&&d>.95&&d<(left<.75?2.95:2.5)&&left>.4&&left<2.1)||midMove(c))return false;
+   W.heels=1;q.missd=t;q.ran=1;if(q.pr)shed(q.pr);const w=U(c.u+c.vu*.3-q.u,c.v+c.vv*.3-q.v),v=s0*.72;q.mv=[w[0]*v,w[1]*v];q.ev.push({k:'fall',t0:t,d:.3,t1:t+2.1,dive:1,up:1,th:Math.atan2(w[1],w[0])});if(left>.8)c.ev.push({k:'stum',t0:t+.14,t1:t+.62,s:Math.sign(-w[0]*l0[1]+w[1]*l0[0])||1});return true;};
   /** @type {(q:FieldMan)=>void} */ const chase=q=>{if(!C)return ease0(q);const c=C,E=W.Tc||99,d=hyp(c.u-q.u,c.v-q.v),left=E-t;
    if(q===W.cont&&!q.cd&&c===W.tg&&t>Ta+.05){/* he went for the ball and it got there: now he throws himself at the man */q.cd=1;if(!W.score&&left>.55&&d<2.6)return whiff(q,c);}
-   if(!CP||t>=E)return gather(q,c,d);if(hasHold(q,c,d,left))return hangOn(q,c,d,E);
-   const k=sees(q,c,d,E);PURSUIT.find(p=>p.fits(q,k))?.run(q,c,k);spread(q,c,k);/* he faces where he is running until the last step */if(d<(q.trail?4:2.4)||d<7&&hyp(q.vu,q.vv)<3.6)watch(q,c);
+   if(!CP||t>=E)return gather(q,c,d);const k=sees(q,c,d,E);if(atHisHeels(q,c,k))return;if(hasHold(q,c,d,left))return hangOn(q,c,d,E);
+   PURSUIT.find(p=>p.fits(q,k))?.run(q,c,k);spread(q,c,k);/* he faces where he is running until the last step */if(d<(q.trail?4:2.4)||d<7&&hyp(q.vu,q.vv)<3.6)watch(q,c);
    goesForHim(q,c,k);q.near=d;};
   const ends=()=>!!(W.res&&W.res.end&&!W.score);
   const hasHold=(/** @type {FieldMan} */q,/** @type {FieldMan} */c,/** @type {number} */d,/** @type {number} */left)=>{if(q===W.tk&&!q.lat||W.hit||W.dvc||!ends())return false;if(q.lat)return true;
@@ -37085,18 +37087,20 @@ const FVS=(()=>{
   const skill5=x=>x.tm===0&&x.slot!=='QB'&&x.big!==1;
   /* nobody in his area: he widens to the man in front of him nobody has */
   function findsWork(/** @type {FieldMan} */q){const open=x=>x.u>-.5&&hyp(x.u-x.u0,x.v-x.v0)>1&&x.u<14&&x!==W.tg&&!x.pr&&x.downT==null&&!men.some(y=>y!==q&&y.tm===1&&y.big!==1&&(y.cov===x||y.fe===x||hyp(y.u-x.u,y.v-x.v)<4.5));if(q.fe&&open(q.fe))return q.fe;const far=x=>hyp(x.u-q.u,x.v-q.v);return q.fe=bestOf(men.filter(x=>skill5(x)&&open(x)&&!men.some(k=>k!==q&&k.idl&&!k.fe&&hyp(x.u-k.u,x.v-k.v)<far(x))),far,15);}
+  /* shoulder to shoulder down the field they work each other with their hands, first one and then the other */
+  function handFight(/** @type {FieldMan} */q,/** @type {FieldMan} */e,/** @type {number} */d){if(d<1.75&&t>1.2&&e.vu>3.5&&e.big!==1&&(!W.tr||e!==W.tg||t<Ta-.55))leanOn(Math.sin(t*2.1+q.ph)>-.35?q:e,Math.sin(t*2.1+q.ph)>-.35?e:q);}
   const COVER={
    fooled(/** @type {FieldMan} */q){if(!(W.fakeT&&t<W.fakeT+.35&&/^[MWS]/.test(q.slot)&&t>.35))return false;go(q,q.u0-1.4,q.v0,3.4);face(q,PI);return true;},
    /* he is playing the man, not the ball, and gets there too soon */
-   tooSoon(/** @type {FieldMan} */q,c){if(!(q===W.dpi&&q!==W.brk&&c&&t<Ta+.1))return false;const e=W.tg,left=Ta-.3-t,w=q.cw||(q.cw=U(-.35,q.v-c[1]||.3)),z=W.pt?W.pt.at(Math.max(t,Math.min(Ta,Ta-.3))):c;if(!(left<Math.max(.9,need(q,z[0],z[1]))))return false;if(left>0)arrive(q,z[0]+w[0]*.98,z[1]+w[1]*.98,Ta-.28);else go(q,e.u+w[0]*.95,e.v+w[1]*.95,q.top,0);face(q,at(q,e.u,e.v));return true;},
+   tooSoon(/** @type {FieldMan} */q,c){if(!(q===W.dpi&&q!==W.brk&&c&&t<Ta+.1))return false;const e=W.tg,left=Ta-.3-t,w=q.cw||(q.cw=U(-.35,q.v-c[1]||.3)),z=W.pt?W.pt.at(Math.max(t,Math.min(Ta,Ta-.3))):c;if(!(left<Math.max(.9,need(q,z[0],z[1]))))return false;const gu=e.u+w[0]-q.u,gv=e.v+w[1]-q.v;q.du=e.vu+gu*5;q.dv=e.vv+gv*5;slowTo(q,q.top);if(hyp(gu,gv)<.7)leanOn(q,e);face(q,at(q,e.u,e.v));return true;},
    /* the ball is coming his way: he gets to where it comes down, on the goal side, and goes up for it */
    contests(/** @type {FieldMan} */q,c){if(c&&W.cont===undefined&&t>Tr+.1)whoContests(c);if(!(q===W.cont&&c&&t<Ta+.06))return false;const left=Ta-t;if(left>.05)arrive(q,c[0]+(tight()?.35:.95),c[1]+q.cs*(tight()?1:1.2),Ta-.05);else{q.du=q.vu*.8;q.dv=q.vv*.8;}face(q,left<.55||speedOf(q)<3?at(q,lerp(qb.u,c[0],.6),lerp(qb.v,c[1],.6)):Math.atan2(q.vv,q.vu),10);return true;},
    breaksUp(/** @type {FieldMan} */q,c){if(!(q===W.brk&&c))return false;const s=W.why==='hit'?.95:.85,w=q.cw||(q.cw=U(rr(-.2,1),q.v-c[1]||.3));if(!(Ta-t<Math.max(.55,need(q,c[0],c[1])*1.08+.28)))return false;arrive(q,c[0]+w[0]*s,c[1]+w[1]*s,Ta+.02);face(q,at(q,c[0],c[1]));return true;},
    /* mirror him a beat late, staying between him and the goal line until he is run by. While the two are level he runs an arm's length inside him, so that neither hides the other; run by, he is on his back hip */
-   mirrors(/** @type {FieldMan} */q,c,thrown){const e=q.cov;if(!(q.job==='man'&&e))return false;const d=hyp(e.u-q.u,e.v-q.v);if(!q.jm&&t>.12&&t<1.3&&!thrown&&e.big!==1&&d<1.75)press(q,e);
+   mirrors(/** @type {FieldMan} */q,c,thrown){const e=q.cov;if(!(q.job==='man'&&e))return false;const d=hyp(e.u-q.u,e.v-q.v);handFight(q,e,d);if(!q.jm&&t>.12&&t<1.3&&!thrown&&e.big!==1&&d<1.75)press(q,e);
     const skill=(rate(q.pl,'mcv')-70)/30,sep=roomOn(q,e,skill),h=e.hs,z=h&&h.length?h[Math.max(0,h.length-1-Math.round((.16-skill*.05)/H))]:[e.u,e.v,e.vu,e.vv],inn=Math.sign(-e.v0||1);let gu,gv;
-    if(thrown&&e===W.tg){gu=z[0]+(q.u>z[0]?1:-1)*sep*.5;gv=z[1]+Math.sign(q.v-z[1]||inn)*sep*.85;}
-    else{gu=z[0]+(e.vu>5.5&&e.u>7?e===W.tg&&tight()?-.35:-.8:Math.min(Math.max(sep*.8,(q.u0-e.u0)*cl(1-(e.u-e.u0)/9,0,1)-1),4));gv=z[1]+inn*(.75+1.45*cl((2.4-Math.abs(q.u-e.u))/1.2,0,1)*cl((t-.4)/.3,0,1));}
+    if(thrown&&e===W.tg){/* with the ball in the air he may lose a step, never pull off him */q.rm??=d;const room=Math.min(sep,q.rm+=H*1.4);gu=z[0]+(q.u>z[0]?1:-1)*room*.5;gv=z[1]+Math.sign(q.v-z[1]||inn)*room*.85;}
+    else{gu=z[0]+(e.vu>5.5&&e.u>7?e===W.tg&&tight()?-.35:-.8:Math.min(Math.max(sep*.8,(q.u0-e.u0)*cl(1-(e.u-e.u0)/9,0,1)-1),4));gv=z[1]+inn*(.75+.6*cl((2.4-Math.abs(q.u-e.u))/1.2,0,1)*cl((t-.4)/.3,0,1));}
     /* off the ball he is in his backpedal from the snap, keeping his cushion until the receiver is on him */if(q.u0>3&&t<2&&!thrown&&!(W.pick&&q===W.pick.q)&&q.u-e.u>2){gu=Math.max(gu,q.u0+cl((t-.22)*2.6,-.2,3.4));if(e.u<.5&&t<1.1)gv=lerp(q.v0,gv,.6);}
     /* he never stands and waits to be passed: he turns and runs, and lets the man come level with him */const du=Math.max((gu-q.u)*4+z[2]*.86,z[2]>4&&q.u>z[0]?z[2]*(.9-skill*.1-.14*cl((q.u-z[0]-1)/2,0,1)):-99),dv=(gv-q.v)*4+z[3]*.86,k=Math.min(1,q.top/(hyp(du,dv)||1));q.du=du*k;q.dv=dv*k;const v=speedOf(q);q.mr9=q.mr9?v>2:v>3.8;const watches=q.du>.8&&q.u-e.u>1.3&&!thrown||!q.mr9;face(q,!watches?Math.atan2(q.vv,q.vu):q.fa!=null&&d<1.5?q.fa:at(q,e.u,e.v),9);return true;},
    breaksOnBall(/** @type {FieldMan} */q,c,thrown){if(!(thrown&&c&&!q.late))return false;if(!W.brR)rally(c);const n=W.brR.indexOf(q.n),dead=/inc|miss/.test(I.kind)||!W.res,r=q===tk?(q.far?3.6:1.6):(q.far?5.6:3.7)+(n<2?n:(n-1)*(dead?2.1:1.1)+.9),w=closeFrom(q,c);go(q,c[0]+w[0]*r,c[1]+w[1]*r,q.top*.92,1.2);if(speedOf(q)<3)face(q,at(q,c[0],c[1]));return true;},
@@ -39531,6 +39535,7 @@ const FVP=(()=>{
  function shoelace(/** @type {Scene} */S,/** @type {LivePlay} */W,/** @type {Actor} */c){S.sh9=null;const k=S.of.get(W.tk),Tc=W.Tc,start=began(S,W,true),F=c.ev.find(e=>e.k==='fall'&&e.t0>Tc-.2);
   if(!k||!(Tc<90)||(W.sack&&!W.back)||W.score||W.ext||W.rec||W.loose||(W.I&&(W.I.fum||W.I.oob))||(W.res&&W.res.oob)||S.krLoss||!(start<60)||Tc-start<1.7||!F||F.sup||c.ev.some(e=>e.k==='ext')||!fromBehind(c,k,Tc)||Math.cos(F.th??0)*on(c,Tc-.3).vx<0)return;
   const h=1/30,X=c.tr,K=k.tr,i1=Math.round((F.t0+.12)*30),run=legs(c,start,i1,Tc);if(!run)return;const {N,i0,sl}=run,ic=i1-Math.round(sl*30),tc=ic*h,C=N[ic-i0],B=N[Math.max(0,ic-i0-4)],hl=Math.hypot(C[0]-B[0],C[1]-B[1])||1,ux=(C[0]-B[0])/hl,uy=(C[1]-B[1])/hl;
+  /* one man at a time leaves his feet for him */if(S.act.some(o=>o!==k&&o.ev.some(e=>e.k==='fall'&&e.dive&&Math.abs(e.t0-tc)<.9)))return;
   /* the chaser: on his heels by then */const side=((K[ic*4+1]-C[1])*ux-(K[ic*4]-C[0])*uy)<0?-1:1,G=[C[0]-ux*2.05-uy*side*.22,C[1]-uy*2.05+ux*side*.22],dash=closeIn(k,ic,G);if(!dash)return;
   /* nobody else is in the way of either of them */for(const o of S.act){if(o===c||o===k||!o.tr)continue;for(let i=i0;i<i1-8;i+=2){const n=N[i-i0],r=Math.hypot(o.tr[i*4]-n[0],o.tr[i*4+1]-n[1]);if(r<.95&&r<Math.hypot(o.tr[i*4]-X[i*4],o.tr[i*4+1]-X[i*4+1])-.1)return;}}
   layTrack(X,i0,N,3);
