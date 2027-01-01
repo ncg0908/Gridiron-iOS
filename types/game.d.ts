@@ -147,8 +147,8 @@ interface Leg {
   soft?: Loose;
 }
 /* a blocker b and the man d he has */
-interface Block {
-  b: FieldMan; d: FieldMan; e: number; k: string; ph: number; pi: number; r: number; st: number; t: number;
+interface Block<M = FieldMan> {
+  b: M; d: M; e: number; k: string; ph: number; pi: number; r: number; st: number; t: number;
   /* only there when the play has one */ a?: Loose; cmb?: Loose; hk?: Loose; hl?: Loose; hq?: Loose; hs?: Loose; ht?: Loose; lead?: Loose; lt9?: Loose; pk?: Loose; pull?: Loose; ret?: Loose; s?: Loose; st9?: Loose; sw?: Loose; t3?: Loose; vu?: Loose; vv?: Loose;
   n?: Loose; o?: Loose; t1?: Loose;
 }
@@ -165,9 +165,9 @@ interface Actor {
 }
 /* a finished play, ready to be shown */
 interface Scene {
-  P0: number; Tgl: number; X: (u: number) => number; Y: (v: number) => number; act: Actor[]; ball: Loose[]; by: number; cap: number; dir: number; dur: number; err: number; fwd: (t: number) => number; g: Game; inv: (r: number) => number; lead: number; of: Map<FieldMan|undefined, Actor>; ot: number; p: Play; pairs: Block[]; play: LivePlay; rdur: number; rt: boolean; secs: number; sim: number; toGoal: number; z0: number; Ta: number;
+  P0: number; Tgl: number; X: (u: number) => number; Y: (v: number) => number; act: Actor[]; ball: Loose[]; by: number; cap: number; bam: Bump[]; dir: number; dur: number; err: number; fwd: (t: number) => number; g: Game; inv: (r: number) => number; lead: number; of: Map<FieldMan|undefined, Actor>; ot: number; p: Play; pairs: Block<Actor>[]; play: LivePlay; rdur: number; rt: boolean; secs: number; sim: number; toGoal: number; z0: number; Ta: number;
   /* only there when the play has one */ Tc?: Loose; calls?: Loose; cast?: Loose; fgNet?: Loose; fx?: Loose; gotT?: Loose; kick?: Loose; kickTB?: Loose; krScore?: Loose; looseT?: Loose; mesh?: Loose; mv?: Loose; nearTk?: Loose; returnYards?: Loose; scoreA?: Loose; stk?: Loose; tee?: Loose; zw?: Loose;
-  ap9?: Loose; as9?: Loose; bam?: Loose; brk?: Loose; ch9?: Loose; cv?: Loose; deadT?: Loose; dv0?: Loose; ev9?: Loose; fl9?: Loose; flE?: Loose; freeKick?: Loose; grd9?: Loose; hd9?: Loose; hold?: Loose; hop9?: Loose; kn0?: Loose; krLoss?: Loose; lf9?: Loose; looseAt?: Loose; mk9?: Loose; nos?: Loose; of9?: Loose; pat?: Loose; pj9?: Loose; pl9?: Loose; preFoul?: Loose; pt9?: Loose; pw9?: Loose; qk0?: Loose; recoveredAt?: Loose; ri0?: Loose; sc9?: Loose; sd9?: Loose; se9?: Loose; se9x?: Loose; sg0?: Loose; sh9?: Loose; shN?: Loose; sl0?: Loose; sl9?: Loose; st9?: Loose; tg?: Loose; tr9?: Loose; try9?: Loose; wh9?: Loose; wl0?: Loose; zm9?: Loose;
+  ap9?: Loose; as9?: Loose; brk?: Loose; ch9?: Loose; cv?: Loose; deadT?: Loose; dv0?: Loose; ev9?: Loose; fl9?: Loose; flE?: Loose; freeKick?: Loose; grd9?: Loose; hd9?: Loose; hold?: Loose; hop9?: Loose; kn0?: Loose; krLoss?: Loose; lf9?: Loose; looseAt?: Loose; mk9?: Loose; nos?: Loose; of9?: Loose; pat?: Loose; pj9?: Loose; pl9?: Loose; preFoul?: Loose; pt9?: Loose; pw9?: Loose; qk0?: Loose; recoveredAt?: Loose; ri0?: Loose; sc9?: Loose; sd9?: Loose; se9?: Loose; se9x?: Loose; sg0?: Loose; sh9?: Loose; shN?: Loose; sl0?: Loose; sl9?: Loose; st9?: Loose; tg?: Loose; tr9?: Loose; try9?: Loose; wh9?: Loose; wl0?: Loose; zm9?: Loose;
 }
 interface Spot { x: number; y: number; vx: number; vy: number; th: number }
 /* what is remembered about a man from one frame to the next */
@@ -210,3 +210,26 @@ interface Picture { L: Loose; sc: Loose; S: Loose; on: boolean; now: number; dt:
 interface View { x: number; y: number; z: number; op?: boolean }
 /* which piece of the field is on the screen: s pixels to a yard, px and py from yards to pixels */
 interface Framing { s: number; sR: number; k: number; wide: number; left: number; top: number; px(x: number): number; py(y: number): number }
+
+/* a run while his moves are laid on it: from start, when he has the ball, to end, when he is tackled. foes: the other team, tackler: who gets him. busy: is he in the middle of a move, odds: 0 to 1, always the same for the same run and question */
+interface Run { S: Scene; W: LivePlay; c: Actor; start: number; end: number; from: number; to: number; foes: Actor[]; tackler: Actor|undefined; rate(k: string): number; quick: number; busy(a: number, b: number): boolean; odds(k: string|number): number }
+/* a pile on a loose ball: z has it at r, from Tr until the pile is peeled apart at off. spots: where men have already stepped back to */
+interface Pile { S: Scene; z: Actor; scoop: boolean; Tr: number; off: number; r: Spot; men: Actor[]; spots: number[][] }
+/* bodies meeting each other or the ground: when, how hard (0 to 1), who, and into whom */
+interface Bump { t: number; p: number; k: 'hit'|'wrap'|'land'|'dig'|'truck'; a: Actor; b?: Actor; at?: number[] }
+/* one man while he is painted: where (X, Y, z), his scale S, the painter's pen and the joints, kit and look. P turns a joint into a point on the screen, H is his head, hr how big it is, tw how thick his shirt, W his limbs, lw the outline */
+interface PaintedMan { ctx: CanvasRenderingContext2D; X: number; Y: number; z: number; c: number; n: number; S: number; th: number; J: Loose; K: Loose; L: Loose; P: (q: number[]) => number[]; lw: number; W: number; hr: number; tw: number; H: number[]; shirt: number[][] }
+/* a defensive front: how wide the line is, where its men pin the blockers, the ends and the linebackers */
+interface Front { wide: number; pin: number; e: number; lb: number }
+/* a foul before the snap: who does what before it, and until when (T) */
+interface Early { S: Scene; p: Play; d: number; kick: string|boolean; kind: string; at: Map<Actor, number[]>; paths: Map<Actor, (t: number) => number[]>; T: number; [more: string]: Loose }
+/* the walk between two plays, and one man in it */
+interface Walk { [more: string]: Loose }
+interface Walker { [more: string]: Loose }
+/* what the scoreboard knows while a play runs, and everything it shows */
+interface BoardView { P: Play[]; p: Play|undefined; n: number; L: Live; plan: Loose[]; sides: Team[]; pend: Loose; half: boolean }
+type Live = LiveView;
+interface BoardFrame { g: Game; L: Live; P: Play[]; n: number; done: boolean; st: Loose; A: Team; H: Team; sides: Team[]; sc: number[]; isDTD: boolean; pend: Loose; scD: number[]; prevSc: number[]; pl: Loose[]; koFlag: boolean; half: boolean; goal: boolean; flagWait: boolean; dd: string; ballSide: number; pendingKick: number; boardEnd: number; kickBase: number; SC: string[] }
+/* the weather while it is painted */
+interface Sky { [more: string]: Loose }
+type SkyPainter = (ctx: CanvasRenderingContext2D, W: number, H: number, now: number, sky: Sky) => void;
