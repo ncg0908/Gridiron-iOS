@@ -104,7 +104,7 @@ type Mood = 'hips'|'knees'|'fold'|'drape'|'strap'|'call'|'sad'|'head'|'cele0'|'c
 interface BodyShape { X: number; Z: number; sw: number; hw: number; hip: number; feet: Joint[]; head: Joint; T: number; rs: number }
 /* a tackle: r whose part he plays (tackler or carrier), T seconds since they met */
 interface Contact { r: 't'|'c'; ty: 'wrap'|'hit'|'trip'|'gang'; T: number; /* which shoulder */ sd?: number; F?: number; sup?: Loose; /* how his free leg comes off the ground */ kicks?: number }
-interface OnGround { i: number; leg: number; push: number; br: number; head: number; sit: number; roll: number; /* the leg that comes over as he lands */ whip: number }
+interface OnGround { i: number; leg: number; push: number; br: number; head: number; sit: number; roll: number; /* the leg that comes over as he lands */ whip: number; /* how far his legs have come to rest */ rest: number }
 /* what a man is doing in one drawn frame. Numbers are amounts from 0 to 1 unless the name in the code says otherwise */
 type PoseAmount = 'big'|'low'|'back'|'pedal'|'long'|'sprint'|'chop'|'sr'|'sr2'|'sm'|'block'|'pb'|'sway'|'wrap'|'held'|'stum'|'rk'|'hipt'|'qb'|'shuf'|'press'|'sc'|'yw'|'dk9'|'fall'|'mk'|'rk9'|'wl'|'toe'|'spn'|'hit'|'clamp'|'dn9'|'kn'|'pin'|'carry'|'cb'|'give'|'ga'|'pocket'|'swat'|'up'|'nod'|'stop'|'sink'|'over'|'fire'|'turn9'|'dig9'|'past'|'shv'|'ext'|'show'|'st'|'idl'|'idk'|'rip'|'swim'|'roll'|'qhi'|'tb'|'tup'|'thr'|'sky'|'dvc'|'kick'|'strip';
 interface Pose extends Partial<Record<PoseAmount, number>> {

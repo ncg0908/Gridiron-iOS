@@ -37352,12 +37352,12 @@ const FVS=(()=>{
    wrap(k,c,{D0,up,th}){if(k.trp===2)k.ev=k.ev.filter(z=>!(z.k==='fall'&&z.dive&&z.t0>t-.3));k.ev.push({k:'fall',t0:Math.max(t+.26,D0-.56),d:.5,th,tk:1,sup:0,dive:0,...(W.rec?{t1:99}:up)});}};
   /** @type {(c:FieldMan,k:FieldMan,r:CarryResult,e:At&{du:number,dv:number})=>void} */
   const takeDown=(c,k,r,e)=>{const {trip,hit,kind,on,to,ahead,front,room,over,side}=collides(c,k,r,e),{run,V}=W.tkm;
-   /* wrapped up at a run he is falling while he still moves: how long it takes is how far he is carried. A man who was hardly moving is held up and wrestled down */if(kind==='wrap'&&run>3.5&&!W.rec&&!I.fum&&I.kind!=='sack'){W.down9=cl(.48+Math.max(0,room)*.7/Math.max(2,V),.72,1.1);W.Td=W.Tc+W.down9-.06;}
+   /* wrapped up at a run he is falling while he still moves: how long it takes is how far he is carried. A man who was hardly moving is held up and wrestled down */if(run>3.5&&!W.rec&&!I.fum&&I.kind!=='sack'){const quick=.1*+(kind!=='wrap');W.down9=cl(.48-quick+Math.max(0,room)*.7/Math.max(2,V),.72-quick,1.1-quick);W.Td=W.Tc+W.down9-.06;}
    const low=to[1]>.6,lean=cl(to[1],-.42,-.24),fd=alongField(Math.atan2(ahead[1],ahead[0])),th=trip?fd:Math.atan2(low?-.42:-lean,-side);
    k.fz=low?1:-1;k.sq=Math.atan2(low?.42:lean,side);c.th0=c.th;W.gof=over?1:0;k.fd=over?fd:th;
    /* which way he goes down: with the blow, with the weight on his back, or over his own feet */
    const planned=over?fd:Math.atan2(cl(-to[1],-.42,.42),front>.1?-Math.sign(ahead[0]||1):-side),blow=W.b9=theBlow(c,k,to,hit?3.2:2.4),falls=fallsWhere(c,k,r,e,kind,blow,planned),sup=(!W.gof||I.kind==='sack')&&Math.abs(angd(c.th,falls))>PI/2,D0=Td2(),up={up:1,t1:D0+1.7+(k.n%3)*.15};if(W.cut9)k.cq=[k.u,k.v,k.vu,k.vv,k.v>c.v+.35?1:-1];
-   const when=W.blast?{t0:t+.07,d:cl(room*.16+.34,.46,.62)}:hit?{t0:t+.05,d:.46}:trip?{t0:t+.16,d:.5}:{t0:Math.max(t+.2,D0-.6),d:.5};
+   const when=hit?{t0:t+.06,d:sup?.42:.34}:trip?{t0:t+.16,d:.38}:{t0:Math.max(t+.2,D0-.6),d:.5};
    c.ev.push({k:'tkd',ty:kind,t0:t,t1:D0+.1,sup:sup?1:0,s:to[1]*ahead[0]-to[0]*ahead[1]>0?1:-1},{k:'fall',...when,q9:hit?1:0,t1:99,th:sup?falls+PI:falls,sup:sup?1:0,carry:1});
    k.ev.push({k:'tk',ty:kind,t0:t,t1:D0+.45,c,fr:trip?0:k.fz});TACKLER[kind](k,c,{D0,up,fd,th:on&&front<=-.1?fd:th,blow});
    k.g9=on&&kind==='wrap'&&front>-.1?1:0;/* he is going backward under a man who is falling on him: he hangs on and goes down with him */k.downT=1e9;};
@@ -38660,7 +38660,7 @@ const FVP=(()=>{
   /* breaking down: hips low, feet wide and chopping, a man about to make a tackle */
   (b,{bd9})=>{if(!bd9)return;const [k,t]=bd9;b.bend(k,.56,.74);b.step(k,(i,s)=>{const c=t*17+i*PI2;return [(i?-.1:.08)+.08*Math.cos(c),s*.33,.06+.13*up0(Math.sin(c))];});},
   /* a foot planted to stop or turn */(b,{plant})=>{if(!plant)return;const [k,sd]=plant,i=sd>0?0:1,s=i?1:-1;b.hip-=.2*k;b.lean=lerp(b.lean,.02,.75*k);b.foot(k,i,.34,s*.56,.06);b.foot(k,1-i,-.12,-s*.1,.24);},
-  (b,{wl})=>{b.lean+=wl;},
+  (b,{wl,fall})=>{b.lean+=wl*(1-fall);},
   /* about to tackle: his hips sink and his feet widen under him */(b,{sink})=>{if(!sink)return;b.hip-=.17*sink;b.lean+=.14*sink;b.feet=b.feet.map((f,i)=>[f[0]*(1-.2*sink),f[1]+(i?1:-1)*.11*sink,f[2]*(1-.3*sink)]);},
   /* pulling up: he sits back and his heels reach out in front of him */(b,{stop})=>{if(!stop)return;b.hip-=.13*stop;b.lean-=.1*stop;b.wide+=.06*stop;b.feet=b.feet.map((f,i)=>[f[0]*(1-.3*stop)+.17*stop,f[1]+(i?1:-1)*.07*stop,f[2]*(1-.35*stop)]);},
   /* a stiff arm has his whole side behind it: that shoulder goes in, the hips stay away */
@@ -38890,10 +38890,10 @@ const FVP=(()=>{
  /* the whole body leans into a turn, and as he falls it turns about his feet until it lies on the turf */
  /** @type {(b:Figure,J:Joints)=>void} */
  function tipOver(b,J){
-  const {roll,big,ph,block,fall,sup,gr}=b.o,ro=fall?0:.6*Math.tanh(roll/.6)+.075*big*b.run*Math.sin(ph)*(block?0:1);if(b.crouch)moveAll(J,q=>[q[0]-.3*b.crouch,q[1],q[2]]);
+  const {roll,big,ph,block,fall,sup,gr}=b.o,ro=(1-Math.min(1,fall*3))*.6*Math.tanh(roll/.6)+.075*big*b.run*Math.sin(ph)*(block?0:1);if(b.crouch)moveAll(J,q=>[q[0]-.3*b.crouch,q[1],q[2]]);
   if(ro)moveAll(J,q=>[q[0],q[1]+ro*q[2],q[2]*(1-.18*Math.abs(ro))]);if(!fall)return;
   if(gr?.roll){/* over onto his side */const c=Math.cos(gr.roll),s=Math.sin(gr.roll);moveAll(J,q=>[q[0]*c-q[1]*s,q[0]*s+q[1]*c,q[2]],['head','ball','btip']);}
-  const a=(sup?-1:1)*fall*1.45,c=Math.cos(a),s=Math.sin(a),bk=(sup?.8:-.8)*fall;moveAll(J,q=>[q[0]*c+q[2]*s+bk,q[1],Math.max(.12,q[2]*c-q[0]*s+.16*fall)]);J.tip=fall;if(gr)onGround(J,gr,sup);
+  const a=(sup?-1:1)*fall*1.45,c=Math.cos(a),s=Math.sin(a),bk=(sup?.8:-.8)*fall;moveAll(J,q=>[q[0]*c+q[2]*s+bk,q[1],Math.max(.12,q[2]*c-q[0]*s+.05*fall)]);J.tip=fall;if(gr)onGround(J,gr,sup);
  }
  /** @type {(q:Joint,x:number,y:number,z:number,w:number)=>Joint} */
  const shift=(q,x,y,z,w)=>[q[0]+x*w,q[1]+y*w,q[2]+z*w];
@@ -38902,9 +38902,9 @@ const FVP=(()=>{
  const raise=(J,w,x,H)=>{for(const k of PAIRS){const z=H[k];if(z)J[k]=J[k].map(q=>shift(q,x,0,z,w));}for(const k of /** @type {('head'|'hip'|'shoulder')[]} */(['head','hip','shoulder'])){const z=H[k];if(z)J[k]=shift(J[k],x,0,z,w);}};
  /* on the ground he is not a plank either: he breathes, moves a leg, lifts his head, sits up, pushes himself off the grass */
  /** @type {(J:Joints,gr:OnGround,sup:Loose)=>void} */
- function onGround(J,{i,leg,push,br,head,sit,whip},sup){
+ function onGround(J,{i,leg,push,br,head,sit,whip,rest},sup){
   const s=i?1:-1,one=(/** @type {Paired} */k,/** @type {number} */x,/** @type {number} */y,/** @type {number} */z)=>{J[k]=J[k].map((q,m)=>m===i?shift(q,x,y,z,leg):q);};raise(J,br,0,{shoulder:.028,sh:.028});
-  if(sup){one('knee',.04,s*.12,.06);one('feet',-.16,s*.06,-.02);}else{one('knee',.26,s*.3,.03);one('feet',.3,s*.14,.03);}if(whip)for(const [k,x,z] of /** @type {[Paired,number,number][]} */([['knee',.1,.34],['feet',.16,.72]]))J[k]=J[k].map((q,m)=>m===i?shift(q,x,-s*.3,z,whip):q);raise(J,head,(sup?-1:1)*-.03,{head:.15});if(sit)raise(J,sit,.3,{shoulder:.52,sh:.52,head:.74,hand:.16,elbow:.26});
+  if(sup){one('knee',.04,s*.12,.06);one('feet',-.16,s*.06,-.02);}else{for(const k of /** @type {Paired[]} */(['knee','feet']))J[k]=J[k].map(q=>[q[0]-.1*rest,q[1],lerp(q[2],.12,rest)]);one('knee',.26,s*.3,.03);one('feet',.3,s*.14,.03);}if(whip)for(const [k,x,z] of /** @type {[Paired,number,number][]} */([['knee',.1,.34],['feet',.16,.72]]))J[k]=J[k].map((q,m)=>m===i?shift(q,x,-s*.3,z,whip):q);raise(J,head,(sup?-1:1)*-.03,{head:.15});if(sit)raise(J,sit,.3,{shoulder:.52,sh:.52,head:.74,hand:.16,elbow:.26});
   if(!push)return;raise(J,push,-.14,{shoulder:.46,sh:.46,head:.54,hip:.3,hp:.3});
   for(const [n,s] of SIDES){const a=J.sh[n],h=/** @type {Joint} */([a[0]+.06,a[1]+s*.12,.1]);J.hand[n]=toward(J.hand[n],h,push);J.elbow[n]=toward(J.elbow[n],[(a[0]+h[0])/2-.12,(a[1]+h[1])/2+s*.14,(a[2]+h[2])/2+.03],push);}
  }
@@ -39137,7 +39137,7 @@ const FVP=(()=>{
  /* the state of a man who is down, kept from the tackle through to when he is up again */
  function ground(pid,step,o,k){const D=MO.g||(MO.g=new Map());let e=D.get(pid);if((o.fall||0)<.3||o.lay){if(e)D.delete(pid);return;}if(!e){if(o.fall<.85)return;D.set(pid,e={t:0,h:hash('gr'+pid),has:!!k.has,sd:k.sd||(hash('gs'+pid)>.5?1:-1),hp:!!k.hp});}
   if(k.hp)e.hp=true;e.t+=Math.min(.1,step);const t=e.t,h=e.h,F=ez(cl((o.fall-.45)/.5,0,1)),up=(a,d)=>ez(cl((t-a)/d,0,1))*F,rel=.42+.34*h;o.ge=t;o.grl=rel;
-  o.gr={br:F*cl(t/.4,0,1)*Math.sin(t*3.1+h*6),i:h*7%1>.5?1:0,leg:up(e.has?.4+.4*h:rel+.12,.55)*(e.hp?.5:1),whip:e.hp?0:hump((t-.02)/.62)*(.55+.45*h),head:up(e.has?.55+.3*h:.22+.25*h,.4)*(.8+.2*Math.sin(t*2.3+h*9)),roll:e.hp?0:e.sd*(.72*ez(cl(t/.36,0,1))*(1-.55*up(.36,.5))+.2*up(rel+.1,.6)),push:e.has||e.hp||o.sup?0:up(rel+.42+.2*h,.6)*(.86+.14*Math.sin(t*2.1+h*5)),sit:e.has||e.hp||!o.sup?0:up(rel+.45+.3*h,.6)};}
+  o.gr={rest:ez(cl((t-.3)/.35,0,1)),br:F*cl(t/.4,0,1)*Math.sin(t*3.1+h*6),i:h*7%1>.5?1:0,leg:up(e.has?.4+.4*h:rel+.12,.55)*(e.hp?.5:1),whip:e.hp?0:hump((t-.02)/.62)*(.55+.45*h),head:up(e.has?.55+.3*h:.22+.25*h,.4)*(.8+.2*Math.sin(t*2.3+h*9)),roll:e.hp?0:e.sd*(.72*ez(cl(t/.36,0,1))*(1-.55*up(.36,.5))+.2*up(rel+.1,.6)),push:e.has||e.hp||o.sup?0:up(rel+.42+.2*h,.6)*(.86+.14*Math.sin(t*2.1+h*5)),sit:e.has||e.hp||!o.sup?0:up(rel+.45+.3*h,.6)};}
  function soft(now,pid,J,rate=1){const D=MO.s||(MO.s=new Map()),e=D.get(pid),N={t:now,J:{}},dt=e?(now-e.t)/1000:9,cap=dt>0&&dt<.12;
   for(const [n,v] of [['hip',7],['shoulder',9],['head',9],['sh',10],['hand',15],['elbow',13],['knee',16],['feet',18]]){const q=J[n];if(!q)continue;const two=Array.isArray(q[0]),f=(a,b)=>{if(!b||!cap)return a;const d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),m=v*rate*dt;return d>m?a.map((z,/** @type {number} */i)=>b[i]+(z-b[i])*m/d):a;};N.J[n]=two?q.map((a,/** @type {number} */i)=>f(a,e&&e.J[n]&&e.J[n][i])):f(q,e&&e.J[n]);J[n]=N.J[n];}
   if(dt===0&&e)return J;D.set(pid,N);return J;}
@@ -40090,7 +40090,7 @@ const FVP=(()=>{
   ['tk',(E,{sec,S,s},/** @type {Posing} */me)=>{/* he makes the tackle */const {a,o,m}=me,T=sec-E.t0,c=S.of.get(E.c),trip=E.ty==='trip',hit=E.ty==='hit',w=glide((T+(trip?.05:.1))/.14)*(1-glide((T-(hit?.16:E.t1-E.t0-.3))/.25));o.tk={r:'t',ty:E.ty,T,sd:a.n%2?1:-1};if(E.fr)m.fr=E.fr;o.pt=E.c;o.lk=null;o.block=o.pedal=o.wrap=0;
    if(hit)rise(me,s*.2*hump((T+.2)/.34));else if(c&&w>0)o.clasp=[c,w,trip?'ankle':'waist'];if(trip)rise(me,s*.34*hump((T+.24)/.34));},.36],
   ['tkd',(/** @type {Loose} */E,/** @type {Frame} */{sec,s,S},/** @type {Posing} */me)=>{/* he is tackled */const {a,o}=me,T=sec-E.t0,F=a.ev.find(e=>e.k==='fall'&&e.t0>=E.t0),down=F?F.t0-E.t0:0;o.tk={r:'c',ty:E.ty,T,sup:E.sup,F:down,sd:E.s||1,kicks:Math.floor(hash(a.key+S.P0+'kick')*3)};o.held=o.hit=0;o.stiff=o.mv=null;o.roll+=E.s*(E.ty==='wrap'?.16:.08)*hump(T/.5);
-   if(E.ty==='hit'){/* rocked off his heels, not floated */const L=F&&F.d?F.t0-E.t0+F.d:.38,u=cl(T/L,0,1);rise(me,Math.max(s*.5*4*u*(1-u),s*.11*hump((T-L)/.17)));return;}
+   if(E.ty==='hit'){/* rocked off his heels, not floated */const L=F&&F.d?F.t0-E.t0+F.d:.38,u=cl(T/L,0,1);rise(me,Math.max(s*(E.sup?.42:.16)*4*u*(1-u),s*.11*hump((T-L)/.17)));return;}
    if(E.ty==='wrap'&&T>.08){/* he fights it all the way down */const k=cl(T/.15,0,1)*(1-glide((T-(down||E.t1-E.t0-.3)+.1)/.2));o.roll+=.2*k*Math.sin(T*12+a.n);o.wl=(o.wl||0)+.26*k*Math.sin(T*8.5+a.n*2);}if(down)rise(me,s*.09*hump((T-down-.36)/.18));}],
   ['juke',(E,{sec},/** @type {Posing} */me)=>{const {o,a,q}=me,s=E.s,t=(sec-E.t0)*.58/cl(E.t1-E.t0,.44,.62),M=kindOf(E,a,JUKES);const k=glide(t/.07)*(1-glide((t-.5)/.1));keyed(me,M,t,s,sec-t,k);o.roll*=1-.75*k;o.lk=q.th+key(/** @type {number[][]} */(M.eyes),t)[0]*s;o.clamp=0;},0,.06],
   ['sink',(/** @type {Loose} */E,/** @type {Frame} */{sec},/** @type {Posing} */{o})=>{if(!o.fall)o.sink=ramp(sec,E.t0,E.t1,.3,.1);}],
