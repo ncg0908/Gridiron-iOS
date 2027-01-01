@@ -24792,9 +24792,9 @@ function aiManage(tid,splurge){
   try{aiBackupQB(tid);}catch(e){softErr('aiBackupQB',e);}
   guard=0;
   while(roster(tid).length<42&&capRoom(tid)<.75&&guard++<10){const top=new Set(roster(tid).slice().sort((a,b)=>b.ovr-a.ovr).slice(0,12).map(p=>p.id));
-    const c=roster(tid).filter(p=>!top.has(p.id)).sort((a,b)=>(b.salary-askSalary(b)*.5)-(a.salary-askSalary(a)*.5))[0];if(!c)break;toFA(c,.9);
+    const over=(/** @type {Player} */p)=>cutFree(p)-askSalary(p)*.5,c=roster(tid).filter(p=>!top.has(p.id)&&cutFree(p)>=1.5).sort((a,b)=>over(b)-over(a))[0];if(!c)break;toFA(c,.9);/* only a cut that pays for more than the man it takes to replace him */
     for(let i=0;i<3&&capRoom(tid)>=.75;i++){let fa=bestFA(c.pos,.75)||genFA(c.pos,48);fa.ask=.75;fa.askY=1;signFill(fa,tid);}}
-  while(roster(tid).length<46){let fa=bestFA(null,capRoom(tid));if(!fa&&capRoom(tid)>=.75){fa=genFA(null,48);fa.ask=.75;fa.askY=1;}if(!fa)break;signFill(fa,tid);}
+  while(roster(tid).length<46){let fa=bestFA(null,capRoom(tid));if(!fa){if(capRoom(tid)<.75)break;fa=genFA(null,48);fa.ask=.75;fa.askY=1;}signFill(fa,tid);}
   r=roster(tid);while(r.length>RMAX){const st=new Set(starterIds(tid)),counts=healthyCounts(r);const p=r.filter(x=>!st.has(x.id)&&(out(x)||counts[x.pos]>REQ[x.pos])).sort((a,b)=>a.ovr-b.ovr)[0]||r.slice().sort((a,b)=>a.ovr-b.ovr)[0];toFA(p,.9);r=roster(tid);}
 }
 
