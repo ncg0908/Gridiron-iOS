@@ -35400,13 +35400,20 @@ function fvWalk(S,k,pace,easy){
   FV.mv={easy,c0:w.c0,born:performance.now(),k,S,men,secs,chg,Op:open,cT:chg?FV.cT:0,T:out?took:secs+.05,t0:null,pace:pace||1,ball:b&&Math.hypot(b.x-S.P0,b.y-S.by)>.3?[b.x,b.y]:null,cam:[c.x,c.y,c.z]};FV.mvX=null;
   return true;
 }
+/** the man everybody goes to when the play is over: whoever took the ball away, got the sack or broke the long one. null on an ordinary play @param {Scene|null|undefined} S @param {Map<number,Loose>} D @returns {{pid:number,x:number,y:number,tm:number}|null} */
+function fvStar(S,D){const W=S?.play;if(!W||W.st||W.calm||W.I.p.nul||W.I.fum)return null;const q=W.pick?W.car:W.sack?W.tk:W.car&&W.I.gain>=20&&!W.score?W.car:null,v=q&&!(W.pick&&q.tm!==1)?D.get(q.pl.id):null;return v?{pid:q.pl.id,x:v.x,y:v.y,tm:v.tm}:null;}
+/** his team-mates run to him and let him know, the other side turns its back on it and walks. False for a man too far away to matter @param {Walker[]} men @param {Loose} v @param {number} pid @param {{pid:number,x:number,y:number,tm:number}} star @param {()=>number} R */
+function fvMobs(men,v,pid,star,R){const his=v.tm===star.tm,me=pid===star.pid,dx=v.x-star.x,dy=v.y-star.y,d=Math.hypot(dx,dy)||1,dn=(v.fall||0)>.3;if(d>32||his&&!me&&d>24)return false;
+  /* round him on the far side and to both sides: on our side they leave a gap, so he can be seen */const n=men.filter(m=>m.joy&&m.pid!==star.pid).length,a=Math.PI*(1.5+(n%2?1:-1)*(.16+.19*(n>>1))),r=n<7?1.45+.5*(n%3)/2:2.9+R();
+  const [x,y]=me?[star.x+.4,star.y+.3]:his?[star.x+Math.cos(a)*r,star.y+Math.sin(a)*r]:[v.x+dx/d*(d<9?5:2.5),v.y+dy/d*(d<9?4:2)],g=Math.hypot(x-v.x,y-v.y),top=me?1.6:his?clamp(g/1.3,2.6,6.6):1.5+R()*.5,dl=dn?.45+R()*.4:his?.05+R()*.2:.2+R()*.7;
+  men.push(/** @type {Walker} */({pid,tm:v.tm,x:v.x,y:v.y,th:v.th||0,gx:x,gy:y,gh:me?Math.PI/2:his?Math.atan2(star.y-y,star.x-x):Math.atan2(dy,dx),fl:his?1:-1,cl9:null,joy:me?['cele4','flex','pump'][pid%3]:his?['clap','pump','up','clap','flex'][pid%5]:null,jt:dl+(me?.5:g/top*.8),dl,top,dn,near:99,L:v.L,fall:v.fall||0,sup:v.sup,kn:v.kn||0,m0:undefined,mt:0,look:null,ph:v.ph||0}));return true;}
 /** a watched game between two plays. First the last one winds down where it ended: men get up, help each other, have their say and stroll back towards their own side.
  * Then a cut, as on television, to both teams at the line, and a look around before the ball is snapped. Nobody is seen running to his place
  * @param {Walk} w @param {Loose} c the camera @param {Loose} b the ball @param {Loose} open */
-function fvAfter(w,c,b,open){const {S,D,R,prev,feel}=w,aft=2.5+R()*.5,T=aft+2.9+R()*.9,V=FV.vis,old=prev||S,men=/** @type {Walker[]} */([]);
+function fvAfter(w,c,b,open){const star=fvStar(w.prev,w.D);const {S,D,R,prev,feel}=w,aft=2.5+R()*.5+(star?.9:0),T=aft+2.9+R()*.9,V=FV.vis,old=prev||S,men=/** @type {Walker[]} */([]);
   D.forEach((/** @type {Loose} */v,/** @type {number} */pid)=>{const mine=v.tm===S.ot,hx=S.P0+(mine?-1:1)*(S.dir||1)*(mine?6.5:5),a=R()*6.28;let tx=hx+Math.cos(a)*2.6,ty=S.by+Math.sin(a)*3.4;const dn=(v.fall||0)>.3,mood=feel[v.tm]||0,far=b&&!dn?Math.hypot(b.x-v.x,b.y-v.y):0;
     /* still on his way to the tackle: he gets there, and stands round it */
-    if(b&&far>6&&far<22){const w=Math.atan2(v.y-b.y,v.x-b.x)+(R()-.5)*1.9,r=3.3+R()*2.4;tx=b.x+Math.cos(w)*r;ty=b.y+Math.sin(w)*r;}
+    if(star&&fvMobs(men,v,pid,star,R))return;if(b&&far>6&&far<22){const w=Math.atan2(v.y-b.y,v.x-b.x)+(R()-.5)*1.9,r=3.3+R()*2.4;tx=b.x+Math.cos(w)*r;ty=b.y+Math.sin(w)*r;}
     const d=Math.hypot(tx-v.x,ty-v.y)||1,dl=dn?.55+R()*.6:far>6?0:.1+R()*.9,top=clamp(d/(far>6?3.2:9),1.3,far>6?4.4:3.4)*(mood<0?.8:1)*(.9+R()*.25),go=Math.min(d,top*(aft+1-dl));
     men.push(/** @type {Walker} */({pid,tm:v.tm,x:v.x,y:v.y,th:v.th||0,gx:v.x+(tx-v.x)/d*go,gy:v.y+(ty-v.y)/d*go,gh:Math.atan2(ty-v.y,tx-v.x),fl:mood,cl9:!dn&&(feel.fd===v.tm||mood>0)&&R()<.55?.25+R()*.7:null,dl,top,dn,near:99,L:v.L,fall:v.fall||0,sup:v.sup,kn:v.kn||0,m0:undefined,mt:0,look:null,ph:v.ph||0}));});
   fvHandUp(men);FV.see=null;const secs=fvWalkPlan(men,V,aft+1);
@@ -35428,7 +35435,7 @@ function fvComesOn(w,a,pid){const {S,D,R,out,chg,feel,huddled,easy}=w,v=D.get(pi
   const was=v?{L:v.L||null,fall:v.fall||0,sup:v.sup,kn:v.kn||0,m0:v.hudM,mt:v.mt||0,look:out&&v.hx!=null?Math.atan2(v.hy-y,v.hx-x):null}:{L:null,fall:0,sup:0,kn:0,m0:undefined,mt:0,look:null};
   return /** @type {Walker} */({a,pid,tm:a.tm,x,y,th,gx:g[0],gy:g[1],gh:g[2],fl:back?mood:0,cl9,ln:out&&/^(oL|oT|dL|dN)/.test(slot)?1:0,dl,top,dn,near:3,pl:fvActPl(S,a),...was,ph:v&&v.ph||R()*6});}
 /** a man on the ground gets a hand from the nearest teammate who is on his feet: he goes over, bends down to him and pulls him up before the two of them walk off @param {Walker[]} men */
-function fvHandUp(men){for(const m of men){if(!m.dn||m.gone)continue;let b=/** @type {Walker|null} */(null),bd=5;for(const o of men){const d=Math.hypot(o.x-m.x,o.y-m.y);if(o!==m&&o.tm===m.tm&&!o.dn&&!o.gone&&!o.help&&d<bd){bd=d;b=o;}}
+function fvHandUp(men){for(const m of men){if(!m.dn||m.gone||m.joy)continue;let b=/** @type {Walker|null} */(null),bd=5;for(const o of men){const d=Math.hypot(o.x-m.x,o.y-m.y);if(o!==m&&o.tm===m.tm&&!o.dn&&!o.gone&&!o.help&&!o.joy&&d<bd){bd=d;b=o;}}
   if(!b)continue;const s=Math.sign(b.x-m.x)||1;m.dl=Math.max(m.dl,.75+bd/3.4);b.help={m,x:m.x+s*1.15,y:m.y+.12,t:m.dl+.12};b.dl=.12;b.top=Math.max(b.top,3.6);b.cl9=null;b.fl=0;}}
 /** how lively a team walks after a good or a bad play. The quarterback takes a bad one hardest @param {Actor} a @param {number} mood */
 const fvSpring=(a,mood)=>mood>0?1.26:mood<0?a.slot==='QB'||/^.oQB/.test(a.key)?.66:.76:1;
@@ -36131,9 +36138,10 @@ const FVS=(()=>{
  /* how far down the field a completed pass is caught */
  function caughtAt(/** @type {LivePlay} */W,{r,dp,scr}){const {I,m,rr}=W,g=I.gain,mv=moveOf(I),cu=r.cu[0],deep=dp==='d',foul=foulSpot(m);
   if(I.td&&!I.fum){/* a screen is caught behind the line and run in, not thrown to a man jogging into the end zone */if(scr)return Math.min(cu,I.toGoal-1.5);let u=deep?Math.max(cu,I.toGoal-rr(0,14)):cu;if(I.toGoal<=9||u>I.toGoal-3)u=I.toGoal+cl(rr(1.5,5),1.2,6);return Math.min(u,I.toGoal+6.4);}
-  /* a man running under it is still running when he is hit: there is room left to carry him on */let u=deep?Math.max(g-rr(2.6,5.6),Math.min(g-2.4,14)):scr?Math.min(cu,g):Math.min(cu,g-(g>5?(r.settle?rr(.2,1.6):rr(1.9,3.2)):0));
+  /* a man running under it is still running when he is hit: there is room left to carry him on */const after=(/** @type {number} */least,/** @type {number} */most)=>Math.min(g*.66,rr(0,1)<.26?rr(1,2.8):rr(least,most));
+  let u=deep?Math.max(g-rr(3,9.5),Math.min(g-2.4,14)):scr?Math.min(cu,g):Math.min(cu,g-(g>3?after(r.settle?3:3.8,r.settle?6.4:8.8):0));
   const makesMove=MOVES.test(mv)&&!scr;if(makesMove)u=Math.min(u,Math.max(Math.min(1.5,g-3),g-Math.max(11,(I.m.bf.v||0)+4)));if(tapsToes(W))u=Math.max(Math.min(1,g),g-(I.oob?1:2.4));
-  /* a man who has stopped for the ball has everybody round him: he catches it near where he goes down, he does not wade through them for it */if(!makesMove&&r.settle&&!scr&&r.kind!=='check'&&!deep&&g-u>3)u=Math.max(u,Math.min(g-rr(1,2.8),dp==='m'?24:11));
+  /* a man who has stopped for the ball has everybody round him: he catches it near where he goes down, he does not wade through them for it */if(!makesMove&&r.settle&&!scr&&r.kind!=='check'&&!deep&&g-u>6.4)u=Math.max(u,Math.min(g-rr(3,6.4),dp==='m'?24:11));
   if(W.big==='dive')u=g-1.6;u=Math.min(u,I.toGoal-.6);return foul!=null&&W.big!=='dive'?Math.min(foul+.4,g):u;}
  /* and where it was meant to be caught when it was not. null: the route is right as it is */
  function aimedAt(/** @type {LivePlay} */W,{r,dp}){const {I,m,rr}=W,cu=r.cu[0],foul=foulSpot(m),end=I.toGoal;if(I.kind==='int')return I.int.at;if(I.kind==='inc'){if(foul!=null)return Math.min(foul+({d:2.6,m:.6}[dp]??.2)-(/broken up/.test(I.txt)?1.4:0),end+5);if(m.ez)return m.ez===1?end+rr(1.6,4.6):Math.min(end+4,rr(44,50));if(I.p.down===4&&cu<I.p.togo+.8&&!/dropped/.test(I.txt||''))return Math.min(I.p.togo+rr(1.2,3.4),end+5);}
@@ -37070,8 +37078,9 @@ const FVS=(()=>{
   /* in front of the man with the ball: he takes whoever can get in the way, and if there is nobody he runs in a lane of his own */
   function lead1(/** @type {FieldMan} */q){const c=W.car,ds=DS(q),ours=!W.back&&!W.rec,inFront=(q.u-c.u)*ds,out=W.slow&&!W.sack&&W.pass&&ours&&q.tm===0&&q.big===1&&inFront>.8/* a screen: he is out there already, so he looks further up the field */,pulls=q.pullLane&&W.I.kind==='run'&&!W.pass&&ours&&t>=(W.Tm||0)-.1;
    /* the quarterback has taken off: a lineman gets in front of him and hits the first man he meets out there */if(W.scr&&W.pass&&ours&&q.tm===0&&q.big===1){const [x,d]=nearestOf(men.filter((/** @type {FieldMan} */x)=>x.tm===1&&!x.pr&&upright(x)&&x!==W.tk&&x.big!==1&&x.u>Math.max(1.5,c.u+1)),(/** @type {FieldMan} */x)=>gapTo(q,x));if(x&&d<3.5){Object.assign(pair(W,q,x,'run'),{lead:1,pi:0,ret:0});return;}const k=q.n%3;return go(q,Math.max(c.u+3+k*1.7,2+k*1.6),c.v+[-1.9,.9,2.9][k],q.top,.7);}
-   const z=threat(q,c,ds,out?13:q.big?5:8,pulls);if(z){Object.assign(pair(W,q,z,'run'),{lead:1,pi:0,ret:q.tm});return;}
+   const runs=q.big!==1&&W.pass&&ours&&q.tm===0&&!W.scr&&(W.score||(W.Tc||0)-t>.3),z=threat(q,c,ds,out||runs?13:q.big?5:8,pulls);if(z){Object.assign(pair(W,q,z,'run'),{lead:1,pi:0,ret:q.tm});return;}
    if(W.back&&!q.big&&q.n%4)return go(q,c.u+ds*(3.5+(q.n%3)*2.4),c.v+[-4.6,-1.8,1.8,4.6][(q.n*3)%4],q.top*.96);
+   /* he is off and running: a receiver near him runs with him, up the field and a lane away, looking for somebody to hit */if(runs&&inFront>-7&&gapTo(q,c)<16){const s=q.sd9||(q.sd9=Math.sign(q.v-c.v)||1);return go(q,c.u+2.5+(q.n%3)*1.6,c.v+s*(3.4+(q.n%2)*1.5),q.top*.96);}
    if(out)return go(q,c.u+ds*(4+(q.n%3)*1.3),c.v+[-2.4,0.9,3.2][q.n%3],q.top*.92);
    if(pulls){/* An unengaged puller escorts outside the runner's track. He waits for a threat if already ahead rather than
       reversing through the lane; a beaten puller trails without chasing a stale gap. */
@@ -39158,6 +39167,7 @@ const FVP=(()=>{
   if(up&&w.at&&a&&looksAround(m,w,o,act))return;
   if(!up||o.mood||(o.kn||0)>.05||near>.3)return;
   const show=(/** @type {string} */mood,/** @type {number} */z,/** @type {number} */rise,/** @type {number} */hold,/** @type {number} */fall)=>{const q=ez(cl(z/rise,0,1))*(1-ez(cl((z-hold)/fall,0,1)));if(q>.02)act(mood,q,u);};
+  if(m.joy){show(m.joy,u-m.jt,.2,4,.4);return;}
   if(w.easy&&(w.aft||!w.chg)&&m.cl9==null&&!m.help&&!m.dn&&u<3.1){const z=hash((m.pid||0)+'g'+w.S.P0);if(z<.62){show(z<.2?'hips':z<.32?'strap':z<.44?(m.fl<0?'accuse':'point'):z<.53?'knees':'fold',u-.05-z*.3,.35,Math.max(.9,m.dl+.35),.4);if(o.mood)return;}}
   if(m.cl9!=null)show('clap',u-m.cl9,.14,.75,.2);else if(m.fl<0&&(m.h9??=hash((m.pid||0)+'h'))<.34)show('head',u-m.dl,.3,1.3,.35);}
  /** at the line, before the snap: the quarterback looks one way, then the other, and points out a man; the middle linebacker sets his people; a few look across @param {Walker} m @param {Walk} w @param {Pose} o @param {(mood:string,k:number,t:number)=>void} act */
