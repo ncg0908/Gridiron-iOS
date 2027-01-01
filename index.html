@@ -35639,7 +35639,7 @@ function fvBall(S,t,te){
   const f=s.t1>s.t0?clamp((t-s.t0)/(s.t1-s.t0),0,1):1,e=f;
   const x=A[0]+(Bp[0]-A[0])*e,y=A[1]+(Bp[1]-A[1])*e,h=(s.h?s.h*4*f*(1-f):0)+(s.h0||0)*(1-f)+(s.h1||0)*f;
   const up=s.up?s.up[0]*4*f*(1-f)+s.up[1]*(1-f)+s.up[2]*f:null,upD=s.up?(s.upD||Math.sign(Bp[0]-A[0])||1):0;   /* h0/h1: a flight that starts or ends in the air (a kick passing over the crossbar) */
-  const spin=s.sp==='spike'?f*4:s.sp==='boot'?(S.rt?S.fwd(te||t)*.0283*clamp(Math.hypot(Bp[0]-A[0],Bp[1]-A[1])/Math.max(.2,S.fwd(s.t1)-S.fwd(s.t0))*1000/16,.85,1.25):(te||t)/90):s.sp==='net'?((S.rt?S.fwd(s.t0)*.0283:s.t0/90)+Math.sqrt(f)*1.9):0;
+  const spin=s.sp==='spike'||s.sp==='hop'?f*4:s.sp==='boot'?(S.rt?S.fwd(te||t)*.0283*clamp(Math.hypot(Bp[0]-A[0],Bp[1]-A[1])/Math.max(.2,S.fwd(s.t1)-S.fwd(s.t0))*1000/16,.85,1.25):(te||t)/90):s.sp==='net'?((S.rt?S.fwd(s.t0)*.0283:s.t0/90)+Math.sqrt(f)*1.9):0;
   return {x,y,h,up,upD,seg:s,f,ang:Math.atan2((Bp[1]-A[1])*.45,(Bp[0]-A[0])),spin,alpha:s.fade?clamp((1-f)/(s.fade<1?1-s.fade:.22),0,1):1};
 }
 // Choose a clear shoulder just once per carry. Sample the actual play in
@@ -36963,7 +36963,7 @@ const FVS=(()=>{
    seesTip(/** @type {FieldMan} */q){if(W.tip&&W.tip.at&&t>Ta&&t<W.tip.t1+.5&&!q.big&&!W.st&&q!==qb&&hyp(W.tip.at[0]-q.u,W.tip.at[1]-q.v)<8){/* everybody near a tipped ball looks at it and pulls up short of it */face(q,at(q,W.tip.at[0],W.tip.at[1]));}},
    letsGo(/** @type {FieldMan} */q){const Rl=W.res&&W.res.end&&!W.rec&&!W.score&&!W.back?Td-.24:Td+.05;/* the runner is going down: blocks let go one by one, not all at once and late */
    if(rallies(q))return true;if(t>Rl&&!W.score||W.dead&&t>W.dead+.15){if(q.pr){if(q.pr.st===1&&t<Math.min(Rl-.05,W.dead??99)+.05+q.pr.r*.35)return true;shed(q.pr);}{ease0(q);return true;}}},
-   touchdown(/** @type {FieldMan} */q){if(W.score&&t>W.Tgl){if(q.pr)shed(q.pr);if(W.I.p.nul){ease0(q);return true;}if(q.tm===C.tm){const d=hyp(C.u-q.u,C.v-q.v);if(d<30&&!(q.big&&d>18)){const a=q.ph;go(q,C.u+Math.cos(a)*2.4,C.v-Math.abs(Math.sin(a))*2-.5,q.top*.7);face(q,at(q,C.u,C.v));if(d<4&&!q.cel){show(q,['pump','clap','flex','up','point'][q.n%5],t);}}else ease0(q);}else{q.soft=1;const s=t-W.Tgl;if(s>.45){const w=U(q.u-C.u-3,q.v-C.v);go(q,q.u+w[0]*6-2,q.v+w[1]*6,hyp(q.u-C.u,q.v-C.v)<6?2.6:1.3);if(!q.cel){show(q,q.n%2?'sad':'head',t);}}}return true;}},
+   touchdown(/** @type {FieldMan} */q){if(W.score&&t>W.Tgl){if(q.pr)shed(q.pr);if(W.I.p.nul){ease0(q);return true;}if(q.tm===C.tm){const d=hyp(C.u-q.u,C.v-q.v);if(d<60){const a=q.ph,near=q.n%2?1.5:2.4;go(q,C.u+Math.cos(a)*near,C.v-Math.abs(Math.sin(a))*near*.85-.4,q.top*(d<30?.75:.6));face(q,at(q,C.u,C.v));if(near<2&&d<2.3)leanOn(q,C);else if(d<4&&!q.cel){show(q,['pump','clap','flex','up','point'][q.n%5],t);}}else ease0(q);}else{q.soft=1;const s=t-W.Tgl;if(s>.45){const w=U(q.u-C.u-3,q.v-C.v);go(q,q.u+w[0]*6-2,q.v+w[1]*6,hyp(q.u-C.u,q.v-C.v)<6?2.6:1.3);if(!q.cel){show(q,q.n%2?'sad':'head',t);}}}return true;}},
    holds(/** @type {FieldMan} */q){if(W.st&&q.stay){face(q,q.face,20);return true;}
    /* blocks */
    if(locked(q))return true;},
@@ -37821,7 +37821,15 @@ const FVS=(()=>{
   S.fx=W.fx.map(f=>f.a?{t:ms(f.t),a:of.get(f.a)}:{t:ms(f.t),x:X(f.x),y:Y(f.y)});if(W.st)kickScene(W,S,T);S.err=Math.max(W.err1??0,W.tkErr??0,(W.wait||0)>.25?2.2+W.wait:0,(W.wLm||0)>.24?2.2+W.wLm:0);S.nearTk=W.nearTk;S.Tc=W.Tc;
   S.pairs=W.pairs.map(p=>({b:of.get(p.b),d:of.get(p.d),t:p.t,t3:p.t3??(p.st===1?99:0),r:p.r,e:p.e,k:p.k,st:p.st})).filter(p=>p.st>=1&&p.t>0);if(W.mesh)S.mesh={q:of.get(W.mesh.q),r:of.get(W.mesh.r),t:W.mesh.t,fake:!!W.mesh.fake};if(W.score&&!S.p?.nul){S.scoreA=of.get(W.car);S.Tgl=W.Tgl;}
   S.deadT=W.Td;S.tg=W.tg&&of.get(W.tg);S.Ta=W.Ta;S.cv=W.cv&&!W.st&&of.get(W.cv);S.brk=W.brk&&of.get(W.brk);return S;}
- function* pack(/** @type {LivePlay} */W,TR,T){T=lastFrame(W,T);{const close=new Set([W.car,W.tk,W.tg,W.brk,W.pick?.q,W.rec?.q,of(W,'QB'),W.mesh?.r]);W.men.forEach((/** @type {FieldMan} */q)=>smoothTrack(TR[q.n],W.st||close.has(q)?SMOOTH:HEAVIER));}meshRoom(W,TR);yield* keepApart(W,TR);reachSpot(W,TR);restSpot(W,TR);goRound(W,TR);for(const q of W.men)noBursts(W,q,TR[q.n]);creditReturnStop(W);creditStrip(W,TR);return toScene(W,TR,T);}
+ /* the scorer's own celebration, settled once the play is: 0 to 3 dances, 4 arms out wide, 5 down on a knee, 6 the ball goes into the turf and then his arms go out */
+ function celebrates(/** @type {LivePlay} */W,/** @type {number[][]} */TR){const q=W.car,E=W.score&&!W.I.p.nul&&q?.ev.find((/** @type {Loose} */e)=>e.k==='td');if(!E)return;E.st=Math.floor((q.ph*7.3+W.i*.37)%1*7);if(E.st!==6)return;
+  const t=E.t0+1,j=Math.round(t*30)*4,T=TR[q.n];if(!(j+1<T.length)||hyp(T[j]-T[j-12],T[j+1]-T[j-11])>.9||q.ev.some((/** @type {Loose} */e)=>e.k==='fall'&&e.t1>t-.5)){E.st=4;return;}
+  const held=W.ball.find(b=>b.k==='h'&&b.a===q&&b.t0<t&&b.t1>t);if(!held){E.st=4;return;}
+  held.t1=t;W.ball=W.ball.filter(b=>b.t0<t);q.ev.push({k:'spike',t0:t-.32,t1:t+.4});
+  const x=Math.cos(T[j+2]),y=Math.sin(T[j+2]),at=(/** @type {number} */d)=>[T[j]+x*d,T[j+1]+y*d];let u=t;
+  for(const [d,a,b,z,h] of [[.14,.45,.8,1.9,0],[1.05,.8,2.2,.12,1.5],[.6,2.2,2.9,.12,.45],[.35,2.9,3.2,.12,.14]]){W.air(u,u+d,at(a),at(b),z,.12,h,h?'hop':'spike',{k2:9,a0:u*9});u+=d;}
+  W.air(u,u+6,at(3.2),at(3.2),.12,.12,0,'still',{k2:9});}
+ function* pack(/** @type {LivePlay} */W,TR,T){T=lastFrame(W,T);{const close=new Set([W.car,W.tk,W.tg,W.brk,W.pick?.q,W.rec?.q,of(W,'QB'),W.mesh?.r]);W.men.forEach((/** @type {FieldMan} */q)=>smoothTrack(TR[q.n],W.st||close.has(q)?SMOOTH:HEAVIER));}meshRoom(W,TR);yield* keepApart(W,TR);reachSpot(W,TR);restSpot(W,TR);goRound(W,TR);for(const q of W.men)noBursts(W,q,TR[q.n]);creditReturnStop(W);creditStrip(W,TR);celebrates(W,TR);return toScene(W,TR,T);}
  /* ================= the kicking game: same men, same rules ================= */
  function unit(/** @type {LivePlay} */W,tid,L){const used=new Set(),hold=new Set();return {L,hold,get(key,want){let p=want||fvUnitPl(L,tid,key);if(!p||used.has(p.id)||!want&&hold.has(p.id)){const pf=((FV_UNIT[FV_UNITOF[key]]||{}).pref||{})[key.replace(/\d+$/,'')]||['LB','S','TE','CB','RB','WR'];p=null;for(const k of [...pf,'LB','S','CB','TE','RB','WR','DL','OL']){p=(L.bk[k]||[]).find(z=>!used.has(z.id)&&!hold.has(z.id))||L.ros.find(z=>z.pos===k&&!used.has(z.id)&&!hold.has(z.id));if(p)break;}}p=p||{id:-1,pos:'LB',ovr:50,f:'P',l:'Squad'};used.add(p.id);return p;}};}
  function special(g,/** @type {number} */i,ko,opt={}){SL=opt.slow||1;/* its own pace, not the last play's */
@@ -38356,7 +38364,7 @@ const FVP=(()=>{
  /* what the hands do when the play is over, or before it starts. s: -1 left, 1 right. b: the rest of his body */
  /** @type {Record<Mood,(s:number,b:BodyShape)=>Joint>} */ const MOODS={hips:(s,b)=>[b.X-.02,s*(b.sw+.02),b.hip+.16],knees:(s,b)=>[b.feet[s>0?1:0][0]+.3,s*.27,.66],fold:(s,b)=>[b.X+.32,-s*.12,b.Z-.3+s*.04],drape:(s,b)=>[b.X+.3,s*(b.sw+.42),b.Z+.02],strap:(s,b)=>s>0?[b.head[0]+.2,.14,b.head[2]-.16]:[b.X,-(b.sw+.02),b.hip+.16],
   call:(s,{X,Z,T})=>s>0?[X+.5+.12*Math.sin(T*3.1),.22+.2*Math.sin(T*2.3),Z-.12+.2*Math.max(0,Math.sin(T*4.1))]:[X+.44,-.2,Z-.34+.06*Math.sin(T*2.7)],sad:(s,b)=>[-.02,s*(b.hw+.2),b.hip+.14],head:(s,b)=>[b.head[0]+.06,s*.17,b.head[2]+.05],
-  cele0:(s,{X,Z,T})=>[X+.3,s*.24,Z+.12+.6*Math.max(0,Math.sin(T*9))],cele1:(s,{X,Z,T,sw})=>[X+.14,s*(sw+.24),Z+.36+.1*Math.sin(T*9.2)],cele2:(s,{X,Z,T})=>[X+.2,s*(.34+.32*Math.sin(T*8)),Z+.7],cele3:(s,{X,Z,T,sw})=>[X+.16+.34*Math.sin(T*10.8),s*(sw+.02),Z-.5+.14*Math.abs(Math.sin(T*10.8))],
+  cele0:(s,{X,Z,T})=>[X+.3,s*.24,Z+.12+.6*Math.max(0,Math.sin(T*9))],cele1:(s,{X,Z,T,sw})=>[X+.14,s*(sw+.24),Z+.36+.1*Math.sin(T*9.2)],cele2:(s,{X,Z,T})=>[X+.2,s*(.34+.32*Math.sin(T*8)),Z+.7],cele4:(s,{X,Z,T,sw})=>[X+.06,s*(sw+.62),Z+.08+.05*Math.sin(T*2.2)],cele5:(s,{X,Z,T,sw})=>s>0?[X+.2,s*(sw+.02),Z+.84+.03*Math.sin(T*5)]:[X+.34,-(sw-.1),Z-.5],cele3:(s,{X,Z,T,sw})=>[X+.16+.34*Math.sin(T*10.8),s*(sw+.02),Z-.5+.14*Math.abs(Math.sin(T*10.8))],
   wave:(s,{X,Z,T})=>[X+.46,s*(.34+.4*Math.sin(T*13)),Z-.12],flex:(s,{X,Z,T,sw})=>[X+.12,s*(sw+.2),Z+.34+.05*Math.sin(T*7)],accuse:(s,{X,Z,T,sw})=>s>0?[X+.76,.12,Z-.02+.05*Math.sin(T*9)]:[X+.06,-(sw+.1),Z-.56],ready:(s,{X,Z,sw,rs})=>s===rs?[X+.14,s*sw*.8,Z+.98]:[X+.08,s*(sw+.1),Z-.52],
   point:(s,{X,Z,sw})=>s>0?[X+.12,.16,Z+.78]:[X+.1,-(sw+.1),Z-.5],pump:(s,{X,Z,T,sw})=>s>0?[X+.3,.24,Z+.1+.5*Math.max(0,Math.sin(T*8))]:[X+.2,-(sw+.04),Z-.4],mike:(s,{X,Z,T,sw})=>s>0?[X+.66,.1+.05*Math.sin(T*16),Z+.02]:[X+.14,-(sw+.1),Z-.46],
   brk:(s,{X,Z,T})=>{const g=Math.min(1,Math.abs(T-.15)/.13);return [X+.44,s*(.04+.34*g*g),Z+.1];},clap:(s,{X,Z,T})=>[X+.46,s*(.05+.24*Math.abs(Math.sin(T*8))),Z+.12],spike:(s,{X,Z,T,sw})=>s>0?[X+.45*Math.sin(T*3.4),.3,Z+.72*Math.cos(T*3.4)*.9]:[X+.1,-(sw+.1),Z-.4]};
@@ -38570,7 +38578,7 @@ const FVP=(()=>{
  }
  /** @type {Record<string,(b:Figure,k:number,t:number)=>void>} */
  const MOOD_LEGS={/* a hop on each foot, a lunge onto the front knee, side to side on his toes, heel and toe */cele0(b,k,t){b.step(k,(i,s)=>[.04*s,s*.24,.06+.16*up0(Math.sin(t*9+i*Math.PI))]);},cele1(b,k){b.bend(k,.1,.84,.3);b.step(k,i=>i?[-.3,.26,.06]:[.34,-.24,.06]);},cele2(b,k,t){b.step(k,(i,s)=>{const w=Math.sin(t*8)*s;return [0,s*(.26+.03*w),.05+.14*up0(-w)];});},
-  cele3(b,k,t){b.bend(k,.24,.86);b.step(k,(i,s)=>{const w=Math.sin(t*10.8)*s;return [.3*up0(w)-.08,s*(.17+.08*up0(w)),.05+.1*up0(w)];});},knees(b,k){b.bend(k,.86,.78);b.step(k,(i,s)=>[i?-.05:.1,s*.27,b.feet[i][2]]);},call(b,k){b.lean+=.3*k;},drape(b,k){b.lean+=.34*k;},hips(b,k){b.step(k,(i,s)=>[b.feet[i][0],s*.22,b.feet[i][2]]);},fold(b,k){MOOD_LEGS.hips(b,k,0);},
+  cele4(b,k){b.step(k,(i,s)=>[i?-.1:.12,s*.27,.05]);},cele5(){},cele3(b,k,t){b.bend(k,.24,.86);b.step(k,(i,s)=>{const w=Math.sin(t*10.8)*s;return [.3*up0(w)-.08,s*(.17+.08*up0(w)),.05+.1*up0(w)];});},knees(b,k){b.bend(k,.86,.78);b.step(k,(i,s)=>[i?-.05:.1,s*.27,b.feet[i][2]]);},call(b,k){b.lean+=.3*k;},drape(b,k){b.lean+=.34*k;},hips(b,k){b.step(k,(i,s)=>[b.feet[i][0],s*.22,b.feet[i][2]]);},fold(b,k){MOOD_LEGS.hips(b,k,0);},
   sad(b,k){b.lean+=.2*k;},head(b,k){b.lean+=.2*k;},spike(b,k,t){b.lean+=.35*k*up0(Math.sin((t*.55)%1*6.28));}};
  /* then what he does with his feet, in this order: the later ones have the last word */
  /** @type {Layer[]} */
@@ -38641,7 +38649,7 @@ const FVP=(()=>{
   (b,{fall,fsd=1,lay,wrap})=>{if(!fall||lay)return;const k=Math.min(1,fall*1.3)*(1-.5*wrap);b.twist+=.34*fsd*k;b.turn-=.3*fsd*k;b.side+=.14*fsd*k;},
   /* what he feels goes through all of him */(b,{mood,mk,mt})=>{const M=MOOD_TRUNK[mood];if(M&&mk)M(b,mk,mt);}];
  /** the trunk of a mood: k how much of it, t its clock @type {Record<string,(b:Figure,k:number,t:number)=>void>} */
- const MOOD_TRUNK={cele0(b,k,t){const w=up0(Math.sin(t*9));b.hip-=.14*(1-w)*k;b.nod-=.25*w*k;b.open+=.2*k;},cele1(b,k,t){const w=Math.sin(t*4.6);b.twist+=.42*w*k;b.side+=.14*w*k;b.hip-=.08*k;b.open+=.3*k;},
+ const MOOD_TRUNK={cele4(b,k,t){b.lean-=.16*k;b.nod-=.34*k;b.open+=.5*k;b.twist+=.1*Math.sin(t*2.2)*k;},cele5(b,k){b.nod-=.3*k;},cele0(b,k,t){const w=up0(Math.sin(t*9));b.hip-=.14*(1-w)*k;b.nod-=.25*w*k;b.open+=.2*k;},cele1(b,k,t){const w=Math.sin(t*4.6);b.twist+=.42*w*k;b.side+=.14*w*k;b.hip-=.08*k;b.open+=.3*k;},
   cele2(b,k,t){const w=Math.sin(t*8);b.sway+=.16*w*k;b.drop+=.24*w*k;b.side-=.2*w*k;b.turn+=.18*Math.cos(t*8)*k;b.hip-=.1*k;b.open+=.25*k;},cele3(b,k,t){const w=Math.sin(t*5.4);b.twist+=.3*w*k;b.sway+=.1*w*k;b.drop+=.14*w*k;b.nod+=.14*Math.sin(t*10.8)*k;b.hip-=.05*k;},
   flex(b,k,t){b.twist+=.2*Math.sin(t*2.3)*k;b.hip-=.1*k;b.open+=.35*k;b.nod-=.1*k;},pump(b,k,t){const w=up0(Math.sin(t*8));b.twist-=.35*(1-w)*k;b.side+=.14*w*k;b.hip-=.1*(1-w)*k;},wave(b,k,t){b.side+=.12*Math.sin(t*13)*k;},
   hips(b,k){b.sway+=.05*k;b.drop-=.12*k;},fold(b,k){b.sway-=.05*k;b.drop+=.12*k;},sad(b,k,t){b.nod+=.25*k;b.side+=.05*Math.sin(t*1.7)*k;},head(b,k){b.nod+=.3*k;},accuse(b,k,t){b.twist+=.4*k;b.push+=.05*Math.sin(t*9)*k;},mike(b,k){b.twist+=.3*k;b.hip-=.05*k;},call(b,k,t){b.twist+=.14*Math.sin(t*2.3)*k;},
@@ -38841,7 +38849,7 @@ const FVP=(()=>{
   J.grip=[0,1].map(i=>ball!=null&&(o.qb>.3||J.tk?.[0]===i||o.thr!=null&&i)?ball:g);J.palm=[0,1].map(i=>lerp(-.08,.5,open));J.point=[0,0];J.lock=o.boot?o.boot.k*along(o.boot.l,-.3,-.12)*(1-along(o.boot.l,.34,.54)):0;
   if(o.stiff){const k=o.stiff[2],i=o.carry>0?0:1;J.palm[i]=lerp(J.palm[i],1.1,k);J.grip[i]=lerp(J.grip[i],.04,k);}
   if(o.thr!=null){/* laid back with the ball on it, and it snaps through as he lets go */const t=o.thr,k=o.tb;J.palm[1]=lerp(J.palm[1],t<.5?lerp(.55,0,ez(cl((t-.3)/.2,0,1))):lerp(0,-.7,ez(cl((t-.5)/.14,0,1))),k);J.grip[1]=lerp(J.grip[1],t<.5?.42:lerp(.05,.35,ez(cl((t-.6)/.4,0,1))),k);J.grip[0]=lerp(J.grip[0],.3,k);}
-  /* a man who is telling somebody something uses his finger; one who is pleased with himself makes a fist */if(o.mk){const f=/mike|accuse|call|point/.test(o.mood),g=f?1:/flex|pump|cele[13]/.test(o.mood)?1:/clap|cele0|wave/.test(o.mood)?.05:null;if(g!=null)for(const i of [0,1])if(!(ball!=null&&J.tk?.[0]===i))J.grip[i]=lerp(J.grip[i],f&&!i?.5:g,o.mk);if(f)J.point[1]=o.mk;}
+  /* a man who is telling somebody something uses his finger; one who is pleased with himself makes a fist */if(o.mk){const f=/mike|accuse|call|point|cele5/.test(o.mood),g=f?1:/flex|pump|cele[13]/.test(o.mood)?1:/clap|cele0|wave/.test(o.mood)?.05:null;if(g!=null)for(const i of [0,1])if(!(ball!=null&&J.tk?.[0]===i))J.grip[i]=lerp(J.grip[i],f&&!i?.5:g,o.mk);if(f)J.point[1]=o.mk;}
   if(o.pt9){const k=o.pt9[0];J.point[0]=k;J.grip[0]=lerp(J.grip[0],1,k);}}
  /* what one man looks like in one picture. Every amount in o is 0 to 1 unless it says otherwise; what is not given does nothing */
  /** @type {(given:Pose)=>Joints} */
@@ -40058,10 +40066,10 @@ const FVP=(()=>{
  /* nothing to do: he shifts his weight, or looks over at somebody */
  function idling({sec,P},{a,v,o,q}){const I=evAt(a,sec,'idle'),K=evAt(a,sec,'look');if(I&&v<.6){o.idl=sec+hash(a.key)*20;o.idk=glide((sec-I.t0)/.5);}
   if(K&&K.a&&K.a!==a&&!o.fall){const y=P.get(K.a);o.lk=q.th+cl(angd(q.th,Math.atan2(y.y-q.y,y.x-q.x)),-1.1,1.1)*ramp(sec,K.t0,K.t1,.25,.3);}}
- /** how fast each of the four celebrations moves, how high he bounces and how far he sways */
- const CELEBRATE=[[7,.2,.07],[4.6,.1,.13],[6,.15,.11],[5.4,.26,.08]];
+ /** how fast each of the celebrations moves, how high he bounces and how far he sways */
+ const CELEBRATE=[[7,.2,.07],[4.6,.1,.13],[6,.15,.11],[5.4,.26,.08],[2.2,0,.05],[2.6,0,.03]];
  function feeling(/** @type {Frame} */fr,/** @type {Posing} */me){const {sec,S,s}=fr,{a,v,o,m,has,off,fv}=me,M=evAt(a,sec,'mood'),D=S.scoreA===a&&evAt(a,sec,'td');
-  if(D){/* up he goes, then his own thing */const T=sec-D.t0,k=glide(T/.22)*cl((4.5-v)/1.5,0,1),g=glide((T-.62)/.28),st=Math.floor(hash(a.key+S.P0+'cel')*4),[pace,high,sway]=CELEBRATE[st];o.up=k*(1-g);if(g>0){o.mood='cele'+st;o.mk=k*g;o.mt=T;}rise(me,(T<.72?hump((T-.1)/.6)*.62:Math.abs(Math.sin((T-.72)*pace))*high)*s*k);o.roll+=Math.sin(T*pace)*sway*g*k;}
+  if(D){/* up he goes, then his own thing */const T=sec-D.t0,k=glide(T/.22)*cl((4.5-v)/1.5,0,1),g=glide((T-(D.st===6?1.3:.62))/.28),st=Math.min(D.st===6?4:D.st??0,5),[pace,high,sway]=CELEBRATE[st];o.up=k*(1-(D.st===6?glide((T-.5)/.2):g));if(st===5)o.kn=k*g;if(g>0){o.mood='cele'+st;o.mk=k*g;o.mt=T;}rise(me,(T<.72?hump((T-.1)/.6)*.62:Math.abs(Math.sin((T-.72)*pace))*high)*s*k);o.roll+=Math.sin(T*pace)*sway*g*k;}
   else if(M&&!o.fall){const ready=M.m==='ready',out=ready?.6:.3,k=glide((sec-M.t0)/.25)*(ready?1:cl((3-v)/1.5,0,1))*(M.t1<90?1-glide((sec-M.t1+out)/out):1);if(M.m==='up')o.up=k;else{o.mood=M.m;o.mk=k;o.mt=sec+hash(a.key)*6;if(ready)o.rs=S.dir>0?-1:1;}if(/pump|clap|up/.test(M.m)&&v<1.5)rise(me,Math.max(0,Math.sin(sec*8+a.ph0||0))*s*.2*k);}
   if(m.kf>.05&&!has&&m.kl!=null&&!o.fall&&!(o.block>.4)){o.lk=m.kl;if(!off&&fv<-.6)atLeast(o,'pedal',cl(-fv/2,.4,1)*m.kf);}}
  /* --- eyes. Whoever plays the ball is watching it all the way in; whoever is not watching it is the one who does not make the play --- */
