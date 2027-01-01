@@ -103,24 +103,25 @@ type ThrowKind = 'toss'|'flick'|'side'|'touch'|'deep'|'hot'|'quick'|'std'|'run';
 type Mood = 'hips'|'knees'|'fold'|'drape'|'strap'|'call'|'sad'|'head'|'cele0'|'cele1'|'cele2'|'cele3'|'wave'|'flex'|'accuse'|'ready'|'point'|'pump'|'mike'|'brk'|'clap'|'spike';
 interface BodyShape { X: number; Z: number; sw: number; hw: number; hip: number; feet: Joint[]; head: Joint; T: number; rs: number }
 /* a tackle: r whose part he plays (tackler or carrier), T seconds since they met */
-interface Contact { r: 't'|'c'; ty: 'wrap'|'hit'|'trip'|'gang'; T: number; F?: number; sup?: Loose }
+interface Contact { r: 't'|'c'; ty: 'wrap'|'hit'|'trip'|'gang'; T: number; /* which shoulder */ sd?: number; F?: number; sup?: Loose }
 interface OnGround { i: number; leg: number; push: number; br: number; head: number; sit: number; roll: number }
 /* what a man is doing in one drawn frame. Numbers are amounts from 0 to 1 unless the name in the code says otherwise */
-type PoseAmount = 'big'|'low'|'back'|'pedal'|'long'|'sprint'|'chop'|'sr'|'sr2'|'sm'|'block'|'pb'|'sway'|'wrap'|'held'|'stum'|'rk'|'hipt'|'qb'|'shuf'|'press'|'sc'|'yw'|'dk9'|'fall'|'mk'|'rk9'|'hur'|'hu'|'wl'|'toe'|'trk'|'spx'|'spn'|'spu'|'sps'|'hit'|'clamp'|'dn9'|'kn'|'pin'|'carry'|'cb'|'give'|'ga'|'pocket'|'swat'|'up'|'nod'|'shv'|'ext'|'show'|'st'|'idl'|'idk'|'rip'|'swim'|'roll'|'qhi'|'tb'|'tup'|'thr'|'sky'|'dvc'|'kick'|'strip';
+type PoseAmount = 'big'|'low'|'back'|'pedal'|'long'|'sprint'|'chop'|'sr'|'sr2'|'sm'|'block'|'pb'|'sway'|'wrap'|'held'|'stum'|'rk'|'hipt'|'qb'|'shuf'|'press'|'sc'|'yw'|'dk9'|'fall'|'mk'|'rk9'|'wl'|'toe'|'spn'|'hit'|'clamp'|'dn9'|'kn'|'pin'|'carry'|'cb'|'give'|'ga'|'pocket'|'swat'|'up'|'nod'|'shv'|'ext'|'show'|'st'|'idl'|'idk'|'rip'|'swim'|'roll'|'qhi'|'tb'|'tup'|'thr'|'sky'|'dvc'|'kick'|'strip';
 interface Pose extends Partial<Record<PoseAmount, number>> {
   v: number; ph: number; mt: number; role?: string; mode?: ''|'three'|'ready'|'qb'|'wr'; ck?: string; mood?: Mood; tt?: ThrowKind; tk?: Contact|null; gr?: OnGround|null;
   sup?: Loose; lay?: Loose; dv?: Loose; und?: Loose; has?: boolean; hasBall?: boolean; lk?: number; one?: number|null; rs?: number;
-  ms?: Pair; reach?: Joint; sa?: number[]; stiff?: Joint|null; plant?: Pair; bd9?: Pair; sig?: Pair; lg9?: Pair; pt9?: Joint; jk?: number[]|null; stg?: number[]; shoe?: number[]; grab?: [number, number, number, number];
+  ms?: Pair; reach?: Joint; sa?: number[]; stiff?: Joint|null; plant?: Pair; bd9?: Pair; sig?: Pair; lg9?: Pair; pt9?: Joint; mv?: { m: Keyed; t: number; s: number; k: number; pin: Loose }|null; fsd?: number; stg?: number[]; shoe?: number[]; grab?: [number, number, number, number];
   fg?: { k: 'punch'|'swat'|'surge'; b: number; h: number; i: number }|null; boot?: { l: number; C: Joint; k: number; low: Loose }|null; arms?: Joint[]|null;
 }
 type Paired = 'hp'|'sh'|'feet'|'hand'|'knee'|'elbow';
 type Single = 'head'|'ball'|'btip'|'hip'|'shoulder';
 /* the same with every amount filled in from STILL; what is still missing here is not going on at all */
-type Rare = 'sr'|'sr2'|'hu'|'thr'|'kick'|'strip'|'idl'|'rip'|'swim'|'cb';
+type Rare = 'sr'|'sr2'|'thr'|'kick'|'strip'|'idl'|'rip'|'swim'|'cb';
 type FullPose = Omit<Pose, PoseAmount> & Record<Exclude<PoseAmount, Rare>, number> & Partial<Record<Rare, number>> & { mode: '' | 'three'|'ready'|'qb'|'wr'; mood: Mood };
 /* where every joint is */
 interface Joints extends Record<Paired, Joint[]> { head: Joint; hip: Joint; shoulder: Joint; ball: Joint|null; btip?: Joint; so: Pair; lk?: number; tk?: number[]|null; dn?: boolean; ex?: number|null; tip?: number;
-  /** for the solid model, left and right: how far the fingers are closed (0 to 1), how far the wrist is cocked back, in radians */ grip?: number[]; palm?: number[] }
+  /** for the solid model, left and right: how far the fingers are closed (0 to 1), how far the wrist is cocked back, in radians */ grip?: number[]; palm?: number[];
+  /** how straight each index finger is held (1 is pointing), and how far the head is bent down */ point?: number[]; nod?: number }
 
 /* ---- the shapes the engine and the painter hand to each other ---- */
 interface At { u: number; v: number; vu: number; vv: number; sp: number }
