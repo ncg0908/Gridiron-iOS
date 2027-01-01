@@ -2922,12 +2922,14 @@ html,button,[data-act]{touch-action:manipulation}
 .fl-cv{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 .fl-cv.fl-wxcv{z-index:3}
 .fl-cv.fl-wxf{z-index:5}
-/* the posts, in yards: the crossbar is 6.17 wide (18 ft 6 in), over the end line (GP_U, GP_HW), and the uprights rise from its ends. The kick in the live view aims at this crossbar, so a make splits it and a miss goes wide of it */
+/* the posts, in yards: the crossbar is 6.17 wide (18 ft 6 in) and stands on the green just past the white border (GP_U, GP_HW), and the uprights rise from its ends. The kick in the live view aims at this crossbar, so a make splits it and a miss goes wide of it */
 .fl-post{position:absolute;top:calc(7px + var(--s,5px)*20.88);width:calc(var(--s,5px)*4.63);height:calc(var(--s,5px)*11.57);overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
 .fl-post path{fill:none;stroke:#FFD83A;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .fl-post path.o{stroke:rgba(0,0,0,.6);stroke-width:4.6}   /* a dark edge keeps the yellow posts readable over a gold end-zone wordmark */
-.fl-post path.pad{fill:#2B59A8;stroke:#0E1E3A;stroke-width:1}
-.fl-post.l{left:calc(var(--s,5px)*-2.315)}.fl-post.r{right:calc(var(--s,5px)*-2.315);transform:scaleX(-1)}   /* the crossbar is over the end line; the foot of the post stands 6 ft 3 in behind it */
+.fl-post.l{left:calc(var(--s,5px)*-4.5)}.fl-post.r{right:calc(var(--s,5px)*-4.5);transform:scaleX(-1)}   
+/* the net belongs to the ground: it stays when the picture fades from one play to the next. Only while a kick is in it is it drawn with the men */
+.fl-net{position:absolute;top:calc(7px + var(--s,5px)*19.67);width:calc(var(--s,5px)*4);height:calc(var(--s,5px)*14);pointer-events:none}
+.fl-net.l{right:calc(100% + var(--s,5px)*3.2)}.fl-net.r{left:calc(100% + var(--s,5px)*3.2)}
 .fl-mid{width:60px;height:60px;margin:-30px 0 0 -30px;opacity:.3;width:calc(var(--s,5px)*11.5);height:calc(var(--s,5px)*11.5);margin:calc(var(--s,5px)*-5.75) 0 0 calc(var(--s,5px)*-5.75)}
 .fl-mid.lg{width:66px;height:66px;margin:-33px 0 0 -33px;opacity:.85;width:calc(var(--s,5px)*11.5);height:calc(var(--s,5px)*11.5);margin:calc(var(--s,5px)*-5.75) 0 0 calc(var(--s,5px)*-5.75)}
 .fl-ln{width:2px;margin-left:-1px;opacity:.9}
@@ -34862,7 +34864,7 @@ const FV={cv:null,ctx:null,raf:0,scene:null,drawn:new Map(),ghost:[],cam:{x:50,y
 const FV_Z=2.4,FV_ZW=1.08,FV_VY=31,FV_FW=53.33,FV_T=.8;
 /* how big a man is drawn: the body is two yards to the top of the helmet, and this makes 6 ft 1 in just that, in his helmet and cleats, beside the yard lines */
 const TALL=1.06;
-const GP_U=10,GP_HW=3.085,GP_NET=13.7,GP_NET_HW=3.35,GP_NET_H=1.12;   /* goalposts: crossbar GP_U yards past goal line, over the end line, half-width GP_HW (matches .fl-post); catching net stands permanently GP_NET yards past each goal line at goalpost width (GP_NET_HW) so good kicks hit the net and wide misses sail past it */
+const GP_U=12.2,GP_HW=3.085,GP_NET=14.2,GP_NET_HW=3.35,GP_NET_H=1.12;   /* goalposts: crossbar GP_U yards past goal line, half-width GP_HW (matches .fl-post); catching net stands permanently GP_NET yards past each goal line at goalpost width (GP_NET_HW) so good kicks hit the net and wide misses sail past it */
 const fvEase=s=>s<=0?0:s>=1?1:s*s*(3-2*s);
 /* position along a keyframed path: Hermite between keys, at rest wherever a key is marked as a stop */
 function fvAt(k,t){
@@ -35585,6 +35587,7 @@ function fvMountEdge(turf,g){
  if(!g||turf._edgeGame===g)return;
  if(FV.edgeGame!==g){FV.sheets=fvPerimeter(g);FV.edgeGame=g;}
  for(const cv of FV.sheets)turf.insertBefore(cv,turf.firstChild);
+ for(const cv of FV.nets||(FV.nets=fvNets()))turf.querySelector('.fl-post')?.before(cv);
  turf.style.setProperty('--blades',`url(${FV.bladesU||(FV.bladesU=fvBlades().toDataURL())})`);
  turf.querySelector('.fl-grain')?.after(fvWear(g,UI.live?.idx||0).cv);
  turf._edgeGame=g;clearTimeout(FV.stillT);FV.stillT=setTimeout(()=>fvStill(g,0),1200);
@@ -40031,7 +40034,6 @@ const FVP=(()=>{
  const rate2=(p,k)=>p&&p.id>=0?av(p,k):60;
  function ghost(/** @type {CanvasRenderingContext2D} */ctx,x,y,g,al,s){const L=g.L||{skin:'#8E5A37',n:0,big:.2};shadow(ctx,x,y,s,al);draw(ctx,x,y,s,g.th??Math.PI/2,pose({v:0,ph:0,big:L.big,fall:g.fall,sup:g.sup}),kit()[g.tm],L,al,0);}
  /* the people who work the edges of the field: cheerleaders, photographers, broadcast cameras and security. Nobody stands behind the posts */
- 
  const CHEER=[[[.08,-.46,.58],[.08,.46,.58]],[[.12,-.5,-.42],[.12,.5,-.42]],[[.1,-.68,.04],[.1,.68,.04]],[[.1,-.2,.7],[.16,.34,-.4]],[[.08,-.46,.58],[.08,.46,.58]],[[.42,-.1,.02],[.42,.1,.02]],[[.16,-.34,-.4],[.1,.2,.7]],[[.1,-.68,.04],[.1,.68,.04]]];
  function mkCrew(){const R=seeded(7177),k=kit()[1],g=liveGame(),t=T(g.h),L=[],pick=a=>a[Math.floor(R()*a.length)],HAIR=['#2B1B12','#4A2C17','#8A5A2B','#D9B25F','#15110F','#6E3420'],lt='#F2F4F6',c=t.color,c2=t.c2&&t.c2.toLowerCase()!==c.toLowerCase()?t.c2:lt;
   const add=(x,y,/** @type {number} */th,kind,q=/** @type {Loose} */({}))=>{const skin=pick(SKIN),hair=pick(HAIR),ks={cheer:{K:{j:c,jd:shade(c,.7),p:skin,sock:skin,sk:c2,trim:c2,h:hair,num:lt},L:{skin,hair,face:'hair',tail:1+((q.i||0)+(q.g||0))%3,pom:lumOf(c2)<.06?[lt,c]:[c2,Math.abs(lumOf(c2)-lumOf(c))>.12?c:lt],big:0,hs:.97}},
@@ -40039,7 +40041,7 @@ const FVP=(()=>{
   const M=FV_FW/2;for(const e of [0,1]){const X=d=>e?110+d:-10-d,f=a=>e?Math.PI-a:a;
    for(const s of [-1,1]){const Y=d=>M+s*d;add(X(5.3),Y(23.2),f(-s*.5),'tv');add(X(4.9),Y(20.2),f(-s*.35),'photo',{kn:1});
     for(let i=0;i<4;i++)add(X(4.7+(i%2)*1.2),Y(17.4-i*2.35),f(.85),'cheer',{i,g:s>0?1:0});
-    add(X(5.7),Y(7.2),f(0),'guard');add(X(4.9),Y(5.1),f(-s*.25),'photo',{kn:1});}}
+    add(X(5.7),Y(25.4),f(0),'guard');add(X(4.9),Y(7.7),f(-s*.25),'photo',{kn:1});}}
   for(const s of [0,1])for(const x of [-6.5,3.4,19.6,80.4,96.6,106.5]){const tv=x>8&&x<90,y=s?FV_FW+6.4:-5.6;add(x,y,(s?-1:1)*(Math.PI/2)+(x<50?-1:1)*(s?-1:1)*.35,tv?'tv':'photo',tv?{}:{kn:1});}
   return L.sort((a,b)=>a.y-b.y);}
  /* everybody off the field of play, painted flat into the ground around it when the game opens. They are part of the picture of the field: no cost per frame */
@@ -40381,17 +40383,21 @@ function fvCarryBall(v){const {from,to,t0,dur}=FV.spot,f=clamp((v.now-t0)/dur,0,
 /** everything on the grass, from the ground up @param {Picture} v @param {Framing} z @param {boolean} hold */
 function fvPaintField(v,z,hold){const {S,sc,on,now,W,ctx,ball}=v,sky=fvSky(v,z,hold),seg=ball?.seg,carry=ball?.a&&!seg.quiet&&!seg.down?ball.a:null;fvGrass(v,z);fvWetGround(v,sky);
   FV.ghost=FV.ghost.filter((/** @type {Loose} */g)=>now-g.t0<260);for(const g of FV.ghost){PLAYERS.ghost(ctx,z.px(g.x),z.py(g.y),g,1-(now-g.t0)/260,z.s);v.more=true;}
-  if(on)fvFlagsDown(v,z);FV.drawn.clear();const net=()=>{if(fvNetDraw(ctx,S,sc,v.te,z.px,z.py,z.s,W))v.more=true;},past=on&&ball&&!ball.a&&Math.abs((ball.gx??ball.x)-50)>50+GP_NET+.2;
-  /* the net is behind the men, unless the ball has gone past it */if(!past)net();if(S)fvMen(v,z,carry);if(past)net();
+  if(on)fvFlagsDown(v,z);FV.drawn.clear();const past=on&&ball&&!ball.a&&Math.abs((ball.gx??ball.x)-50)>50+GP_NET+.2;
+  /* the net is behind the men, unless the ball has gone past it */if(!past&&fvNetDraw(v,z,false))v.more=true;if(S)fvMen(v,z,carry);if(past&&fvNetDraw(v,z,true))v.more=true;
   if(ball){if(ball.spot)fvBallMoved(v,z);if(!S?.sim)fvBallLies(v,z);fvNamePlate(v,z,carry);}FV.ballD=ball&&{x:ball.x,y:ball.y};if(on)fvCalls(v,z);ctx.globalAlpha=1;fvFalling(v,sky);}
 /* the catching net behind each pair of uprights, seen the same way as .fl-post: two poles, a tight mesh, and a pocket that bulges and ripples when a good kick lands in it */
-/** @param {CanvasRenderingContext2D} ctx @param {Loose} S @param {Loose} sc @param {number} te @param {(x:number)=>number} px @param {(y:number)=>number} py @param {number} s @param {number} W @returns {boolean} is a net still moving */
-function fvNetDraw(ctx,S,sc,te,px,py,s,W){let moving=false;
-  for(const dir of [-1,1]){const x0=dir>0?100+GP_NET:-GP_NET;if(px(x0)<-s*7||px(x0)>W+s*7)continue;
-    const hit=S?.fgNet?.dir===dir&&S.fgNet.tHit!=null&&sc&&!sc.set&&te>=S.fgNet.tHit?S.fgNet:null,since=hit?(S.rt?S.fwd(te)-S.fwd(hit.tHit):(te-hit.tHit)*FV_T)/1000:99;moving||=since<1.25;
-    const hv=hit?clamp((hit.yHit-FV_FW/2)/GP_NET_HW,-1,1):0,hu=hit?clamp(hit.upHit/GP_NET_H,0,1):0,push=Math.sin(Math.min(since*11,Math.PI))*.95*Math.exp(-since*3.4)+Math.sin(since*22)*.26*Math.exp(-since*4.2);
+/** the nets while a kick is in one, or the ball is behind one (over). The rest of the time the still pictures on the ground are enough @param {Picture} v @param {Framing} z @param {boolean} over */
+function fvNetDraw({ctx,S,sc,te,W},{px,py,s},over){let moving=false;
+  for(const dir of [-1,1]){const still=FV.nets?.[dir>0?1:0],x=px(50+dir*(50+GP_NET)),hit=S?.fgNet?.dir===dir&&S.fgNet.tHit!=null&&sc&&!sc.set&&te>=S.fgNet.tHit?S.fgNet:null,since=hit?(S.rt?S.fwd(te)-S.fwd(hit.tHit):(te-hit.tHit)*FV_T)/1000:99;
+    const live=x>-s*7&&x<W+s*7&&(over||since<1.5);moving||=live&&since<1.5;if(still&&still.hidden!==live)still.hidden=live;if(live||!still)fvNet(ctx,dir,hit,since,px,py,s);}
+  return moving;}
+/** both nets at rest, to lay on the ground @returns {HTMLCanvasElement[]} */
+function fvNets(){return [-1,1].map(dir=>{const cv=document.createElement('canvas'),k=3,s=10,x0=dir>0?113.2:-17.2;cv.className='fl-net '+(dir>0?'r':'l');cv.setAttribute('aria-hidden','true');cv.width=4*s*k;cv.height=14*s*k;const p=cv.getContext('2d');if(p){p.scale(k,k);fvNet(p,dir,null,99,x=>(x-x0)*s,y=>(y-19.67)*s,s);}return cv;});}
+/** @param {CanvasRenderingContext2D} ctx @param {number} dir @param {Loose} hit @param {number} since how long ago, in seconds @param {(x:number)=>number} px @param {(y:number)=>number} py @param {number} s */
+function fvNet(ctx,dir,hit,since,px,py,s){const x0=50+dir*(50+GP_NET),hv=hit?clamp((hit.yHit-FV_FW/2)/GP_NET_HW,-1,1):0,hu=hit?clamp(hit.upHit/GP_NET_H,0,1):0,push=Math.sin(Math.min(since*11,Math.PI))*.95*Math.exp(-since*3.4)+Math.sin(since*22)*.26*Math.exp(-since*4.2);
     /* a spot on the net: v from one pole to the other, u from the ground up */
-    const pt=(/** @type {number} */v,/** @type {number} */u)=>{const up=u*GP_NET_H,d=Math.hypot((v-hv)*1.6,(u-hu)*1.45),give=since<1.5?(Math.exp(-d*d*1.8)*push+Math.sin(since*26-d*5.4)*Math.exp(-d*1.3-since*4.4)*.15)*(1-v*v*.86)*Math.min(1,u*3.6+.14):0;return [px(x0+dir*(1.85*up+give*.95)),py(FV_FW/2+v*GP_NET_HW*(1+.475*up))];};
+    const pt=(/** @type {number} */v,/** @type {number} */u)=>{const up=u*GP_NET_H,d=Math.hypot((v-hv)*1.6,(u-hu)*1.45),give=since<1.5?(Math.exp(-d*d*1.8)*push+Math.sin(since*26-d*5.4)*Math.exp(-d*1.3-since*4.4)*.15)*(1-v*v*.86)*Math.min(1,u*3.6+.14):0;return [px(x0+dir*(1.85*up+give*.95)),py(FV_FW/2+v*GP_NET_HW*(1+.68*up))];};
     const along=(/** @type {number} */n,/** @type {(k:number)=>number[]} */at)=>Array.from({length:n+1},(_,i)=>at(i/n)),level=(/** @type {number} */u)=>along(12,k=>pt(2*k-1,u)),trace=(/** @type {number[][]} */q,dx=0,dy=0)=>q.forEach(([x,y],i)=>i?ctx.lineTo(x+dx,y+dy):ctx.moveTo(x+dx,y+dy));
     const stroke=(/** @type {number[][][]} */lines,/** @type {string} */c,/** @type {number} */w,dx=0,dy=0)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();for(const q of lines)trace(q,dx,dy);ctx.stroke();},top=level(1),foot=level(0),[a,b]=[pt(0,0),pt(0,1)];
     ctx.save();ctx.globalAlpha=1;ctx.lineCap='round';stroke([[pt(-1,0),pt(1,0)]],'rgba(0,0,0,.26)',Math.max(2.2,s*.5),dir*.5*s,1.2);
@@ -40400,7 +40406,6 @@ function fvNetDraw(ctx,S,sc,te,px,py,s,W){let moving=false;
     stroke([1,2,3,4,5,6].map(j=>level(j/7)).concat([1,2,3,4,5,6,7].map(i=>along(7,k=>pt(i/4-1,k)))),'rgba(230,238,248,.26)',.75);stroke([top],'rgba(235,242,248,.55)',1.3);stroke([foot],'rgba(15,22,28,.55)',1.1);
     for(const side of [-1,1]){const pole=[[pt(side,0),pt(side,1)]];stroke(pole,'rgba(0,0,0,.3)',3.4,dir*1.4,1.5);stroke(pole,'#1D242C',2.4);stroke(pole,'#7B8896',.95);ctx.fillStyle='#2B343E';ctx.beginPath();ctx.arc(pole[0][0][0],pole[0][0][1],Math.max(1.7,s*.26),0,6.283);ctx.fill();}
     ctx.restore();}
-  return moving;}
 /* weather on the field: wet turf with spray and tackle splashes in rain; a snow-covered field with cleat footprints that fade away in snow */
 const fvH=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 function fvWxInit(gid,k){
@@ -41377,7 +41382,7 @@ function paintLiveBoard(frame,isNew){
   bd._event=event;bd._viewer=L;
     if(bd._k!==bk||!bd.querySelector('.fl-in')){bd._k=bk;if(!L.fldH||L.fldG!==g.id){L.fldG=g.id;L.fldH=`${fieldEZ(g.neutral||g.asg?A:H,'l')}${fieldEZ(H,'r')}
       <div class="fl-mid ${g.neutral||g.asg?'lg':''}">${g.asg?asgLogo():g.neutral?gflLogo():logoSVG(H)}</div>${g.neutral&&!g.asg?(()=>{const lg=bowlLogo(bowlNoOf(g));return `<div class="fl-gb l">${lg}</div><div class="fl-gb r">${uniqSVG(lg)}</div>`;})():''}${fieldPaint()}<div class="fl-grain"></div>
-      ${['l','r'].map(sd=>`<svg class="fl-post ${sd}" viewBox="0 0 12 30" preserveAspectRatio="none" aria-hidden="true"><path class="o" d="M1.2 3.2L6 7v16l-4.8 3.8M6 15H.6"/><path d="M1.2 3.2L6 7v16l-4.8 3.8M6 15H.6"/><path class="pad" d="M.1 13.9h1.3v2.2H.1z"/></svg>`).join('')}`;}
+      ${['l','r'].map(sd=>`<svg class="fl-post ${sd}" viewBox="0 0 12 30" preserveAspectRatio="none" aria-hidden="true"><path class="o" d="M1.2 3.2L6 7v16l-4.8 3.8M6 15h3.6"/><path d="M1.2 3.2L6 7v16l-4.8 3.8M6 15h3.6"/></svg>`).join('')}`;}
       bd.innerHTML=`<div class="wrap">${bugH}${ddH}<div class="fld${g.neutral&&!L.idx&&L.playing&&!reduceMotion()&&!FV.show?' soon':''}"><div class="fl-in">${L.fldH}${lnH}</div><div class="fl-top"></div>${pogH}</div>${wpbH}</div>`;bd._h={bug:bugH,dd:ddH,ln:lnH,wpb:wpbH};bd._pos='';}
     else{const H0=bd._h,sw=(k,sel,h)=>{if(H0[k]===h)return;const e=bd.querySelector(sel);if(e){e.outerHTML=h;H0[k]=h;}};
       if(!same)sw('bug','.bug',bugH);sw('dd','.bug-dd',ddH);sw('wpb','.wpb',wpbH);
