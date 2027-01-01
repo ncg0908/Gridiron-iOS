@@ -35930,7 +35930,7 @@ const FVS=(()=>{
   gl:()=>[['E1',1.1,-4.7,'DL'],['T1',1.1,-1.9,'DL'],['T2',1.1,0,'DL'],['T3',1.1,1.9,'DL'],['E2',1.1,4.7,'DL'],['M',2.9,.4,'LB'],['W',1.15,-6.9,'LB'],['S',1.15,7.1,'LB']]};
  function lineupBoth(/** @type {LivePlay} */W){const {g,I}=W,home=I.o===0?g.a:g.h,away=I.o===0?g.h:g.a,E=lineup(away);W.gun=PB_OF[W.f].gun&&I.kind!=='spike';lineupOffense(W,lineup(home));W.fr=frontFor(W,E.ros);lineupDefense(W,E);spreadOut(W);}
  function lineupOffense(/** @type {LivePlay} */W,/** @type {Loose} */L){const {I,M,sg}=W,A=AL[W.f],P=PB_OF[W.f].p,kneel=I.kind==='kneel';
-  for(let j=0;j<5;j++)man(W,0,'L'+j,j===2?-.8:-1,(j-2)*splits(W)*sg,L.take('OL',j));
+  for(let j=0;j<5;j++)man(W,0,'L'+j,[-1.7,-1.2,-.8,-1.2,-1.7][j],(j-2)*splits(W)*sg,L.take('OL',j));
   /* Victory formation: don't borrow the five-yard shotgun depth of a random passing call for a kneel recorded one yard behind the line. */
   man(W,0,'QB',Math.max(M.uMin+1,kneel?Math.min(-1.78,kneelGain(I)-.30):I.kind==='spike'?-1.95:A[5]),0,L.take('QB',0));
   /* backs and tight ends first, so the men in two jobs are the right ones */const heavy=P==='22'||P==='23',second=heavy||P==='13'?'TE':'WR',third=P==='21'||heavy?'RB':P==='12'||P==='13'?'TE':'WR',rb=L.take('RB',0),te=L.take('TE',0),wr=L.take('WR',0),pick=(/** @type {string} */pos,/** @type {number} */n)=>pos==='WR'?L.take('WR',n):L.more(pos),pls=[wr,pick(second,1),pick(third,2),te,rb];if(P==='23')pls[0]=L.more('TE');
@@ -38412,7 +38412,7 @@ const FVP=(()=>{
 
  /* a sprinter's stride, one foot, heel strike to heel strike: it lands under him, drives back, the heel snaps up to his seat, the knee comes through high.
     [phase, forward, height] */
- const GAIT=[[0,.36,.06],[.3,-.56,.12],[.41,-.56,.46],[.52,-.36,.74],[.65,.02,.7],[.78,.42,.52],[.9,.56,.26],[1,.36,.06]];
+ const GAIT=[[0,.32,.06],[.3,-.5,.14],[.41,-.56,.5],[.52,-.34,.78],[.65,.06,.74],[.78,.44,.58],[.9,.5,.28],[1,.32,.06]];
  const gait=p=>{p-=Math.floor(p);let i=0;while(i<GAIT.length-2&&p>GAIT[i+1][0])i++;const A=GAIT[i],B=GAIT[i+1],u=(p-A[0])/(B[0]-A[0]);if(i===0)return [lerp(A[1],B[1],u),lerp(.06,.1,u*u)];
   const Q=GAIT[i-1],R=GAIT[i+2]||[1.3,-.56,.12],h=B[0]-A[0],m=(k,X,Y,Z)=>(Z[k]-X[k])/(Z[0]-X[0])*h,u2=u*u,u3=u2*u,f=k=>(2*u3-3*u2+1)*A[k]+(u3-2*u2+u)*m(k,Q,A,B)+(-2*u3+3*u2)*B[k]+(u3-u2)*m(k,A,B,R);return [f(1),Math.max(.05,f(2))];};
  const strideLen=(v,big)=>(.95+.41*v)*(1-.08*big);
@@ -38463,22 +38463,22 @@ const FVP=(()=>{
   for(let j=1;j<A.length;j++){const d=(B[j]-A[j]),a=A[j]-Q[j],c=R[j]-B[j],m=i>0&&a*d>0?(B[j]-Q[j])/(B[0]-Q[0])*h:0,n=i<K.length-2&&d*c>0?(R[j]-A[j])/(R[0]-A[0])*h:0,l=3*Math.abs(d);o.push((2*u3-3*u2+1)*A[j]+(u3-2*u2+u)*cl(m,-l,l)+(3*u2-2*u3)*B[j]+(u3-u2)*cl(n,-l,l));}return o;};
  /** near: 1 when the plant foot is on the side he is going to @typedef {{near?:number,body:number[][],plant?:number[][],drive?:number[][],hand?:number[][],down?:Pair[],eyes?:Pair[]}} Keyed */
  /** the jukes: one hard cut, a jump cut off both feet, a dead leg, a shake of the shoulders. down: when the plant foot is on the grass, and when the other is @type {Keyed[]} */ const JUKES=[
-  {body:[[0,.92,0,0,0,0,.34,0,0,0],[.08,.84,-.1,.02,.35,.06,.2,-.2,.5,0],[.17,.72,-.06,-.02,.3,.16,.14,-.3,.62,0],[.25,.73,.06,-.02,-.3,.1,.26,.04,.1,.05],[.34,.8,.16,.05,-.62,-.04,.5,.36,-.4,.1],[.45,.93,.08,.05,-.3,-.02,.5,.24,-.3,.05],[.58,.93,0,0,0,0,.4,0,0,0]],
+  {body:[[0,.92,0,0,0,0,.34,0,0,0],[.08,.81,-.1,.02,.35,.06,.46,-.2,.5,-.1],[.17,.69,-.06,-.02,.3,.16,.46,-.3,.62,-.1],[.25,.7,.06,-.02,-.3,.1,.46,.04,.1,-.05],[.34,.77,.16,.05,-.62,-.04,.5,.36,-.4,.0],[.45,.93,.08,.05,-.3,-.02,.5,.24,-.3,.05],[.58,.93,0,0,0,0,.4,0,0,0]],
    plant:[[0,-.3,-.14,.3],[.07,.24,-.42,.2],[.13,.34,-.72,.05],[.25,.1,-.78,.05],[.32,-.3,-.72,.06],[.4,-.7,-.42,.3],[.5,-.42,-.16,.62],[.58,.1,-.12,.5]],drive:[[0,.2,.12,.06],[.07,-.02,.16,.06],[.15,-.04,.26,.07],[.22,-.02,.3,.28],[.3,.34,.4,.5],[.38,.66,.42,.22],[.45,.5,.3,.05],[.58,-.2,.14,.07]],
-   hand:[[0,.3,.34,-.4],[.09,.24,.72,-.34],[.18,.3,.92,-.16],[.3,.5,.52,-.1],[.42,-.24,.52,-.4],[.58,.2,.4,-.4]],down:[[.13,.31],[.44,.58]],eyes:[[0,0],[.1,-.6],[.24,.55],[.45,.3],[.58,0]]},
-  {body:[[0,.92,0,0,0,0,.34,0,0,0],[.07,1.02,0,.02,.1,0,.12,0,.2,0],[.16,.68,-.04,-.06,.12,0,.2,-.16,.4,.05],[.23,.64,-.02,-.08,.1,.04,.36,-.18,.45,.05],[.32,.72,.12,0,-.5,-.02,.5,.24,-.2,.1],[.45,.93,.08,.04,-.3,0,.5,.24,-.3,.05],[.58,.93,0,0,0,0,.4,0,0,0]],
+   hand:[[0,.3,.34,-.4],[.09,.3,.62,-.34],[.18,.36,.62,-.3],[.3,.56,.52,-.3],[.42,-.24,.52,-.4],[.58,.2,.4,-.4]],down:[[.13,.31],[.44,.58]],eyes:[[0,0],[.1,-.6],[.24,.55],[.45,.3],[.58,0]]},
+  {body:[[0,.92,0,0,0,0,.34,0,0,0],[.07,.99,0,.02,.1,0,.46,0,.2,-.1],[.16,.65,-.04,-.06,.12,0,.46,-.16,.4,-.05],[.23,.61,-.02,-.08,.1,.04,.46,-.18,.45,-.05],[.32,.69,.12,0,-.5,-.02,.5,.24,-.2,.0],[.45,.93,.08,.04,-.3,0,.5,.24,-.3,.05],[.58,.93,0,0,0,0,.4,0,0,0]],
    plant:[[0,-.3,-.14,.3],[.07,.06,-.3,.34],[.14,.2,-.56,.05],[.27,.02,-.64,.05],[.34,-.34,-.6,.08],[.42,-.7,-.36,.34],[.5,-.42,-.16,.62],[.58,.1,-.12,.5]],drive:[[0,.2,.12,.06],[.07,.2,.3,.36],[.14,.12,.44,.05],[.24,.02,.4,.05],[.31,.36,.44,.42],[.39,.66,.4,.2],[.45,.5,.3,.05],[.58,-.2,.14,.07]],
-   hand:[[0,.3,.34,-.4],[.07,.2,.7,-.05],[.17,.34,.86,-.3],[.26,.34,.84,-.36],[.34,.5,.5,-.1],[.44,-.24,.52,-.4],[.58,.2,.4,-.4]],down:[[.14,.33],[.14,.25]],eyes:[[0,0],[.14,-.5],[.28,.5],[.45,.3],[.58,0]]},
-  {body:[[0,.92,0,0,0,0,.34,0,0,0],[.08,.98,-.05,-.02,.1,-.1,.02,-.08,-.2,0],[.15,1,-.08,-.04,.2,-.14,-.08,-.14,.3,-.05],[.23,.74,-.04,-.02,.2,.1,.2,-.22,.46,.05],[.33,.8,.14,.04,-.6,-.02,.52,.34,-.36,.1],[.45,.93,.08,.05,-.3,0,.52,.24,-.3,.05],[.58,.93,0,0,0,0,.4,0,0,0]],
+   hand:[[0,.3,.34,-.4],[.07,.26,.62,-.3],[.17,.4,.62,-.3],[.26,.4,.62,-.36],[.34,.56,.5,-.3],[.44,-.24,.52,-.4],[.58,.2,.4,-.4]],down:[[.14,.33],[.14,.25]],eyes:[[0,0],[.14,-.5],[.28,.5],[.45,.3],[.58,0]]},
+  {body:[[0,.92,0,0,0,0,.34,0,0,0],[.08,.95,-.05,-.02,.1,-.1,.46,-.08,-.2,-.1],[.15,.97,-.08,-.04,.2,-.14,.46,-.14,.3,-.15],[.23,.71,-.04,-.02,.2,.1,.46,-.22,.46,-.05],[.33,.77,.14,.04,-.6,-.02,.52,.34,-.36,.0],[.45,.93,.08,.05,-.3,0,.52,.24,-.3,.05],[.58,.93,0,0,0,0,.4,0,0,0]],
    plant:[[0,-.3,-.14,.3],[.07,.1,-.18,.5],[.13,.34,-.3,.44],[.19,.34,-.66,.05],[.29,.02,-.72,.05],[.35,-.34,-.64,.1],[.42,-.7,-.38,.34],[.5,-.42,-.16,.62],[.58,.1,-.12,.5]],drive:[[0,.2,.12,.06],[.08,.02,.14,.05],[.17,-.06,.2,.06],[.24,-.02,.28,.28],[.32,.38,.42,.5],[.39,.66,.42,.22],[.45,.5,.3,.05],[.58,-.2,.14,.07]],
-   hand:[[0,.3,.34,-.4],[.1,.2,.6,-.2],[.16,.3,.66,0],[.24,.24,.9,-.2],[.34,.5,.5,-.1],[.44,-.24,.52,-.4],[.58,.2,.4,-.4]],down:[[.19,.34],[.44,.58]],eyes:[[0,0],[.12,-.35],[.2,-.6],[.3,.55],[.45,.3],[.58,0]]},
-  {body:[[0,.92,0,0,0,0,.34,0,0,0],[.06,.82,.1,0,-.2,-.08,.24,.22,-.5,0],[.12,.78,-.02,0,.1,.04,.18,0,0,0],[.19,.72,-.12,-.02,.35,.16,.16,-.32,.66,0],[.27,.73,.04,-.02,-.3,.08,.28,.04,.1,.05],[.35,.8,.16,.05,-.62,-.04,.52,.36,-.4,.1],[.46,.93,.08,.05,-.3,0,.5,.24,-.3,.05],[.58,.93,0,0,0,0,.4,0,0,0]],
+   hand:[[0,.3,.34,-.4],[.1,.26,.6,-.3],[.16,.36,.62,-.3],[.24,.3,.62,-.3],[.34,.56,.5,-.3],[.44,-.24,.52,-.4],[.58,.2,.4,-.4]],down:[[.19,.34],[.44,.58]],eyes:[[0,0],[.12,-.35],[.2,-.6],[.3,.55],[.45,.3],[.58,0]]},
+  {body:[[0,.92,0,0,0,0,.34,0,0,0],[.06,.79,.1,0,-.2,-.08,.46,.22,-.5,-.1],[.12,.75,-.02,0,.1,.04,.46,0,0,-.1],[.19,.69,-.12,-.02,.35,.16,.46,-.32,.66,-.1],[.27,.7,.04,-.02,-.3,.08,.46,.04,.1,-.05],[.35,.77,.16,.05,-.62,-.04,.52,.36,-.4,.0],[.46,.93,.08,.05,-.3,0,.5,.24,-.3,.05],[.58,.93,0,0,0,0,.4,0,0,0]],
    plant:[[0,-.3,-.14,.3],[.06,-.06,-.24,.18],[.1,.1,-.3,.05],[.14,.24,-.46,.14],[.18,.3,-.72,.05],[.28,.06,-.76,.05],[.34,-.32,-.7,.08],[.42,-.7,-.4,.32],[.5,-.42,-.16,.62],[.58,.1,-.12,.5]],drive:[[0,.2,.12,.06],[.05,.16,.34,.05],[.11,.04,.36,.05],[.17,-.02,.28,.07],[.24,0,.3,.3],[.32,.36,.42,.5],[.39,.66,.42,.22],[.46,.5,.3,.05],[.58,-.2,.14,.07]],
-   hand:[[0,.3,.34,-.4],[.06,.36,.56,-.1],[.12,.3,.6,-.3],[.2,.28,.94,-.14],[.31,.5,.52,-.1],[.43,-.24,.52,-.4],[.58,.2,.4,-.4]],down:[[.18,.33],[.45,.58]],eyes:[[0,0],[.06,.5],[.18,-.6],[.28,.55],[.46,.3],[.58,0]]}];
+   hand:[[0,.3,.34,-.4],[.06,.42,.56,-.3],[.12,.36,.6,-.3],[.2,.34,.62,-.3],[.31,.56,.52,-.3],[.43,-.24,.52,-.4],[.58,.2,.4,-.4]],down:[[.18,.33],[.45,.58]],eyes:[[0,0],[.06,.5],[.18,-.6],[.28,.55],[.46,.3],[.58,0]]}];
  /* An ordinary change of direction, run at speed: one short step, the outside foot down wide, his hips sink over it, his chest is already on the new line, and he pushes off @type {Keyed} */ const CUT={
-  body:[[0,.92,0,0,0,0,.34,0,0,0],[.09,.82,-.02,-.05,.12,.04,.12,.02,.24,0],[.18,.71,.03,-.03,.14,.14,.16,.3,.1,.05],[.27,.74,.1,.02,-.16,.08,.36,.42,-.2,.08],[.38,.88,.08,.05,-.28,-.02,.48,.26,-.24,.05],[.5,.93,0,0,0,0,.4,0,0,0]],
+  body:[[0,.92,0,0,0,0,.34,0,0,0],[.09,.79,-.02,-.05,.12,.04,.46,.02,.24,-.1],[.18,.68,.03,-.03,.14,.14,.46,.3,.1,-.05],[.27,.71,.1,.02,-.16,.08,.46,.42,-.2,-.02],[.38,.88,.08,.05,-.28,-.02,.48,.26,-.24,.05],[.5,.93,0,0,0,0,.4,0,0,0]],
   plant:[[0,-.3,-.14,.3],[.06,.18,-.36,.2],[.11,.3,-.62,.05],[.24,.02,-.68,.05],[.31,-.36,-.62,.07],[.39,-.66,-.34,.4],[.5,-.1,-.13,.5]],drive:[[0,.2,.12,.06],[.07,-.04,.14,.06],[.14,-.06,.2,.1],[.21,.04,.28,.34],[.29,.4,.38,.48],[.36,.62,.36,.16],[.42,.44,.26,.05],[.5,-.06,.14,.06]],
-  hand:[[0,.3,.34,-.4],[.1,.2,.66,-.3],[.2,.24,.84,-.2],[.32,.46,.46,-.14],[.42,-.2,.46,-.4],[.5,.1,.38,-.4]],down:[[.11,.3],[.38,.5]]};
+  hand:[[0,.3,.34,-.4],[.1,.26,.62,-.3],[.2,.3,.62,-.3],[.32,.52,.46,-.3],[.42,-.2,.46,-.4],[.5,.1,.38,-.4]],down:[[.11,.3],[.38,.5]]};
  /* A spin: he sits down on the foot nearest the way he is going, his hips start the turn and his shoulders and head come after them. Here the plant foot is on that side @type {Keyed[]} */ const SPINS=[
   {near:1,body:[[0,.92,0,0,0,0,.34,0,0,0],[.08,.8,.05,.02,-.2,.04,.26,.1,-.45,.1],[.17,.74,.05,0,.5,.1,.2,.14,-.1,.18],[.28,.78,.02,0,.55,.04,.16,.04,.3,.12],[.38,.86,0,0,.2,0,.22,-.08,.4,.05],[.48,.92,0,.03,0,0,.44,-.04,.1,.05],[.58,.93,0,0,0,0,.42,0,0,0]],
    plant:[[0,.1,.14,.16],[.06,.24,.16,.05],[.3,.02,.12,.05],[.37,-.34,.14,.16],[.45,-.3,.14,.52],[.52,.3,.14,.36],[.58,.46,.13,.08]],drive:[[0,-.3,-.14,.3],[.09,-.1,-.36,.2],[.18,.02,-.5,.36],[.27,.3,-.42,.32],[.34,.42,-.22,.05],[.46,-.12,-.14,.05],[.58,-.62,-.14,.3]],down:[[.06,.3],[.34,.48]]}];
@@ -38583,10 +38583,10 @@ const FVP=(()=>{
  /* how he bends before his feet are placed */
  /** @type {Layer[]} */
  const STANCE=[
-  /* down on the line, and coming off it low */(b,{mode,st,fire})=>{if(mode==='three'){b.bend(st,1.36,.74,.3);b.nod-=.5*st;}if(fire)b.bend(fire,.8,.84,.26);if(mode==='two'){b.bend(st,.82,.72,.34);b.push-=.14*st;b.nod-=.25*st;}},
+  /* down on the line, and coming off it low */(b,{mode,st,fire})=>{if(mode==='three'){b.bend(st,1.36,.74,.3);b.nod-=.5*st;}if(fire)b.bend(fire,.86,.74,.33);if(mode==='two'){b.bend(st,.82,.72,.34);b.push-=.14*st;b.nod-=.25*st;}},
   /* before the snap */(b,{mode,st,und})=>{if(mode==='ready')b.bend(st,.3,.86,.24);if(mode==='qb')b.bend(st,und?.5:.14,und?.8:.94,und?.26:.2);},
   /* on the line, or with a man in his arms */(b,{block,pb,sway,wrap,held,stum,rk,ck,role})=>{const D=role==='d';
-   b.bend(block,b.drift(D?[.5,.32,.24,.42]:[.34,.56,.16,.4])*(1-(D?.22:.42)*pb)+.09*b.w1+sway,b.drift(D?[.74,.84,.88,.78]:[.8,.69,.91,.76])+.04*b.w2-.25*sway+(D?.02:.06)*pb,.27);
+   b.bend(block,b.drift(D?[.6,.46,.38,.52]:[.5,.64,.38,.54])*(1-(D?.16:.24)*pb)+.09*b.w1+sway,b.drift(D?[.72,.79,.82,.74]:[.74,.67,.8,.71])+.04*b.w2-.25*sway+(D?.02:.03)*pb,.33);
    b.bend(wrap,.8,.7,.24);b.bend(held,.42,.78,.26);b.bend(stum,.95,.72);if(ck==='low')b.bend(rk,.85,.66);},
   /* going backwards, or turning his hips */(b,{back,pedal,hipt})=>{if(back){b.lean=.12;b.hip=.9;}b.bend(pedal,.36,.8,.25);b.hip-=.13*hipt;b.wide+=.12*hipt;b.bend(hipt,.16);},
   /* in the pocket. dk9: he gets small, hips down, head under the arm */(b,{qb,shuf,press,dk9})=>{b.bend(qb,.07+.1*b.run);b.wide=lerp(b.wide,.24,(1-b.run)*qb);
@@ -38599,7 +38599,7 @@ const FVP=(()=>{
  function walks(b,{v,ph,big,low,ms,wrap,stum,held,mode,st}){
   const {G,run,mv,mf,ml,stride}=b,gp=ph/(2*Math.PI),gh=cl(.55+(v-2.5)*.15,.55,1)*(1-.16*big);
   if(G){if(!wrap&&!stum&&!held)b.bend(G,lerp(.34,.52,cl((v-3)/4,0,1))+.08*low-.05*big);b.wide=lerp(b.wide,.12+.04*big,G);}
-  b.hip+=G*(.08*gh*(.5+.5*Math.cos(4*Math.PI*(gp-.4)))-.06)+(1-G)*mv*(.05+.05*run)*(1+.8*big)*Math.abs(Math.sin(ph))-.02;
+  b.hip+=G*(.05*gh*(.5+.5*Math.cos(4*Math.PI*(gp-.4)))+.06-.03*big)+(1-G)*mv*(.05+.05*run)*(1+.8*big)*Math.abs(Math.sin(ph))-.02;
   const w=b.wide,from=FEET0[mode]||[-.05,.05],set=mode==='three'||mode==='two'?st:1,k0=strideLen(v,big)/3.17;
   b.feet=SIDES.map(([i,s])=>{const a=ph+i*Math.PI,c=Math.cos(a);return [lerp(from[i]*set,stride*c*mf-.06*run,mv),s*lerp(w+.07,w*(ms?lerp(1.15,.75,Math.abs(mf)):.75),run)+stride*c*ml*.8*mv,.06+mv*up0(-Math.sin(a))*(.16+.46*run*Math.max(.3,mf))];});
   b.step(G,(i,s)=>{const g=gait(gp+i*.5),x=g[0]*(g[0]>0?Math.min(k0,1.08):k0);return [x*mf+.02,s*w*.8+x*ml*.8,.06+(g[1]-.06)*gh];});
@@ -39269,11 +39269,6 @@ const FVP=(()=>{
  /* where a man is on his track */
  function on(a,s){const N=a.n-1,x=cl(s*30,0,N),i=Math.min(N-1,Math.floor(x)),f=x-i,T=a.tr,A=i*4,B=A+4,p=Math.max(0,i-1)*4,n=Math.min(N,i+2)*4,h=(k)=>{const p0=T[p+k],p1=T[A+k],p2=T[B+k],p3=T[n+k];return p1+.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0)));};
   const vx=(T[n]-T[p])/((n-p)/4)*30,vy=(T[n+1]-T[p+1])/((n-p)/4)*30;return {x:h(0),y:h(1),th:T[A+2]+angd(T[A+2],T[B+2])*f,vx:s<=0?0:vx,vy:s<=0?0:vy,en:T[A+3]};}
- // Roll uses only the velocity component of the two neighboring samples,
- // not their interpolated position or heading. Keep the exact track derivative.
- function latAccel(a,/** @type {number} */t,c,n){const T=a.tr,N=a.n-1;
-  const v=(z,k)=>{if(z<=0)return 0;const i=Math.min(N-1,Math.floor(cl(z*30,0,N))),lo=Math.max(0,i-1)*4,hi=Math.min(N,i+2)*4;return (T[hi+k]-T[lo+k])/((hi-lo)/4)*30;},p=t+.05,m=Math.max(0,t-.05);
-  return -n*(v(p,0)-v(m,0))*10+c*(v(p,1)-v(m,1))*10;}
  const EASE={st:.2,pedal:.2,block:.15,wrap:.15,held:.12,stum:.15,shuf:.18,clamp:.15,low:.25,sprint:.25,long:.3,up:.16,give:.15,pocket:.15,press:.22,swat:.12,hit:.09,kn:.2,rk:.09};
  /** @type {Loose} */
  const live={S:null,off:[0,0,0],seg:null,ph:new Map(),ls:0};
@@ -39593,7 +39588,7 @@ const FVP=(()=>{
    const ux=g.A[0]-q.x,uy=g.A[1]-q.y,l=Math.hypot(ux,uy)||1;if(l>=1.6&&l<=9&&(Math.cos(q.th)*ux+Math.sin(q.th)*uy)/l>=.45)best={a,t,d};}}
   if(!best)return;const t0=best.t-.2,t1=best.t+.34;if(t0>=g.s0-.3&&!best.a.ev.some(e=>e.t0<t1+.1&&(e.t1??99)>t0-.1&&e.k!=='lean'))best.a.ev.push({k:'leap',t0,t1});}
  /* a man on the grass takes up room. Anybody else coming in goes round him, not through him */
- function roundTheFallen(/** @type {Scene} */S,/** @type {LivePlay} */W){const c=S.of.get(W.car),k=S.of.get(W.tk),down=[];for(const a of S.act)if(a.tr&&a!==c)for(const e of a.ev)if(e.k==='fall'&&!(e.up&&e.t1-e.t0<.5))down.push({a,t0:e.t0+.3,t1:Math.min(e.t1-.25,S.secs-.02)});
+ function roundTheFallen(/** @type {Scene} */S,/** @type {LivePlay} */W){const c=S.of.get(W.car),k=S.of.get(W.tk),down=[];for(const a of S.act)if(a.tr&&a!==c)for(const e of a.ev)if(e.k==='fall'&&!(e.up&&e.t1-e.t0<.5))down.push({a,t0:e.t0+.3,t1:Math.min(e.t1+.5,S.secs-.02)});
   for(const b of S.act){if(!b.tr||b===c||b===k)continue;const T=b.tr,N=T.length/4;
    for(const {a,t0,t1} of down){if(a===b||doing(b,/^(hurdle|tk|drag)$/,t0,t1))continue;const i0=Math.ceil(t0*30),i1=Math.min(N-1,Math.floor(t1*30));let m=9,im=0;for(let i=i0;i<=i1;i++){const p=on(a,i/30),d=Math.hypot(T[i*4]-p.x,(T[i*4+1]-p.y)/.75);if(d<m){m=d;im=i;}}if(m>.5)continue;
     const f=b.ev.find(e=>e.k==='fall'),w=on(b,im/30-.12),v=Math.hypot(w.vx,w.vy);if(f&&f.t0+.3<t0||v<.8)continue;
@@ -39748,7 +39743,7 @@ const FVP=(()=>{
  const KICK9={held:[-3.2,3.4],jolt:[-1.2,3],stum:[3.4,3],rock:[-3.4,1.2],tkd:[-4.2,3.4],tk:[3.6,1.6],bite:[2.6,3.2],shed:[-1,3.6],lean:[1.6,1.2],shove:[2.4,1]};
  function weight9(/** @type {Scene} */S,/** @type {Actor} */a,o,m,q,/** @type {number} */c,/** @type {number} */n,v,/** @type {number} */sec,/** @type {number} */ds){const z=m.w9||(m.w9={l:0,lv:0,r:0,rv:0,ax:0,ay:0,vx:q.vx,vy:q.vy,s:sec});
   if(ds>0&&ds<.2){const k=1-Math.exp(-ds/.07);z.ax+=(cl((q.vx-z.vx)/ds,-34,34)-z.ax)*k;z.ay+=(cl((q.vy-z.vy)/ds,-34,34)-z.ay)*k;z.vx=q.vx;z.vy=q.vy;knocks(S,a,o,z,sec);z.s=sec;
-   const g=o.block>.3?.4:1,lt=cl((z.go=z.ax*c+z.ay*n)*.042*g,-.4,.4),rt=cl((-z.ax*n+z.ay*c)*.036*g,-.36,.36),N=Math.max(1,Math.ceil(ds/.012)),h=ds/N;for(let i=0;i<N;i++){z.lv+=((lt-z.l)*190-z.lv*11.5)*h;z.l+=z.lv*h;z.rv+=((rt-z.r)*190-z.rv*11.5)*h;z.r+=z.rv*h;}z.l=cl(z.l,-.42,.5);z.r=cl(z.r,-.46,.46);}
+   const g=o.block>.3?.4:1,lt=cl((z.go=z.ax*c+z.ay*n)*.042*g,-.4,.4),rt=cl((-z.ax*n+z.ay*c)*.036*g,-.36,.36),N=Math.max(1,Math.ceil(ds/.012)),h=ds/N;for(let i=0;i<N;i++){z.lv+=((lt-z.l)*190-z.lv*19)*h;z.l+=z.lv*h;z.rv+=((rt-z.r)*190-z.rv*19)*h;z.r+=z.rv*h;}z.l=cl(z.l,-.42,.5);z.r=cl(z.r,-.46,.46);}
   const f=(1-(o.fall||0))*(o.qb?1-.6*o.qb:1)*(o.thr!=null?.25:1)*(o.mode?1-(o.st??1)*.85:1);o.wl=z.l*f*(o.mv||o.stg?.3:1)+(o.w8||0)*f;if(!(o.block>.3))o.stop=cl((-(z.go||0)-3.5)/5,0,1)*cl((v-.6)/1.2,0,1)*f;o.roll+=z.r*f;}
  /* what has knocked him since the last picture: the moves he made, a block that began, and every new shove in the fight, which the other man feels */
  function knocks(/** @type {Scene} */S,/** @type {Actor} */a,o,/** @type {Loose} */z,/** @type {number} */sec){const since=(/** @type {number} */t)=>t>z.s&&t<=sec;
@@ -39950,16 +39945,16 @@ const FVP=(()=>{
   const way=v>.6?Math.atan2(q.vy,q.vx):m.kd,lim=mixTo(3.2,.22,fvEase(clamp((v-1.4)/2.8,0,1))),tg=v>.6?way+cl(angd(way,m.kd),-lim,lim):m.kd;m.kf=(m.kf||0)+cl((b&&!busy?1:0)-(m.kf||0),-ds/.35,ds/.35);m.kt=m.kt==null?q.th:m.kt+cl(angd(m.kt,tg),-6.5*ds,6.5*ds);q.th+=angd(q.th,m.kt)*ez(m.kf);m.kl=m.kd;}
  /* the first thing about him: how fast he goes and which way, how far through his stride he is, how he leans. Everything after this adds to it */
  function legCycle(/** @type {Frame} */fr,/** @type {Posing} */me){const {qb,ds,sec,pre,dt,S,hold}=fr,{q,L,a}=me,c=Math.cos(q.th),n=Math.sin(q.th),v=Math.hypot(q.vx,q.vy),fv=q.vx*c+q.vy*n,sv=-q.vx*n+q.vy*c,o={v:v<.3?0:v,big:L.big,roll:0};me.lift=0;
-  let m=live.ph.get(a);if(!m||m.ph==null){m=Object.assign(m||{},{ph:(a.key.length*1.7+q.y)%6.28,cs:0,roll:0});live.ph.set(a,m);}
+  let m=live.ph.get(a);if(!m||m.ph==null){m=Object.assign(m||{},{ph:(a.key.length*1.7+q.y)%6.28});live.ph.set(a,m);}
   if(m.yw){o.yw=m.yw;/* only while his back really is to us; once he has turned to the throw the ball stays at his chest */if(c<0)o.qhi=cl(-n/.55,0,1);}if(a===qb)m.qw=(m.qw||0)+cl(me.QH-(m.qw||0),-ds/(evAt(a,sec,'throw')?.12:.26),ds/.2);
   o.ms=v>.3?[fv/v,sv/v]:[1,0];if(m.bt&&v>.3){const C=Math.cos(m.bt),N=Math.sin(m.bt),[f,l]=o.ms;o.ms=[f*C+l*N,-f*N+l*C];}
   const run=cl((v-2)/2,0,1)*cl((fv/(v||1)-.2)/.45,0,1),stride=lerp((1.1+.3*v)*(1-.2*L.big)*(v>2&&fv<v*.4?.72:1),strideLen(v,L.big)*(L.hs/1.2),run);m.ph+=v*(pre?dt:ds)*2*Math.PI/stride;o.ph=m.ph;
-  if(!pre)weight9(S,a,o,m,q,c,n,v,sec,ds);const lean=pre?0:latAccel(a,sec,c,n);m.roll+=(cl(lean/21,-.5,.5)*cl((v-1.5)/3,0,1)-m.roll)*(1-Math.exp(-ds/.07));o.roll=m.roll+(o.roll||0);Object.assign(me,{c,n,v,o,m,fv,off:a.tm===S.ot,has:hold===a});}
+  if(!pre)weight9(S,a,o,m,q,c,n,v,sec,ds);Object.assign(me,{c,n,v,o,m,fv,off:a.tm===S.ot,has:hold===a});}
  /* he waits for the snap: the way he lines up, and the first step out of it. In a hurry-up they come down into their stances one after another, not on a string */
  function stance(/** @type {Frame} */fr,/** @type {Posing} */me){const {S,sec,B,e9,pre}=fr,{a,has,o,off,v,fv}=me,W=S.play,{slot}=a,center=Math.abs(a.k[0].x-S.P0)<2.2,qb=slot==='QB',line=/^L\d|^[ET]\d|^[fgpq]\d|^pW/.test(slot);if(/^[XZHCSFRND]/.test(slot))o.long=1;
-  const down=S.hold?1-glide((sec-S.hold.get(a))/.4):1-glide((sec-.02)/.24),waits=qb&&!S.hold&&!has&&sec<(W.Ts??.62)&&!B.some(b=>b.k==='h'&&b.a===a&&b.s0<=sec);if(waits){o.mode='qb';o.st=1;o.und=center?1-glide(sec/.2):0;}
+  const down=S.hold?1-glide((sec-S.hold.get(a))/.4):1-glide((sec-.02-(line?hash(a.key+S.P0)*.09:0))/(line?.34:.24)),waits=qb&&!S.hold&&!has&&sec<(W.Ts??.62)&&!B.some(b=>b.k==='h'&&b.a===a&&b.s0<=sec);if(waits){o.mode='qb';o.st=1;o.und=center?1-glide(sec/.2):0;}
   if(down>0){const three=line||slot==='Y'&&Math.abs(a.k[0].x-S.P0)<1.5;o.mode=three?lineStance(a,S):qb?'qb':/^[XZ]/.test(slot)||slot==='H'&&a.pl.pos==='WR'?'wr':'ready';if(!three&&qb)o.und=center?1:0;if(three||S.hold)o.st=down;}
-  if(line&&!S.hold&&!pre&&e9>0&&e9<1.1)o.fire=(W.pass&&a.tm===S.ot?.55:1)*ramp(e9,.02,1.05,.1,.7);
+  if(line&&!S.hold&&!pre&&sec<1.5){const late=hash(a.key+S.P0)*.09;o.fire=(W.pass&&off?.8:1)*ramp(sec,-.02+late,1.45,.14,.8);}
   if(e9<.8)settlesIn(fr,me);
   if(off||pre)return;if(!line&&v<3&&!S.hold&&!has&&sec<(S.deadT||9))o.pedal=.55;if(fv<-.8)o.pedal=cl(-fv/2,.4,1);}
  /* up from the huddle and into it; then they look about them, and somebody points out the middle linebacker */
@@ -40097,7 +40092,7 @@ const FVP=(()=>{
   ['tkd',(/** @type {Loose} */E,/** @type {Frame} */{sec,s,S},/** @type {Posing} */me)=>{/* he is tackled */const {a,o}=me,T=sec-E.t0,F=a.ev.find(e=>e.k==='fall'&&e.t0>=E.t0),down=F?F.t0-E.t0:0;o.tk={r:'c',ty:E.ty,T,sup:E.sup,F:down,sd:E.s||1,kicks:Math.floor(hash(a.key+S.P0+'kick')*3)};o.held=o.hit=0;o.stiff=o.mv=null;o.roll+=E.s*(E.ty==='wrap'?.16:.08)*hump(T/.5);
    if(E.ty==='hit'){/* rocked off his heels, not floated */const L=F&&F.d?F.t0-E.t0+F.d:.38,u=cl(T/L,0,1);rise(me,Math.max(s*.5*4*u*(1-u),s*.11*hump((T-L)/.17)));return;}
    if(E.ty==='wrap'&&T>.08){/* he fights it all the way down */const k=cl(T/.15,0,1)*(1-glide((T-(down||E.t1-E.t0-.3)+.1)/.2));o.roll+=.2*k*Math.sin(T*12+a.n);o.wl=(o.wl||0)+.26*k*Math.sin(T*8.5+a.n*2);}if(down)rise(me,s*.09*hump((T-down-.36)/.18));}],
-  ['juke',(E,{sec},/** @type {Posing} */me)=>{const {o,a,q}=me,s=E.s,t=(sec-E.t0)*.58/cl(E.t1-E.t0,.44,.62),M=kindOf(E,a,JUKES);keyed(me,M,t,s,sec-t,glide(t/.07)*(1-glide((t-.5)/.1)));o.roll*=.25;o.lk=q.th+key(/** @type {number[][]} */(M.eyes),t)[0]*s;o.clamp=0;},0,.06],
+  ['juke',(E,{sec},/** @type {Posing} */me)=>{const {o,a,q}=me,s=E.s,t=(sec-E.t0)*.58/cl(E.t1-E.t0,.44,.62),M=kindOf(E,a,JUKES);const k=glide(t/.07)*(1-glide((t-.5)/.1));keyed(me,M,t,s,sec-t,k);o.roll*=1-.75*k;o.lk=q.th+key(/** @type {number[][]} */(M.eyes),t)[0]*s;o.clamp=0;},0,.06],
   ['sink',(/** @type {Loose} */E,/** @type {Frame} */{sec},/** @type {Posing} */{o})=>{if(!o.fall)o.sink=ramp(sec,E.t0,E.t1,.3,.1);}],
   ['over',(/** @type {Loose} */E,/** @type {Frame} */{sec},/** @type {Posing} */{o})=>{if(!o.fall)o.over=ramp(sec,E.t0,E.t1,.24,.34);}],
   ['cut9',(/** @type {Loose} */E,/** @type {Frame} */{sec},/** @type {Posing} */me)=>{const {o,a}=me;if(o.fall||o.mv||o.tk||o.block>.3||evAt(a,sec,'juke')||evAt(a,sec,'spin'))return;const t=sec-E.t0;keyed(me,CUT,t,E.s,E.t0,E.a*glide(t/.1)*(1-glide((t-.4)/.1)));},0,0],
