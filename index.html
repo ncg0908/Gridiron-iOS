@@ -37342,17 +37342,18 @@ const FVS=(()=>{
    const ds=DS(c),w=I.kind==='sack'||kind==='hit'?3:1.4,ways=[ds,-ds].map(h=>{const a=Math.atan2(cl(blow[1],-.75,.75),h*Math.max(.66,Math.abs(blow[0]))),back=Math.abs(angd(c.th,a))>PI/2,off=back?(h===ds?-.32:0):h===ds?.76:-.13;return {a,h,score:cl((r.end[0]-ds*off-e.u)*h/.6,-1,1)+w*blow[0]*h};}),best=ways[1].score>ways[0].score?ways[1]:ways[0];
    W.fh9=best.h*ds;return best.a;};
   /* what the tackler's own body does */
+  /** drives through him and lands on him @type {(k:FieldMan,c:FieldMan,blow:number[],D0:number,wait:number)=>void} */
+  const landsOn=(k,c,blow,D0,wait)=>{k.dt9=[blow[0],blow[1],wait,k.v>c.v?.42:-.42];k.ev.push({k:'fall',t0:t+.14+wait,d:.44,t1:D0+1.2+(k.n%3)*.15,up:1,tk:1,th:Math.atan2(blow[1],blow[0])});};
   /** @type {Record<'trip'|'hit'|'wrap',(k:FieldMan,c:FieldMan,o:{D0:number,up:Loose,fd:number,th:number,blow:number[]})=>void>} */
   const TACKLER={
-   hit(k,c,{D0,blow}){const up=(k.n%3)*.15;
-    if(W.cut9)k.ev.push({k:'fall',t0:t-.04,d:.24,t1:D0+1.5+up,dive:1,up:1,tk:1,sup:0,th:Math.atan2(-k.cq[4]*.25,Math.sign(c.u-k.u)||1)});
-    else if((I.kind==='sack'||W.blast||k.n%2)&&!c.ko){/* drives through him and lands on him */k.dt9=[k.u-c.u,k.v-c.v,blow[0],blow[1]];k.ev.push({k:'fall',t0:t+.14,d:.44,t1:D0+1.2+up,up:1,tk:1,sup:0,th:Math.atan2(blow[1],blow[0])});}
+   hit(k,c,{D0,blow}){if(W.cut9)k.ev.push({k:'fall',t0:t-.04,d:.24,t1:D0+1.65,dive:1,up:1,tk:1,sup:0,th:Math.atan2(-k.cq[4]*.25,Math.sign(c.u-k.u)||1)});
+    else if((I.kind==='sack'||W.blast||k.n%2)&&!c.ko)landsOn(k,c,blow,D0,0);
     else k.hu=t+.86+(k.n%3)*.1;},
    trip(k,c,{up,fd}){const f=lastFall(k);if(f){f.t1=W.rec?99:up.t1;/* he lands with his hands toward the foot he has hold of, never with his back to it */f.th=fd;}},
-   wrap(k,c,{D0,up,th}){if(k.trp===2)k.ev=k.ev.filter(z=>!(z.k==='fall'&&z.dive&&z.t0>t-.3));k.ev.push({k:'fall',t0:Math.max(t+.26,D0-.56),d:.5,th,tk:1,sup:0,dive:0,...(W.rec?{t1:99}:up)});}};
+   wrap(k,c,{D0,up,th,blow}){if(I.kind==='sack'&&!c.ko)return landsOn(k,c,blow,D0,.14);if(k.trp===2)k.ev=k.ev.filter(z=>!(z.k==='fall'&&z.dive&&z.t0>t-.3));k.ev.push({k:'fall',t0:Math.max(t+.26,D0-.56),d:.5,th,tk:1,sup:0,dive:0,...(W.rec?{t1:99}:up)});}};
   /** @type {(c:FieldMan,k:FieldMan,r:CarryResult,e:At&{du:number,dv:number})=>void} */
   const takeDown=(c,k,r,e)=>{const {trip,hit,kind,on,to,ahead,front,room,over,side}=collides(c,k,r,e),{run,V}=W.tkm;
-   /* wrapped up at a run he is falling while he still moves: how long it takes is how far he is carried. A man who was hardly moving is held up and wrestled down */if(run>3.5&&!W.rec&&!I.fum&&I.kind!=='sack'){const quick=.1*+(kind!=='wrap');W.down9=cl(.48-quick+Math.max(0,room)*.7/Math.max(2,V),.72-quick,1.1-quick);W.Td=W.Tc+W.down9-.06;}
+   /* wrapped up at a run he is falling while he still moves: how long it takes is how far he is carried. A man who was hardly moving is held up and wrestled down */if((I.kind==='sack'||run>3.5)&&!W.rec&&!I.fum){const quick=.1*+(kind!=='wrap');W.down9=cl(.48-quick+Math.max(0,room)*.7/Math.max(2,V),.72-quick,1.1-quick);W.Td=W.Tc+W.down9-.06;}
    const low=to[1]>.6,lean=cl(to[1],-.42,-.24),fd=alongField(Math.atan2(ahead[1],ahead[0])),th=trip?fd:Math.atan2(low?-.42:-lean,-side);
    k.fz=low?1:-1;k.sq=Math.atan2(low?.42:lean,side);c.th0=c.th;W.gof=over?1:0;k.fd=over?fd:th;
    /* which way he goes down: with the blow, with the weight on his back, or over his own feet */
@@ -37360,7 +37361,7 @@ const FVS=(()=>{
    const when=hit?{t0:t+.06,d:sup?.42:.34}:trip?{t0:t+.16,d:.38}:{t0:Math.max(t+.2,D0-.6),d:.5};
    c.ev.push({k:'tkd',ty:kind,t0:t,t1:D0+.1,sup:sup?1:0,s:to[1]*ahead[0]-to[0]*ahead[1]>0?1:-1},{k:'fall',...when,q9:hit?1:0,t1:99,th:sup?falls+PI:falls,sup:sup?1:0,carry:1});
    k.ev.push({k:'tk',ty:kind,t0:t,t1:D0+.45,c,fr:trip?0:k.fz});TACKLER[kind](k,c,{D0,up,fd,th:on&&front<=-.1?fd:th,blow});
-   k.g9=on&&kind==='wrap'&&front>-.1?1:0;/* he is going backward under a man who is falling on him: he hangs on and goes down with him */k.downT=1e9;};
+   k.g9=on&&front>-.1;/* he is going backward under a man who is falling on him: he hangs on and goes down with him */k.downT=1e9;};
   /* the collision. ahead: where the runner is going; to: where the tackler is from him, front: how much of that is in front of him; room: yards he still has to make; on: he is falling forward; side: the tackler slides round until the two of them are side-on to us, so both bodies and the arms between them can be read */
   const collides=(/** @type {FieldMan} */c,/** @type {FieldMan} */k,/** @type {CarryResult} */r,/** @type {At} */e)=>{const back=W.back?-1:1,gap=k.gap=[k.u-c.u,k.v-c.v],go=e.sp>.5?[e.du,e.dv]:U(r.end[0]-e.u||back,r.end[1]-e.v);k.on=t;c.vu=go[0]*e.sp;c.vv=go[1]*e.sp;/* the pace he is hit at: the path itself reads zero on its very last instant */
    const ahead=U(c.vu||back,c.vv),to=U(gap[0]||.1,gap[1]),front=to[0]*ahead[0]+to[1]*ahead[1],run=hyp(c.vu,c.vv),mc=lbs(c,210,70),mk=lbs(k,205,75),comes=k.vu*ahead[0]+k.vv*ahead[1],room=(r.end[0]-e.u)*DS(c),on=front<-.1||room>.8,kind=wayDown(k,{front,run,room,on,punch:mk*(front>.35?-comes:hyp(k.vu,k.vv))/(mc*Math.max(1.5,run))}),trip=kind==='trip',hit=kind==='hit';
@@ -37389,7 +37390,7 @@ const FVS=(()=>{
   /** @type {(c:FieldMan,k:FieldMan,e:At,T:number)=>{at:number[],a:number}} */
   const tacklerAt=(c,k,e,T)=>{const g0=hyp(...k.gap),trip=W.tkk==='trip',hit=W.tkk==='hit',arm=trip?2.2:hit?lerp(1.52,2,ease(cl((T-.03)/.26,0,1))):(k.fz>0?.22:0)+lerp(1.22,W.stood?1.22:k.g9?1.9:1.62,ease(cl((t-Td2()+.46)/.36,0,1))),g=g0<1.6?lerp(g0,arm,ease(T/(trip?.2:.22))):Math.max(arm,g0-7*T);
    const a0=Math.atan2(k.gap[1],k.gap[0]),a=a0+angd(a0,trip?k.fd+PI:k.sq)*ease(cl(T/(trip?.6:.3),0,1))*(hit?.3:1),push=T*Math.exp(-T/.07)*(g0<1.9?0:.8);let u=c.u+Math.cos(a)*g+k.rv[0]*push,v=c.v+Math.sin(a)*g+k.rv[1]*push;
-   if(k.dt9){const q=k.dt9,z=ease(cl(T/.36,0,1));u=c.u+lerp(q[0],-q[2]*.95,z);v=c.v+lerp(q[1],-q[3]*.95+(q[1]>0?.42:-.42),z);}
+   if(k.dt9){const q=k.dt9,z=ease(cl((T-q[2])/.36,0,1));u=lerp(u,c.u-q[0]*.95,z);v=lerp(v,c.v-q[1]*.95+q[3],z);}
    if(W.cut9&&k.cq){const q=k.cq,z=1-Math.exp(-T/.1);u=q[0]+cl(q[2]*.1,-.4,.4)*z;v=q[1]+(e.v+q[4]*.8-q[1])*z;}return {at:[u,v],a};};
   /** @type {(q:FieldMan,to:number[])=>void} */
   const carryTo=(q,to)=>{q.vu=(to[0]-q.u)/H;q.vv=(to[1]-q.v)/H;q.u=to[0];q.v=to[1];};
