@@ -167,7 +167,12 @@ interface Actor {
   fn0?: Loose; hz9?: Loose; mt9?: Loose; n?: Loose; ph0?: Loose; sc9?: Loose; sf9?: Loose;
 }
 /* a finished play, ready to be shown */
+/** a mark on the grass: when, x, y, which way it runs, kind, yards long, how dark. A piece of turf in the air: when, x, y, which way, how hard, how big, which colour */
+type Mark = [number, number, number, number, number, number, number];
 interface Scene {
+  /** the marks it leaves on the grass and the turf it throws up; laid: the worn ground that already has them */
+  tread?: { marks: Mark[]; clods: Mark[] };
+  laid?: Loose;
   P0: number; Tgl: number; X: (u: number) => number; Y: (v: number) => number; act: Actor[]; ball: Loose[]; by: number; cap: number; bam: Bump[]; dir: number; dur: number; err: number; fwd: (t: number) => number; g: Game; inv: (r: number) => number; lead: number; of: Map<FieldMan|undefined, Actor>; ot: number; p: Play; pairs: Block<Actor>[]; play: LivePlay; rdur: number; rt: boolean; secs: number; sim: number; toGoal: number; z0: number; Ta: number;
   /* only there when the play has one */ Tc?: Loose; calls?: Loose; cast?: Loose; fgNet?: Loose; fx?: Loose; gotT?: Loose; kick?: Loose; kickTB?: Loose; krScore?: Loose; looseT?: Loose; mesh?: Loose; mv?: Loose; nearTk?: Loose; returnYards?: Loose; scoreA?: Loose; stk?: Loose; tee?: Loose; zw?: Loose;
   ap9?: Loose; as9?: Loose; brk?: Loose; ch9?: Loose; cv?: Loose; deadT?: Loose; dv0?: Loose; ev9?: Loose; fl9?: Loose; flE?: Loose; freeKick?: Loose; grd9?: Loose; hd9?: Loose; hold?: Loose; hop9?: Loose; kn0?: Loose; krLoss?: Loose; lf9?: Loose; looseAt?: Loose; mk9?: Loose; nos?: Loose; of9?: Loose; pat?: Loose; pj9?: Loose; pl9?: Loose; preFoul?: Loose; pt9?: Loose; pw9?: Loose; qk0?: Loose; recoveredAt?: Loose; ri0?: Loose; sc9?: Loose; sd9?: Loose; se9?: Loose; se9x?: Loose; sg0?: Loose; sh9?: Loose; shN?: Loose; sl0?: Loose; sl9?: Loose; st9?: Loose; tg?: Loose; tr9?: Loose; try9?: Loose; wh9?: Loose; wl0?: Loose; zm9?: Loose;

@@ -8,7 +8,7 @@ const STRICT = [['buttons', 'Version 1 compatibility']];   /* from this section 
 /* no type error from the line holding the first text up to the line holding the second; still too long for the strict list */
 const TYPED = [['const KIT={size', 'the live field\'s animated players'], ['a tackle he does not make: he goes for the runner', 'the ball is dead or somebody else\'s: everybody eases up'], ['@typedef {{near?:number,body', ' const FY=.62,UZ=.84;'], ['a flag: thrown at the man who did it', ' const can=p=>'], ['one picture of the field', 'function fvNetDraw'],
   ['the four strips round the field', 'function fvMountEdge('], ['const ROUTES=', " const ELI=['X'"], ['One man. bodyParts() lists', 'the arm that has the ball, drawn over it'], ['he waits for the snap: the way he lines up', 'a hand fight: which grip he has'], ['Each kind of catch', 'a hand up at the ball. Any'],
-  ['--- eyes. Whoever plays the ball', ' function braced('], ['what the weather does to the turf', 'each falling flake or drop keeps'], ['the card over the scoreboard between plays', 'beat two: the play is acted out'], ['const BOARD_STEPS=', 'function liveWearHTML('], ['function paintLiveTabs(', 'function renderLive(isNew)']];
+  ['--- eyes. Whoever plays the ball', ' function braced('], ['what the weather does to the turf', 'each falling flake or drop keeps'], ['===== the field: its grass', 'the people, painted on; once more'], ['the card over the scoreboard between plays', 'beat two: the play is acted out'], ['const BOARD_STEPS=', 'function pogTrim('], ['function paintLiveTabs(', 'function renderLive(isNew)']];
 const MAX = { complexity: 15, depth: 3 };
 
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
