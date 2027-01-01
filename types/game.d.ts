@@ -119,7 +119,8 @@ type Single = 'head'|'ball'|'btip'|'hip'|'shoulder';
 type Rare = 'sr'|'sr2'|'hu'|'thr'|'kick'|'strip'|'idl'|'rip'|'swim'|'cb';
 type FullPose = Omit<Pose, PoseAmount> & Record<Exclude<PoseAmount, Rare>, number> & Partial<Record<Rare, number>> & { mode: '' | 'three'|'ready'|'qb'|'wr'; mood: Mood };
 /* where every joint is */
-interface Joints extends Record<Paired, Joint[]> { head: Joint; hip: Joint; shoulder: Joint; ball: Joint|null; btip?: Joint; so: Pair; lk?: number; tk?: number[]|null; dn?: boolean; ex?: number|null; tip?: number }
+interface Joints extends Record<Paired, Joint[]> { head: Joint; hip: Joint; shoulder: Joint; ball: Joint|null; btip?: Joint; so: Pair; lk?: number; tk?: number[]|null; dn?: boolean; ex?: number|null; tip?: number;
+  /** for the solid model, left and right: how far the fingers are closed (0 to 1), how far the wrist is cocked back, in radians */ grip?: number[]; palm?: number[] }
 
 /* ---- the shapes the engine and the painter hand to each other ---- */
 interface At { u: number; v: number; vu: number; vv: number; sp: number }
