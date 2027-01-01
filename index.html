@@ -35955,6 +35955,8 @@ const FVS=(()=>{
 
  /* a loose ball: one gravity for every fall, each hop keeps about half its height and two thirds of its pace, then it rolls dead */
  const GV=G0*.62;
+ /* a sack that stands, with the ball still in his hands */
+ const cleanSack=(/** @type {LivePlay} */W)=>!!W.sack&&!W.I.fum&&!W.I.p.nul&&!W.I.saf;
  function loose(/** @type {LivePlay} */W,/** @type {number} */t,A,z,vel,vz,o={}){const {rr}=W,gv=o.fum?G0*.95:o.tip?Math.min(8,G0*.78):GV,hops=[];let v=[vel[0],vel[1]];const plan=k=>{let q=[A[0],A[1]],w=[v[0]*k,v[1]*k],zz=z,V=vz,tt=t;hops.length=0;for(let n=0;n<6;n++){const T=(V+Math.sqrt(Math.max(0,V*V+2*gv*(zz-.12))))/gv,B=[q[0]+w[0]*T,q[1]+w[1]*T],s=hyp(w[0],w[1]);if(T>.02)hops.push([tt,tt+T,q,B,zz,.12,G0*T*T/8,'boot',s]);tt+=T;q=B;zz=.12;const L=gv*T-V;V=Math.min(o.vmax||6,L*E[n]);const c=Math.cos(D[n]),b=Math.sin(D[n]);w=[(w[0]*c-w[1]*b)*F[n],(w[0]*b+w[1]*c)*F[n]];if(V<.95)break;}
     const s=hyp(w[0],w[1]);if(s>.15){const T=Math.min(1.1,s/2.6),B=[q[0]+w[0]*T/2,q[1]+w[1]*T/2];hops.push([tt,tt+T,q,B,.12,.12,0,'roll',s]);tt+=T;q=B;}hops.push([tt,tt+6,q,q,.12,.12,0,'still',0]);return {t:tt,at:q};};
    const E=[0,1,2,3,4,5].map(()=>rr(.42,.6)),F=E.map(()=>rr(.55,.74)*(o.drag||1)),D=E.map((_,n)=>o.to?0:rr(-.55,.55)*(n?1:.7));let e;
@@ -36048,7 +36050,7 @@ const FVS=(()=>{
   if(res.score){W.Tgl=res.Tgl;W.seg('h',c,res.Tc,res.Tc+4,W.yd(c));W.Td=res.Tgl;W.end=Math.max(res.Tc,res.Tgl+1.3)+1.5;W.score=1;c.ev.push({k:'td',t0:res.Tc+.1,t1:99});return;}
   if(res.oob){W.Td=res.Tc;c.after=mkPath([[res.P.end().u,res.P.end().v],[res.P.end().u+1.5,res.P.end().v+Math.sign(res.P.end().v)*.8],[res.P.end().u+2.3,res.P.end().v+Math.sign(res.P.end().v)*.95]],{top:5.4,acc:6,brk:7,v0:5.1,t0:res.Tc,v1:0});W.seg('h',c,res.Tc,res.Tc+2,{down:1,oob:1});W.end=res.Tc+.75;return;}
   W.fwd=res.fwd;W.Td=res.Tc+.95+.16*res.fwd;if(I.fum)return fumble(W,c,res);
-  W.seg('h',c,res.Tc,W.Td,W.yd(c));W.seg('h',c,W.Td,W.Td+2.9,{down:1});W.end=W.Td+1.1;}
+  W.seg('h',c,res.Tc,W.Td,W.yd(c));W.seg('h',c,W.Td,W.Td+4.2,{down:1});W.end=W.Td+(cleanSack(W)?2.7:1.1);}
 
  /* ---- the ball on the ground: it comes out at the hit, bounces, and somebody falls on it or picks it up and goes ---- */
  function fumble(/** @type {LivePlay} */W,/** @type {FieldMan} */c,/** @type {CarryResult} */res){const {I,rr,M}=W,F=I.fum,e=res.P.end(),a=[e.u,e.v];let t=res.Tc+.03;W.seg('h',c,res.Tc,t,W.yd(c));
@@ -36904,6 +36906,12 @@ const FVS=(()=>{
    onHeap(/** @type {FieldMan} */q){if(q.pile&&t>q.pile.up){q.pile=null;q.upd=1;q.downT=null;q.mv=null;q.missd=null;q.pu=null;q.vu=q.vv=0;}
    if(q.pile){/* in the air, then on the heap */const P=q.pile,f=ease((t-P.t)/P.d),u=lerp(P.a[0],P.b[0],f),v=lerp(P.a[1],P.b[1],f);q.k=0;q.vu=(u-q.u)/H;q.vv=(v-q.v)/H;q.u=u;q.v=v;face(q,P.th,16);return true;}},
    heapComesApart(/** @type {FieldMan} */q){if(W.upT&&!W.rec.run&&t>W.upT+.3&&q!==W.rec.q&&q.downT!=null&&!low(q)){/* the heap has come apart: he is up, and gets out from in front of the man who has it */q.downT=null;q.mv=null;q.on=null;}},
+   /* the sack is his: he is up at once and walks off with his arms out, and whoever is near comes to him */
+   struts(/** @type {FieldMan} */q){const k=W.tk;if(!k||q.tm!==1||t<Td||!cleanSack(W)||W.rec)return;
+    if(q===k){if(W.up9==null){W.up9=k.hu=Td+.62;for(const e of q.ev)if(e.k==='fall'&&e.t1<90&&e.t1>W.up9)e.t1=W.up9;}if(t<W.up9-.1)return;
+     q.downT=q.mv=q.on=null;/* to our side of it, where he can be seen */W.wk9??=[q.u+2.5,q.v+(q.v<M.vHi-10?8:-8)];go(q,W.wk9[0],W.wk9[1],2.1,1);if(!q.cel&&t>W.up9+.1)show(q,q.ph%1<.7?'cele4':'flex',t);return true;}
+    const d=hyp(k.u-q.u,k.v-q.v);if(W.up9==null||t<W.up9||d>11||q.pr||!upright(q)||low(q))return;
+    const a=q.ph,n=q.n%2?1.25:2;go(q,k.u+Math.cos(a)*n,k.v-Math.abs(Math.sin(a))*n*.8-.3,5,.9);face(q,at(q,k.u,k.v),8);if(d<2)q.n%2?leanOn(q,k):q.cel||show(q,'clap',t);return true;},
    isDown(/** @type {FieldMan} */q){if(q.downT!=null&&t>q.downT){q.k=1;return true;}},
    touching(/** @type {FieldMan} */q){if(q.sc){/* the few tenths when the two of them touch are placed exactly: hands on chests, bodies beside each other, never inside each other */const P=q.sc,T=t-P.t0;if(T<P.d){const g=P.f(T),w=ease(T/P.b),x=P.a[0]+P.v[0]*T*(1-w),y=P.a[1]+P.v[1]*T*(1-w);let nu=lerp(x,g[0],w),nv=lerp(y,g[1],w);const mx=12.5*H,L=hyp(nu-q.u,nv-q.v);if(L>mx){nu=q.u+(nu-q.u)*mx/L;nv=q.v+(nv-q.v)*mx/L;}q.k=0;q.vu=(nu-q.u)/H;q.vv=(nv-q.v)/H;q.u=nu;q.v=nv;if(C&&P.look)face(q,at(q,C.u,C.v),14);return true;}q.vu*=.4;q.vv*=.4;q.sc=null;}},
    shakenOff(/** @type {FieldMan} */q){if(q.mv&&C&&q.missd!=null&&t-q.missd>(q.ran?.12:1.1))face(q,at(q,C.u,C.v),12);
@@ -37749,7 +37757,7 @@ const FVS=(()=>{
     TR holds a row of [u, v, heading, speed] for every man, thirty to the second */
  const frames=T=>T.length/4|0,fadeAt=(k,s,e,L)=>k<s?ease((k-s+L)/L):k>=e?ease((e+L-k)/L):1;
  /* half a second after the whistle is enough to finish what they were doing */
- function lastFrame(/** @type {LivePlay} */W,T){const D=W.score?W.Tgl:W.Td<90?W.Td:null;if(D==null||!(D<T))return T;const oob=W.shv&&W.shv.shd&&W.res&&W.res.oob,met=W.hit&&W.res&&W.res.end||W.gang&&W.gang.length||W.tk&&W.hit;return Math.min(T,Math.max(W.incEnd||0,D+(oob?.9:.5),W.score?met?W.Tc+1.02:Math.min(W.Tc+.25,D+.64):0,W.score&&!W.I.p.nul?D+2.7:0));}
+ function lastFrame(/** @type {LivePlay} */W,T){const D=W.score?W.Tgl:W.Td<90?W.Td:null;if(D==null||!(D<T))return T;const oob=W.shv&&W.shv.shd&&W.res&&W.res.oob,met=W.hit&&W.res&&W.res.end||W.gang&&W.gang.length||W.tk&&W.hit;return Math.min(T,Math.max(W.incEnd||0,D+(oob?.9:.5),W.score?met?W.Tc+1.02:Math.min(W.Tc+.25,D+.64):0,W.score&&!W.I.p.nul?D+2.7:0,cleanSack(W)&&!W.rec?D+2.5:0));}
  /* every man's path is run through a short, even smoothing: a body has weight, so a shove or a change of mind takes a couple of steps to show */
  const HEAVIER=Array.from({length:10},(_,k)=>Math.exp(-k*k/32)),SMOOTH=[.198,.175,.121,.065,.028,.012];
  /* by: SMOOTH near the ball, HEAVIER away from it, where a man carries his weight through every change of direction */
@@ -38578,7 +38586,7 @@ const FVP=(()=>{
  }
  /** @type {Record<string,(b:Figure,k:number,t:number)=>void>} */
  const MOOD_LEGS={/* a hop on each foot, a lunge onto the front knee, side to side on his toes, heel and toe */cele0(b,k,t){b.step(k,(i,s)=>[.04*s,s*.24,.06+.16*up0(Math.sin(t*9+i*Math.PI))]);},cele1(b,k){b.bend(k,.1,.84,.3);b.step(k,i=>i?[-.3,.26,.06]:[.34,-.24,.06]);},cele2(b,k,t){b.step(k,(i,s)=>{const w=Math.sin(t*8)*s;return [0,s*(.26+.03*w),.05+.14*up0(-w)];});},
-  cele4(b,k){b.step(k,(i,s)=>[i?-.1:.12,s*.27,.05]);},cele5(){},cele3(b,k,t){b.bend(k,.24,.86);b.step(k,(i,s)=>{const w=Math.sin(t*10.8)*s;return [.3*up0(w)-.08,s*(.17+.08*up0(w)),.05+.1*up0(w)];});},knees(b,k){b.bend(k,.86,.78);b.step(k,(i,s)=>[i?-.05:.1,s*.27,b.feet[i][2]]);},call(b,k){b.lean+=.3*k;},drape(b,k){b.lean+=.34*k;},hips(b,k){b.step(k,(i,s)=>[b.feet[i][0],s*.22,b.feet[i][2]]);},fold(b,k){MOOD_LEGS.hips(b,k,0);},
+  cele4(){},cele5(){},cele3(b,k,t){b.bend(k,.24,.86);b.step(k,(i,s)=>{const w=Math.sin(t*10.8)*s;return [.3*up0(w)-.08,s*(.17+.08*up0(w)),.05+.1*up0(w)];});},knees(b,k){b.bend(k,.86,.78);b.step(k,(i,s)=>[i?-.05:.1,s*.27,b.feet[i][2]]);},call(b,k){b.lean+=.3*k;},drape(b,k){b.lean+=.34*k;},hips(b,k){b.step(k,(i,s)=>[b.feet[i][0],s*.22,b.feet[i][2]]);},fold(b,k){MOOD_LEGS.hips(b,k,0);},
   sad(b,k){b.lean+=.2*k;},head(b,k){b.lean+=.2*k;},spike(b,k,t){b.lean+=.35*k*up0(Math.sin((t*.55)%1*6.28));}};
  /* then what he does with his feet, in this order: the later ones have the last word */
  /** @type {Layer[]} */
@@ -40070,7 +40078,7 @@ const FVP=(()=>{
  const CELEBRATE=[[7,.2,.07],[4.6,.1,.13],[6,.15,.11],[5.4,.26,.08],[2.2,0,.05],[2.6,0,.03]];
  function feeling(/** @type {Frame} */fr,/** @type {Posing} */me){const {sec,S,s}=fr,{a,v,o,m,has,off,fv}=me,M=evAt(a,sec,'mood'),D=S.scoreA===a&&evAt(a,sec,'td');
   if(D){/* up he goes, then his own thing */const T=sec-D.t0,k=glide(T/.22)*cl((4.5-v)/1.5,0,1),g=glide((T-(D.st===6?1.3:.62))/.28),st=Math.min(D.st===6?4:D.st??0,5),[pace,high,sway]=CELEBRATE[st];o.up=k*(1-(D.st===6?glide((T-.5)/.2):g));if(st===5)o.kn=k*g;if(g>0){o.mood='cele'+st;o.mk=k*g;o.mt=T;}rise(me,(T<.72?hump((T-.1)/.6)*.62:Math.abs(Math.sin((T-.72)*pace))*high)*s*k);o.roll+=Math.sin(T*pace)*sway*g*k;}
-  else if(M&&!o.fall){const ready=M.m==='ready',out=ready?.6:.3,k=glide((sec-M.t0)/.25)*(ready?1:cl((3-v)/1.5,0,1))*(M.t1<90?1-glide((sec-M.t1+out)/out):1);if(M.m==='up')o.up=k;else{o.mood=M.m;o.mk=k;o.mt=sec+hash(a.key)*6;if(ready)o.rs=S.dir>0?-1:1;}if(/pump|clap|up/.test(M.m)&&v<1.5)rise(me,Math.max(0,Math.sin(sec*8+a.ph0||0))*s*.2*k);}
+  else if(M&&!o.fall){const ready=M.m==='ready',out=ready?.6:.3,k=glide((sec-M.t0)/.25)*(ready?1:cl(((/cele4|flex/.test(M.m)?4.5:3)-v)/1.5,0,1))*(M.t1<90?1-glide((sec-M.t1+out)/out):1);if(M.m==='up')o.up=k;else{o.mood=M.m;o.mk=k;o.mt=sec+hash(a.key)*6;if(ready)o.rs=S.dir>0?-1:1;}if(/pump|clap|up/.test(M.m)&&v<1.5)rise(me,Math.max(0,Math.sin(sec*8+a.ph0||0))*s*.2*k);}
   if(m.kf>.05&&!has&&m.kl!=null&&!o.fall&&!(o.block>.4)){o.lk=m.kl;if(!off&&fv<-.6)atLeast(o,'pedal',cl(-fv/2,.4,1)*m.kf);}}
  /* --- eyes. Whoever plays the ball is watching it all the way in; whoever is not watching it is the one who does not make the play --- */
  function gaze(/** @type {Frame} */fr,/** @type {Posing} */me){const {S,thr,sec,P,fly,out,hold}=fr,{o,a,q}=me,W=S.play,{Ta,tg}=S;if(!(W.pass&&thr&&tg&&Ta!=null&&Ta<90&&!(o.fall>.3)&&sec>thr.s0-.25&&sec<Ta+(W.why&&a===tg?1.3:.5)))return null;
