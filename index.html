@@ -36006,9 +36006,9 @@ const FVS=(()=>{
   const {I,rr,M}=W,v=openField(W,pts,uE,{...o,q}),tdn=o.td,last=pts[pts.length-1];
   if(tdn){pts.push([uE+rr(3.2,5),cl(v,M.vLo+2,M.vHi-2),2]);const P=(W.st?mkPath:flow)(pts,pace(q,{t0:o.t0,v0:o.v0,v1:3}));return {P,Tc:P.T,score:1,Tgl:P.near(I.toGoal,v).t};}
   if(o.oob){pts.push([uE,v,1]);const P=mkPath(pts,pace(q,{t0:o.t0,v0:o.v0,v1:7.2}));return {P,Tc:P.T,oob:1};}
-  const tk=o.tk&&o.tk.pl,L=uE-last[0],D0=hyp(L,v-last[1])||1;let fwd=cl(rr(.5,1.1)+(rate(q.pl,'btk')-70)*.014-((tk?rate(tk,'tak')*.6+rate(tk,'hpw')*.4:72)-72)*.014,.35,1.9);const du=L/D0,dv=(v-last[1])/D0,go=f=>(W.st||W.I.kind==='sack'?mkPath:flow)([...pts,[uE-du*f,v-dv*f,1.2]],pace(q,{t0:o.t0,v0:o.v0,v1:uE<.8?5.4:null}));
+  const tk=o.tk&&o.tk.pl,L=uE-last[0],D0=hyp(L,v-last[1])||1;let fwd=cl(rr(.5,1.1)+(rate(q.pl,'btk')-70)*.014-((tk?rate(tk,'tak')*.6+rate(tk,'hpw')*.4:72)-72)*.014,.35,1.9)+(W.st||W.sack||W.I.fum?0:cl((D0-5)*.16,0,1.5));const du=L/D0,dv=(v-last[1])/D0,go=f=>(W.st||W.I.kind==='sack'?mkPath:flow)([...pts,[uE-du*f,v-dv*f,1.2]],pace(q,{t0:o.t0,v0:o.v0,v1:uE<.8?5.4:null}));
   /* he is met at the speed he is really running, so the faster he comes the further back the hit happens: the rest is carried through the tackle */
-  const lim=Math.min(D0*(uE<4?.45:.75),uE<.8?.8:2.9);let P=go(Math.min(fwd,lim));const g8=(I.p&&I.p.togo||10)-I.gain,near8=!W.st&&I.kind!=='sack'&&(g8===0||g8===1||I.toGoal-I.gain===1);if(!near8&&D0>1.2&&P.end().sp<8.4&&rr(0,1)<cl(.66+((tk?rate(tk,'hpw'):70)-rate(q.pl,'btk'))*.008,.4,.85)){/* the hit that stops him: he is met right at the spot, bracing for it */P=(W.st?mkPath:flow)([...pts,[uE-du*.5,v-dv*.5,1.2]],pace(q,{t0:o.t0,v0:o.v0,v1:Math.min(7,P.end().sp*.96)}));return {P,Tc:P.T,fwd:.5,end:[uE,v],dir:[du,dv],stop:1};}fwd=cl(P.end().sp*.31+(fwd-.8)*.6+(uE<.8?.1:.5),.35,lim+(uE<.8?0:.5));{const g9=(I.p&&I.p.togo||10)-I.gain;if(!W.st&&I.kind!=='sack'&&(g9===0||g9===1||I.toGoal-I.gain===1))fwd=Math.max(fwd,2.65);/* he sees the marker and leaves his feet for it */}fwd=Math.min(fwd,D0*.85);P=go(fwd);
+  const lim=Math.min(D0*(uE<4?.45:.75),uE<.8?.8:2.9);let P=go(Math.min(fwd,lim));const g8=(I.p&&I.p.togo||10)-I.gain,near8=!W.st&&I.kind!=='sack'&&(g8===0||g8===1||I.toGoal-I.gain===1);if(!near8&&D0>1.2&&P.end().sp<8.4&&rr(0,1)<cl(.66+((tk?rate(tk,'hpw'):70)-rate(q.pl,'btk'))*.008,.4,.85)){/* the hit that stops him: he is met close to the spot, bracing for it, and the faster he comes the longer it takes to stop him */const sp=P.end().sp,near=W.st?.5:Math.min(lim,cl(.5+(sp-4)*.34,.5,1.7));P=(W.st?mkPath:flow)([...pts,[uE-du*near,v-dv*near,1.2]],pace(q,{t0:o.t0,v0:o.v0,v1:Math.min(7,sp*.96)}));return {P,Tc:P.T,fwd:near,end:[uE,v],dir:[du,dv],stop:1};}fwd=cl(P.end().sp*.31+(fwd-.8)*.6+(uE<.8?.1:.5),.35,lim+(uE<.8?0:.5));{const g9=(I.p&&I.p.togo||10)-I.gain;if(!W.st&&I.kind!=='sack'&&(g9===0||g9===1||I.toGoal-I.gain===1))fwd=Math.max(fwd,2.65);/* he sees the marker and leaves his feet for it */}fwd=Math.min(fwd,D0*.85);P=go(fwd);
   return {P,Tc:P.T,fwd,end:[uE,v],dir:[du,dv]};}
  function kneel(/** @type {LivePlay} */W,/** @type {FieldMan} */qb){/* Step to the shoulder of the center and put the ball
     down at the recorded spot, not half a yard behind an arbitrary QB alignment. */
@@ -37330,7 +37330,9 @@ const FVS=(()=>{
    trip(k,c,{up,fd}){const f=lastFall(k);if(f){f.t1=W.rec?99:up.t1;/* he lands with his hands toward the foot he has hold of, never with his back to it */f.th=fd;}},
    wrap(k,c,{D0,up,th}){if(k.trp===2)k.ev=k.ev.filter(z=>!(z.k==='fall'&&z.dive&&z.t0>t-.3));k.ev.push({k:'fall',t0:Math.max(t+.26,D0-.56),d:.5,th,tk:1,sup:0,dive:0,...(W.rec?{t1:99}:up)});}};
   /** @type {(c:FieldMan,k:FieldMan,r:CarryResult,e:At&{du:number,dv:number})=>void} */
-  const takeDown=(c,k,r,e)=>{const {trip,hit,kind,on,to,ahead,front,room,over,side}=collides(c,k,r,e),low=to[1]>.6,lean=cl(to[1],-.42,-.24),fd=alongField(Math.atan2(ahead[1],ahead[0])),th=trip?fd:Math.atan2(low?-.42:-lean,-side);
+  const takeDown=(c,k,r,e)=>{const {trip,hit,kind,on,to,ahead,front,room,over,side}=collides(c,k,r,e),{run,V}=W.tkm;
+   /* wrapped up at a run he is falling while he still moves: how long it takes is how far he is carried. A man who was hardly moving is held up and wrestled down */if(kind==='wrap'&&run>3.5&&!W.rec&&!I.fum&&I.kind!=='sack'){W.down9=cl(.62+Math.max(0,room)*.85/Math.max(2,V),.8,1.25);W.Td=W.Tc+W.down9-.06;}
+   const low=to[1]>.6,lean=cl(to[1],-.42,-.24),fd=alongField(Math.atan2(ahead[1],ahead[0])),th=trip?fd:Math.atan2(low?-.42:-lean,-side);
    k.fz=low?1:-1;k.sq=Math.atan2(low?.42:lean,side);c.th0=c.th;W.gof=over?1:0;k.fd=over?fd:th;
    /* which way he goes down: with the blow, with the weight on his back, or over his own feet */
    const planned=over?fd:Math.atan2(cl(-to[1],-.42,.42),front>.1?-Math.sign(ahead[0]||1):-side),blow=W.b9=theBlow(c,k,to,hit?3.2:2.4),falls=fallsWhere(c,k,r,e,kind,blow,planned),sup=(!W.gof||I.kind==='sack')&&Math.abs(angd(c.th,falls))>PI/2,D0=Td2(),up={up:1,t1:D0+1.7+(k.n%3)*.15};if(W.cut9)k.cq=[k.u,k.v,k.vu,k.vv,k.v>c.v+.35?1:-1];
@@ -37743,7 +37745,7 @@ const FVS=(()=>{
   function flat(/** @type {FieldMan} */q){const e=low(q);return e&&t>e.t0+.45&&(!e.up||t<e.t1-.6)&&(q.on==null&&q!==W.tk||W.rec&&W.loose&&t>W.loose.t0+.3)&&(q!==W.car||W.rec&&W.rec.t!=null&&!W.rec.run)&&!q.pile&&!(W.rec&&q===W.rec.q);}
   function lies(/** @type {FieldMan} */q){const e=low(q);return e&&t>e.t0+.45&&(q!==W.car||W.rec&&W.rec.t!=null&&!W.rec.run);}
   function low(/** @type {FieldMan} */q){for(let i=q.ev.length-1;i>=0;i--){const e=q.ev[i];if(e.k==='fall'&&t>e.t0+.25&&t<(e.up?e.t1-.45:e.t1))return e;}return null;}
-  function Td2(){return W.Tc+1.04+.18*(W.fwd||0);}function tk2(){return W.tk;}function CP2(){return W.carP;}
+  function Td2(){return W.Tc+(W.down9??1.04+.18*(W.fwd||0));}function tk2(){return W.tk;}function CP2(){return W.carP;}
   yield;return yield* pack(W,TR,Math.min(t,END+.6));}
  /* how many men the pass flies through on its way: it counts against the play */
  function throughMen(/** @type {LivePlay} */W,/** @type {number[][]} */TR,/** @type {FieldMan} */qb){const b=W.pass&&W.ball.find((/** @type {Loose} */b)=>b.sp==='thr'&&!b.toss);if(!b)return;
