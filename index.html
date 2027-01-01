@@ -35404,8 +35404,10 @@ function fvWalk(S,k,pace,easy){
  * Then a cut, as on television, to both teams at the line, and a look around before the ball is snapped. Nobody is seen running to his place
  * @param {Walk} w @param {Loose} c the camera @param {Loose} b the ball @param {Loose} open */
 function fvAfter(w,c,b,open){const {S,D,R,prev,feel}=w,aft=2.5+R()*.5,T=aft+2.9+R()*.9,V=FV.vis,old=prev||S,men=/** @type {Walker[]} */([]);
-  D.forEach((/** @type {Loose} */v,/** @type {number} */pid)=>{const mine=v.tm===S.ot,hx=S.P0+(mine?-1:1)*(S.dir||1)*(mine?6.5:5),a=R()*6.28,tx=hx+Math.cos(a)*2.6,ty=S.by+Math.sin(a)*3.4,d=Math.hypot(tx-v.x,ty-v.y)||1,dn=(v.fall||0)>.3,mood=feel[v.tm]||0,
-      dl=dn?.55+R()*.6:.1+R()*.9,top=clamp(d/9,1.3,3.4)*(mood<0?.8:1)*(.9+R()*.25),go=Math.min(d,top*(aft+1-dl));
+  D.forEach((/** @type {Loose} */v,/** @type {number} */pid)=>{const mine=v.tm===S.ot,hx=S.P0+(mine?-1:1)*(S.dir||1)*(mine?6.5:5),a=R()*6.28;let tx=hx+Math.cos(a)*2.6,ty=S.by+Math.sin(a)*3.4;const dn=(v.fall||0)>.3,mood=feel[v.tm]||0,far=b&&!dn?Math.hypot(b.x-v.x,b.y-v.y):0;
+    /* still on his way to the tackle: he gets there, and stands round it */
+    if(b&&far>6&&far<22){const w=Math.atan2(v.y-b.y,v.x-b.x)+(R()-.5)*1.9,r=3.3+R()*2.4;tx=b.x+Math.cos(w)*r;ty=b.y+Math.sin(w)*r;}
+    const d=Math.hypot(tx-v.x,ty-v.y)||1,dl=dn?.55+R()*.6:far>6?0:.1+R()*.9,top=clamp(d/(far>6?3.2:9),1.3,far>6?4.4:3.4)*(mood<0?.8:1)*(.9+R()*.25),go=Math.min(d,top*(aft+1-dl));
     men.push(/** @type {Walker} */({pid,tm:v.tm,x:v.x,y:v.y,th:v.th||0,gx:v.x+(tx-v.x)/d*go,gy:v.y+(ty-v.y)/d*go,gh:Math.atan2(ty-v.y,tx-v.x),fl:mood,cl9:!dn&&(feel.fd===v.tm||mood>0)&&R()<.55?.25+R()*.7:null,dl,top,dn,near:99,L:v.L,fall:v.fall||0,sup:v.sup,kn:v.kn||0,m0:undefined,mt:0,look:null,ph:v.ph||0}));});
   fvHandUp(men);FV.see=null;const secs=fvWalkPlan(men,V,aft+1);
   const set=/** @type {Walker[]} */(S.act.map((/** @type {Actor} */a)=>{const pl=fvActPl(S,a),at=a.k[0],[x,y,h]=a.tr||[at.x,at.y,0];return {a,pid:pl?.id,tm:a.tm,pl,x,y,th:h,gx:x,gy:y,gh:h,dl:0,top:0,near:99,fall:0,kn:0,fl:0,cl9:null,ph:R()*6,tr:new Float32Array([x,y,h,x,y,h]),n:2};}));
@@ -35666,6 +35668,8 @@ function fvBall(S,t,te){
 const FVS=(()=>{
  /* hands on each other and still fighting; on his feet and not in the middle of a move */
  const locked=(/** @type {FieldMan} */q)=>q.pr?.st===1,upright=(/** @type {FieldMan} */q)=>q.downT==null&&!q.mv;
+ /* how far apart the linemen stand: foot to foot when there is a yard to get */
+ const splits=(/** @type {LivePlay} */W)=>W.ols??=W.st||!/^(run|pass|sack)$/.test(W.I.kind)?1.7:W.I.toGoal<=2||(W.I.p.togo??10)<=1&&W.I.kind==='run'?1.34:1.58;
  const H=1/60,OLS=1.7,G0=10.7,hyp=(a,b)=>Math.sqrt(a*a+b*b),cl=clamp,PI=Math.PI,lerp=(a,b,f)=>a+(b-a)*f;
  const ease=x=>{x=cl(x,0,1);return x*x*(3-2*x);},angd=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d;};
  const rate=(p,k)=>p&&p.id>=0?av(p,k):62;
@@ -35917,15 +35921,15 @@ const FVS=(()=>{
   gl:()=>[['E1',1.1,-4.7,'DL'],['T1',1.1,-1.9,'DL'],['T2',1.1,0,'DL'],['T3',1.1,1.9,'DL'],['E2',1.1,4.7,'DL'],['M',2.9,.4,'LB'],['W',1.15,-6.9,'LB'],['S',1.15,7.1,'LB']]};
  function lineupBoth(/** @type {LivePlay} */W){const {g,I}=W,home=I.o===0?g.a:g.h,away=I.o===0?g.h:g.a,E=lineup(away);W.gun=PB_OF[W.f].gun&&I.kind!=='spike';lineupOffense(W,lineup(home));W.fr=frontFor(W,E.ros);lineupDefense(W,E);spreadOut(W);}
  function lineupOffense(/** @type {LivePlay} */W,/** @type {Loose} */L){const {I,M,sg}=W,A=AL[W.f],P=PB_OF[W.f].p,kneel=I.kind==='kneel';
-  for(let j=0;j<5;j++)man(W,0,'L'+j,j===2?-.8:-1,(j-2)*OLS*sg,L.take('OL',j));
+  for(let j=0;j<5;j++)man(W,0,'L'+j,j===2?-.8:-1,(j-2)*splits(W)*sg,L.take('OL',j));
   /* Victory formation: don't borrow the five-yard shotgun depth of a random passing call for a kneel recorded one yard behind the line. */
   man(W,0,'QB',Math.max(M.uMin+1,kneel?Math.min(-1.78,kneelGain(I)-.30):I.kind==='spike'?-1.95:A[5]),0,L.take('QB',0));
   /* backs and tight ends first, so the men in two jobs are the right ones */const heavy=P==='22'||P==='23',second=heavy||P==='13'?'TE':'WR',third=P==='21'||heavy?'RB':P==='12'||P==='13'?'TE':'WR',rb=L.take('RB',0),te=L.take('TE',0),wr=L.take('WR',0),pick=(/** @type {string} */pos,/** @type {number} */n)=>pos==='WR'?L.take('WR',n):L.more(pos),pls=[wr,pick(second,1),pick(third,2),te,rb];if(P==='23')pls[0]=L.more('TE');
-  ELI.forEach((s,j)=>{let [u,v]=A[j];if(u>-2.6&&Math.abs(v)<10&&Math.abs(v)>3)v+=Math.sign(v)*(OLS-2.3)*2.4;if(kneel&&s==='B')u=-6;man(W,0,s,Math.max(M.uMin+.6,u),cl(v*sg,M.vLo+1.2,M.vHi-1.2),pls[j]);});}
+  ELI.forEach((s,j)=>{let [u,v]=A[j];if(u>-2.6&&Math.abs(v)<10&&Math.abs(v)>3)v+=Math.sign(v)*(splits(W)-2.3)*2.4;if(kneel&&s==='B')u=-6;man(W,0,s,Math.max(M.uMin+.6,u),cl(v*sg,M.vLo+1.2,M.vHi-1.2),pls[j]);});}
  /* The film may need two linebackers even when the archived call says dime. For a completed inbounds pass use an eleven-man nickel personnel shell if two on-roster LBs have distinct recorded duties. Never cast a linebacker as a safety or evict the credited cover man. */
  function frontFor(/** @type {LivePlay} */W,/** @type {Player[]} */ros){const {I,K}=W,m=I.m;if(K.fr!=='dim'||I.kind!=='pass'||!I.has('c')||I.td||I.oob||I.fum||I.int||m.scr||/** @type {Loose} */(I.p).nul)return K.fr;const t=I.dk('tk',W.df)??I.dk('tk'),c=m.cv,man=(/** @type {number|null} */id)=>ros.find(p=>p.id===id);
   if(t==null||c==null||t===c||man(t)?.pos!=='LB'||man(c)?.pos!=='LB')return K.fr;const jobs=[...new Set([t,c,m.pr,m.bh,m.fl?.side===W.df?m.fl.pid:null])].map(man),of=(/** @type {string} */pos)=>jobs.filter(p=>p&&p.pos===pos).length;return of('LB')===2&&of('S')<3?'nik':K.fr;}
- function lineupDefense(/** @type {LivePlay} */W,/** @type {Loose} */E){const {I,D,K,sg,R,fr}=W,cv=K.cv,uD=(/** @type {number} */x)=>Math.min(x,I.toGoal+7.5),B=(/** @type {string} */s,/** @type {number} */u,/** @type {number} */v,/** @type {string} */pos,/** @type {number} */n)=>{const pl=E.take(pos,n),off=u<3.5?0:R0(pl.id+I.p.yl*3)/PI-1;/* no two of them stand at the same depth */return man(W,1,s,uD(u+off*(u>8?1.3:.75)),v*(u<2&&Math.abs(v)<8?OLS/1.9:1)*sg,pl);};
+ function lineupDefense(/** @type {LivePlay} */W,/** @type {Loose} */E){const {I,D,K,sg,R,fr}=W,cv=K.cv,uD=(/** @type {number} */x)=>Math.min(x,I.toGoal+7.5),B=(/** @type {string} */s,/** @type {number} */u,/** @type {number} */v,/** @type {string} */pos,/** @type {number} */n)=>{const pl=E.take(pos,n),off=u<3.5?0:R0(pl.id+I.p.yl*3)/PI-1;/* no two of them stand at the same depth */return man(W,1,s,uD(u+off*(u>8?1.3:.75)),v*(u<2&&Math.abs(v)<8?splits(W)/1.9:1)*sg,pl);};
   const wide=D.st==='wide'?1.1:0,pin=D.st==='pinch'?-.7:0,n=/** @type {Record<string,number>} */({DL:0,LB:0});for(const [s,u,v,pos] of (FRONTS[fr]||FRONTS.gl)({wide,pin,e:wide+pin,lb:I.toGoal<8?3.4:4.7}))B(s,u,v,pos,n[pos]++);
   /* the corners and the nickel over their receivers: how deep, and how far inside of him */
   const [X,Z,H,Y,back]=['X','Z','H','Y','B'].map(s=>/** @type {FieldMan} */(W.by2['o'+s])),press=K.D.prs===1&&!/^(c4|c3|c6)$/.test(cv)||cv==='c2',off=press?1.9+R()*.3:/^(c2m|c1|c0)$/.test(cv)?4.6:6.2;
@@ -35937,9 +35941,9 @@ const FVS=(()=>{
   if(fr==='dim')over('D',Y,5,-.6,'S',2);
   /* the safeties: two deep, or two shown and one comes down at the snap; nobody deep; or one */
   const deep=cv==='c4'||cv==='mt'?10.2:12.4,[F,S]=!/^(c0|c1|c3)$/.test(cv)||D.dis==='rotate'?[[deep,-7],[cv==='c6'?10:deep,7]]:cv==='c0'?[[6.4,-4.6],[6,6.4]]:[[12.6,-.6],[6.8,6.6]];B('F',F[0],F[1],'S',0);B('R',S[0],S[1],'S',1);
-  const mug=D.dis==='mug'&&W.by2.dM;if(mug){mug.u=mug.u0=1.5;mug.v=mug.v0=(D.st==='slant'?-1:1)*OLS*.5*sg+0;}}
+  const mug=D.dis==='mug'&&W.by2.dM;if(mug){mug.u=mug.u0=1.5;mug.v=mug.v0=(D.st==='slant'?-1:1)*splits(W)*.5*sg+0;}}
  /* nobody starts on top of anybody. The line and the passer stay where they are, the rest make room */
- function spreadOut(/** @type {LivePlay} */W){const {M}=W,near=1.55,fixed=(/** @type {FieldMan} */q)=>/^L|QB/.test(q.slot)||/^[ET]/.test(q.slot)&&!!q.tm;
+ function spreadOut(/** @type {LivePlay} */W){const {M}=W,near=Math.min(1.55,splits(W)),fixed=(/** @type {FieldMan} */q)=>/^L|QB/.test(q.slot)||/^[ET]/.test(q.slot)&&!!q.tm;
   for(let it=0,moved=true;it<40&&moved;it++){moved=false;for(const a of W.men)for(const b of W.men){if(a.n>=b.n||a.tm!==b.tm)continue;const dy=b.v-a.v,d=hyp(b.u-a.u,dy),A=!fixed(a),B=!fixed(b);if(d>=near||!A&&!B)continue;const k=(near-d)/2*(dy>=0?1:-1)*(A&&B?1:2);if(A)a.v-=k;if(B)b.v+=k;moved=true;}}
   for(const q of W.men){q.v=cl(q.v,M.vLo+.4,M.vHi-.4);q.u0=q.u;q.v0=q.v;}}
  /* put a named man on the body that has his job */
@@ -36052,7 +36056,7 @@ const FVS=(()=>{
  function handoff(/** @type {LivePlay} */W,c,/** @type {FieldMan} */qb,r){const {gun}=W,draw=W.O.path==='draw',{mesh,P,steps}=(gun&&Math.abs(c.v-qb.v)>1?gunHandoff:underHandoff)(W,c,qb,r),q=qb.path=mkPath(steps,{top:4.4,acc:7.5,t0:W.Tsnap+.04,v1:0}),ready=gun?W.Tsnap+(draw?.95:.5):q.T-.02,res=carry(W,c,P,r.uE,{...r.ot,side:W.side,t0:gun?.24:.1,v0:.5}),at=res.P.near(mesh[0],mesh[1]).t,wait=Math.max(0,ready-at)+(draw&&gun?.1:0),T=W.Tm=at+wait;
   laterBy(res,wait);c.path=res.P;W.mesh={q:qb,r:c,t:T};if(draw)W.draw=1;W.seg('h',qb,W.Tsnap,T);W.seg('h',c,T,res.Tc,W.yd(c));/* after the exchange he carries out his fake */const e=q.at(q.T),s=-(W.side||1);qb.after=mkPath([[e[0],e[1]],[e[0]-.35,e[1]+s*1.3,1],[e[0]-.1,e[1]+s*3]],{top:3.3,acc:6,t0:T+.12,v1:0});return res;}
  function runPlay(/** @type {LivePlay} */W){const {I,O,R,M,sg}=W,qb=of(W,'QB'),ru=I.m.ru??I.dk('car')??I.dk('rY')??I.dk('fum'),pl=fvPl(ru),keeps=pl&&(pl.pos==='QB'||ru===qb.pl.id),c=keeps?qb:ru!=null&&cast(W,ru,[of(W,'B')])||of(W,'B');W.run=1;
-  const uE=I.gain,tag=O.tag,sweeps=/oz|tos|swp|str/.test(tag),hole=(O.hole||0)*OLS*sg,side=W.side=Math.sign(hole||sg),stays=uE>-1||!I.fum,out=I.oob&&uE<16&&stays,wide=out||sweeps,o9=sweeps&&Math.abs(hole)||10.5;
+  const uE=I.gain,tag=O.tag,sweeps=/oz|tos|swp|str/.test(tag),hole=(O.hole||0)*splits(W)*sg,side=W.side=Math.sign(hole||sg),stays=uE>-1||!I.fum,out=I.oob&&uE<16&&stays,wide=out||sweeps,o9=sweeps&&Math.abs(hole)||10.5;
   /* the shorter the gain, the wider he is strung out behind the line before he turns it up: he comes to the sideline going forward, not along a yard line */const edge=s=>Math.max(8,(s>0?M.vHi:-M.vLo)-cl(3+uE*.7,3.6,11));if(out)W.hv=side*o9;
   const tkId=I.fum?I.fum.by:I.m.tfl??I.dk('tk',W.df)??I.dk('tk'),tk=tkId!=null?fvPl(tkId):null;W.tkId=I.td||I.oob&&!I.dk('tk')?null:tkId;const r={uE,tag,side,wide,out,o9,edge,hv:out?side*edge(side):hole,ot:{td:I.td,oob:I.oob&&stays,tk:tk?{pl:tk}:null,side:wide?side:R()<.5?1:-1}};
   let res;if(keeps){res=QB_RUNS[qbRunKind(W,r)](W,qb,r);qb.path=res.P;W.seg('h',qb,W.Tsnap,res.Tc,W.yd(qb));}else res=(tag==='tos'?tossRun:handoff)(W,c,qb,r);close(W,c,res);}
@@ -36062,7 +36066,7 @@ const FVS=(()=>{
   if(res.score){W.Tgl=res.Tgl;W.seg('h',c,res.Tc,res.Tc+4,W.yd(c));W.Td=res.Tgl;W.end=Math.max(res.Tc,res.Tgl+1.3)+1.5;W.score=1;c.ev.push({k:'td',t0:res.Tc+.1,t1:99});return;}
   if(res.oob){W.Td=res.Tc;c.after=mkPath([[res.P.end().u,res.P.end().v],[res.P.end().u+1.5,res.P.end().v+Math.sign(res.P.end().v)*.8],[res.P.end().u+2.3,res.P.end().v+Math.sign(res.P.end().v)*.95]],{top:5.4,acc:6,brk:7,v0:5.1,t0:res.Tc,v1:0});W.seg('h',c,res.Tc,res.Tc+3.4,{down:1,oob:1});W.end=res.Tc+.75;if(W.pass&&tapsToes(W)){/* his feet were in, and the rest of him goes over the line */const s=Math.sign(res.P.end().v);c.ev.push({k:'fall',t0:res.Tc+.04,d:.42,t1:99,carry:1,th:s*.95});W.end=res.Tc+2.1;}return;}
   W.fwd=res.fwd;W.Td=res.Tc+.95+.16*res.fwd;if(I.fum)return fumble(W,c,res);
-  W.seg('h',c,res.Tc,W.Td,W.yd(c));W.seg('h',c,W.Td,W.Td+4.2,{down:1});W.end=W.Td+(hero(W)?3.2:1.1);}
+  W.seg('h',c,res.Tc,W.Td,W.yd(c));W.seg('h',c,W.Td,W.Td+4.2,{down:1});W.end=W.Td+(hero(W)?3.2:1.7);}
 
  /* ---- the ball on the ground: it comes out at the hit, bounces, and somebody falls on it or picks it up and goes ---- */
  function fumble(/** @type {LivePlay} */W,/** @type {FieldMan} */c,/** @type {CarryResult} */res){const {I,rr,M}=W,F=I.fum,e=res.P.end(),a=[e.u,e.v];let t=res.Tc+.03;W.seg('h',c,res.Tc,t,W.yd(c));
@@ -36229,7 +36233,8 @@ const FVS=(()=>{
    /* up under him, round him with his back turned, away and then up through the gap, or simply away */const how=odds('k')<.55?'up':agile>=76&&odds('p')<.45?'spin':agile>=80&&room>=1.4?'weave':'slide',T=go([[0,0],...POCKET[how]].map(p=>[e[0]+p[0]*L,e[1]-s*p[1]*L]),from,Math.min(room,how==='weave'?1.5:1.18));
    W.dg={t,s,up:how==='up',at:[e[0],e[1]],e:T,fall:odds('f')<.05,stm:odds('f')>.62};qb.ev.push(how==='spin'?{k:'spn9',t0:t-.34,t1:t+.34,s:-s}:{k:'duck9',t0:from+.06,t1:T-.04,s:-s,a:how==='up'?.46:.34});W.pk9=1;}
   else if(feel<68&&t1-t0>.55&&odds('b')<.6)step(2,Math.max(W.M.uMin+1.1,e[0]-1.35),1,t1-.62,.84);
-  else if(feel>=74&&t1-t0>.5&&odds('c')<.5+.4*good)step(3,e[0]+lerp(.7,1.25,good),.5,t1-.5,.74);}
+  else if(feel>=74&&t1-t0>.5&&odds('c')<.5+.4*good)step(3,e[0]+lerp(.7,1.25,good),.5,t1-.5,.74);
+  /* and every throw from a set-up pocket has a hitch in it: he gathers himself up into the room in front of him */else if(t1-t0>.16){const T=cl(t1-t0+.3,.5,.9);step(3,e[0]+cl(T*1.5,.6,1.25),.3,t1+.3-T,T);}}
  /* and his arm and his eyes: a pump fake, or he points a receiver where to go */
  function signals(/** @type {LivePlay} */W,/** @type {FieldMan} */qb,/** @type {number} */t0,/** @type {number} */t1,/** @type {(k:string)=>number} */odds){const {aware,good}=pocketFeel(qb),fake=W.I.m.bf?.mv==='pump',free=W.dg?W.dg.e-.08:t0;
   if(t1-free>.62&&(aware>=66||fake)&&odds('u')<(fake?9:0)+.1+.55*cl((aware-66)/30,0,1)){const t=lerp(free,t1-.6,odds('w')*.6);qb.ev.push({k:'pump9',t0:t,t1:t+.58});}
@@ -36420,7 +36425,7 @@ const FVS=(()=>{
   for(const q of r.fa)q.job='help';spareHelps(W,r.fa.filter(isL));winner(W,rush);for(const q of W.men)if(!q.tm&&q.job==='stalk')stalk(W,q);}
 
  /* --- run blocking --- */
- function blockRun(/** @type {LivePlay} */W,/** @type {unknown} */rush){const {O,sg,tk}=W,o=s=>of(W,s),def=W.men.filter(/** @type {FieldMan} */q=>q.tm),across=(/** @type {FieldMan} */a,/** @type {FieldMan} */b)=>a.v0-b.v0,hv=W.hv??(O.hole||0)*OLS*sg,wide=/oz|tos|swp|str/.test(O.tag),s=W.side||sg,line=[0,1,2,3,4].map(j=>o('L'+j)),pull=whoPulls(O,line,s),lead=[];
+ function blockRun(/** @type {LivePlay} */W,/** @type {unknown} */rush){const {O,sg,tk}=W,o=s=>of(W,s),def=W.men.filter(/** @type {FieldMan} */q=>q.tm),across=(/** @type {FieldMan} */a,/** @type {FieldMan} */b)=>a.v0-b.v0,hv=W.hv??(O.hole||0)*splits(W)*sg,wide=/oz|tos|swp|str/.test(O.tag),s=W.side||sg,line=[0,1,2,3,4].map(j=>o('L'+j)),pull=whoPulls(O,line,s),lead=[];
   if(O.lead==='H'||HEAVY[W.f])lead.push(o('H'));if(O.lead==='Y'||O.x==='arc')lead.push(o('Y'));const moves=[...pull,...lead];
   const att=['Y','H','X','Z'].map(o).filter(q=>Math.abs(q.v0)<8.2&&q.u0>-2.6),front=[...line,...att].filter(q=>!moves.includes(q)).sort(across),box=def.filter(/** @type {FieldMan} */q=>q.u0<8.5&&Math.abs(q.v0)<9.4&&!/^C/.test(q.slot)).sort(across),lat=(/** @type {FieldMan} */q)=>q.v0+(wide?s*1.3:0);
   const unread=(/** @type {FieldMan} */q)=>q.u0>=1.8?q===tk?2.5:6:O.path==='read'&&Math.sign(q.v0)!==s&&Math.abs(q.v0)>4?.2:13,r=match(front,box,(a,b)=>Math.abs(lat(a)-b.v0)**1.4+Math.max(0,b.u0-1.6)*.55,()=>2.4,unread);r.P.forEach(([b,q])=>pair(W,b,q,'run'));
@@ -37034,8 +37039,8 @@ const FVS=(()=>{
   const steps=Object.values(STEPS);
   /* he has been wrapped up: a man lets go of whoever he has and runs to the ball, the defence harder than the offence, and slows to a walk as he gets there */
   function rallies(/** @type {FieldMan} */q){if(!W.hit||!W.res?.end||W.rec||W.st||!C||q===C||q===W.tk||q.downT!=null||q.mv||!(t>W.Tc+.1+(q.pr?q.pr.r*.55:(q.n%4)*.06)))return false;if(q.pr)shed(q.pr);
-   const d=gapTo(q,C),own=q.tm===C.tm,R=(own?3.1:2.5)+(q.n*3%5)*.7,w=U(q.u-C.u||.1,q.v-C.v),down=cl((t-Td+.1)/.7,0,1);if(d<=R+.15){ease0(q);face(q,at(q,C.u,C.v),6);return true;}
-   go(q,C.u+w[0]*R,C.v+w[1]*R,Math.min(lerp(own?q.big===1?3.4:4.2:q.top*.8,own?1.5:1.9,down),1+(d-R)*1.5),.8);q.soft=1;face(q,at(q,C.u,C.v),7);return true;}
+   const d=gapTo(q,C),own=q.tm===C.tm,R=(own?3.1:2.5)+(q.n*3%5)*.7,/* each comes in at his own angle, so they end up round him and not in a bunch */near=Math.atan2(q.v-C.v,q.u-C.u||.1)+((q.n*.618)%1-.5)*1.5,w=[Math.cos(near),Math.sin(near)],down=cl((t-Td+.1)/.7,0,1);if(d<=R+.15){ease0(q);face(q,at(q,C.u,C.v),6);return true;}
+   go(q,C.u+w[0]*R,C.v+w[1]*R,Math.min(lerp(own?q.big===1?3.4:4.2:q.top*.8,own?2.7:3.6,down),1+(d-R)*1.1),.8);q.soft=1;face(q,at(q,C.u,C.v),7);return true;}
   const think=(/** @type {FieldMan} */q)=>{q.du=q.dv=0;q.hard=q.soft=0;q.fa=null;ballNow=car();comeDown(q);for(const step of steps)if(step(q))return;ease0(q);};
   const DS=(/** @type {FieldMan} */q)=>q.tm?-1:1;
   /* The second man on a double team: two shoulders side by side on his own side of the ball, the rusher square in front of the gap between them.
@@ -37466,9 +37471,9 @@ const FVS=(()=>{
   /* a cup, not a wall: the tackles give ground, the middle holds, and the pocket keeps its width */
   /** @type {(p:Block,T:number)=>{gu:number,gv:number,wn:number[]}|null} */
   const cupBlock=(p,T)=>{const {b,d}=p,Q=qb&&qb.path&&t<Tr?[qb.u,qb.v]:W.spot,x=p.a[0]-Q[0],y=p.a[1]-Q[1],w=U(x,y),wins=d===W.win,two=p.hk||0,line=isOL(b),push=cl((hyp(x,y)-(wins&&!W.sack?2.7:3.1+.25*(p.r-.5))-two*.9)*.9,-.6,1)*(1.35-p.e*.5)*(1-.5*two);
-   let gu=-w[0]*push*(push>0&&line?lerp(.62,3.8,cl(Math.abs(b.v0)/(OLS*2),0,1)**2):1);const lane=line&&isOL(p.hq)?lerp(laneOut(b),(laneOut(b)+p.hq.v0+Math.sign(p.hq.v0)*(Math.abs(p.hq.v0)>3?.9:.3))/2,two):laneOut(b);/* two on one works in the middle of their two places, not in one man's */let gv=line?cl((lane-p.a[1])*1.4,-1.1,1.1):-w[1]*push;
+   let gu=-w[0]*push*(push>0&&line?lerp(.62,3.8,cl(Math.abs(b.v0)/(splits(W)*2),0,1)**2):1);const lane=line&&isOL(p.hq)?lerp(laneOut(b),(laneOut(b)+p.hq.v0+Math.sign(p.hq.v0)*(Math.abs(p.hq.v0)>3?.9:.3))/2,two):laneOut(b);/* two on one works in the middle of their two places, not in one man's */let gv=line?cl((lane-p.a[1])*1.4,-1.1,1.1):-w[1]*push;
    /* five men shoulder to shoulder: nobody stands inside anybody, and nobody leaves a door open */let px=0;for(const z of blocksBy(p))if(z.k==='pass'){const X=p.a[0]-z.a[0],Y=p.a[1]-z.a[1],room=1.95+.7*(two+(z.hk||0))-Math.abs(Y);if(Math.abs(X)<2.8&&room>0)px+=yields(Y,p,z)*room*(1-Math.abs(X)/3.6);}gv+=cl(px*2.6,-2.4,2.4);
-   if(Math.abs(d.v0)>4&&p.a[0]>Q[0]-1)gv+=Math.sign(d.v0)*.55*cl(1-T/1.6,0,1);/* ride him past */
+   if(/^L[04]$/.test(b.slot)&&!two&&T>.3&&t<Tr+.1){/* the edge man runs the arc and his tackle runs it with him: up the field, wide of the quarterback and past him */const sd=Math.sign(p.a[1]-Q[1])||Math.sign(d.v0),arc=cl((p.a[0]-Q[0]+.6+p.r)/1.5,0,1);gu-=(1.3+p.r*1.1)*arc;gv+=sd*cl((3.5-Math.abs(y))*1.5,0,1.8);}
    /* a long block is a fight: he is walked back a step, digs in and takes it back, each pair at its own pace, and the two of them turn as they go */const old=cl((T-.5)/.7,0,1);p.sw=(p.sw??p.r*6.3)+(2.7-old*(.75+.5*p.r))*H;gu+=(.62+old*(.75-.2*two))*Math.sin(p.sw);gv+=.6*Math.sin(T*2.1+p.ph*2);
    if(W.dg&&!W.dg.r&&!W.hurryMan&&I.kind!=='sack'&&t>W.dg.t-1){W.dg.r=1;repick9(W);}
    if(wins&&I.kind!=='run'&&t>freeAt(d)){shed(p,1);return null;}if(t>Math.min(Tr+.35+p.r*.75,(W.Tgo||99)+.2+p.r*.4)||W.slow&&t>1.15+b.n*.05&&/L[1-3]/.test(b.slot)){shed(p);b.job='lead';return null;}
@@ -37488,9 +37493,9 @@ const FVS=(()=>{
   /** @type {(p:Block)=>number[]} */
   const ownGround=p=>{let px=0,pu=0;const ds=DS(p.b),wide=OUTSIDE.test(O_(W))&&p.k!=='stalk',hole=(/** @type {Block} */z)=>(z.a[1]-laneV(z.a[0]))*(z.s||1),mine=hole(p);
    for(const z of blocksBy(p)){const x=p.a[0]-z.a[0],y=p.a[1]-z.a[1],X=Math.abs(x),ay=Math.abs(y);
-    if(z.st9||p.k==='stalk'||z.k==='stalk'||W.st||W.pass||W.back){const Y=(wide?2.1:1.8)-ay;if(X<1.9&&Y>0)px+=yields(y,p,z)*Y*(1-X/2.6);continue;}
+    if(z.st9||p.k==='stalk'||z.k==='stalk'||W.st||W.pass||W.back){const Y=(wide?2.1:1.8)*splits(W)/1.7-ay;if(X<1.9&&Y>0)px+=yields(y,p,z)*Y*(1-X/2.6);continue;}
     /* runs. Two blocks on the same side of the hole: the inside one stands where the play wants it and the outside one makes the room, all the way down the line */
-    const Y=(wide?2.5:2.3)-ay,same=p.s&&p.s===z.s,his=hole(z),out=same&&(mine>his||mine===his&&p.b.n>z.b.n);if(X<2.6&&Y>0)px+=(same?(out?1:-1)*p.s*(out?1.55:.25):yields(y,p,z))*Y*(1-Math.max(0,X-1.5)/1.5);
+    const Y=(wide?2.5:2.3)*splits(W)/1.7-ay,same=p.s&&p.s===z.s,his=hole(z),out=same&&(mine>his||mine===his&&p.b.n>z.b.n);if(X<2.6&&Y>0)px+=(same?(out?1:-1)*p.s*(out?1.55:.25):yields(y,p,z))*Y*(1-Math.max(0,X-1.5)/1.5);
     /* a linebacker's block that would end up in the back of the line's block is taken a step further up the field */if(!p.d.big&&z.d.big&&x*ds>-.3&&x*ds<2.7&&ay<2)pu+=(2.7-x*ds)*(1-ay/2.6)*1.3;}
    return [ds*Math.min(pu,2.4),cl(px*2.6,-3.4,3.4)];};
   /* the block turns toward wn, and a second man works his way onto it. Returns how far each man stands from the middle */
@@ -37505,7 +37510,11 @@ const FVS=(()=>{
     q.du=(x-q.u)*9+p.vu;q.dv=(y-q.v)*9+p.vv;const l=hyp(q.du,q.dv);if(l>6.5){q.du*=6.5/l;q.dv*=6.5/l;}q.hard=2;q.fa=s<0?(two>.3?at(b,d.u,d.v):a):a+PI;q.fr=9;}
    /* with a second man on, the first stands off to one side: the block is measured from the rusher, or the three of them walk sideways into the next block */p.a[0]+=(lerp((b.u+d.u)/2,d.u-p.n[0]*h,two)-p.a[0])*.12;p.a[1]+=(lerp((b.v+d.v)/2,d.v-p.n[1]*h,two)-p.a[1])*.12;};
   /** @type {(C:FieldMan|null)=>void} */
-  const blockTicks=C=>{for(const p of W.pairs){if(p.st>1||p.st===0&&!meets(p))continue;const {b}=p,pass=p.k==='pass'&&W.pass,T=t-p.t;if(pancakes(p,T))continue;if(blockOver(p)){shed(p);b.job='lead';continue;}
+  /** a yard to get, and no room: the blocks nearest the ball go down with the runner, the blocker over his man, and it ends in a heap @type {(p:Block,C:FieldMan|null)=>boolean} */
+  const heaps=(p,C)=>{if(!C||!W.hit||W.pass||W.st||W.rec||!W.res?.end||W.stood||I.gain>2||p.hk||p.k==='stalk'||t>W.Tc+.45)return false;const {b,d}=p,l=U(d.u-b.u,d.v-b.v),tight=splits(W)<1.4;
+   if(p.hp==null)p.hp=W.rr(0,1)<(tight?.8:.3)?W.Tc+.06+p.r*.3:99;if(t<p.hp||d===W.tk||!upright(b)||!upright(d)||gapTo(d,C)>4.6||gapTo(d,C)<1.5||men.some(z=>z!==b&&z!==d&&!(z.big===1&&upright(z))&&hyp(z.u-d.u-l[0]*.9,z.v-d.v-l[1]*.9)<1.1))return false;
+   shed(p);const th=Math.atan2(l[1]*.4,l[0]),up=W.Tc+2+p.r*1.1;d.mv=[l[0]*1.5,l[1]*1.5];b.mv=[l[0]*1.1,l[1]*1.1];d.ev.push({k:'fall',t0:t,d:.46,t1:up+.35,up:1,sup:1,th:th+PI});b.ev.push({k:'fall',t0:t+.1,d:.5,t1:up,up:1,th});return true;};
+  const blockTicks=(/** @type {FieldMan|null} */C)=>{for(const p of W.pairs){if(p.st>1||p.st===0&&!meets(p))continue;const {b}=p,pass=p.k==='pass'&&W.pass,T=t-p.t;if(pancakes(p,T)||heaps(p,C))continue;if(blockOver(p)){shed(p);b.job='lead';continue;}
     const w=pass?cupBlock(p,T):laneBlock(p,T,C);if(!w)continue;let {gu,gv,wn}=w;
     if(p.st9&&t<Tr+.1){/* kicks: every man blocks straight ahead in the lane he lined up in, so the line keeps its gaps */gv=cl((b.v0-p.a[1])*2.6,-1.8,1.8);wn=U(.9,.22*(b.v0<0?-1:1));}else if(!pass){const o=ownGround(p);gv+=o[1];gu+=o[0];}
     if(C)gv=Math.max(gv,outOfView(p,C));
