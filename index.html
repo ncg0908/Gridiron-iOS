@@ -37810,19 +37810,20 @@ const FVS=(()=>{
     steps as it takes, and no more: a clean cut stays a cut. The moments that have to be exact (a catch, a throw, a hit, a fall) stay where and when they were */
  const BODY={man:7.5,line:8.5,carrier:9,hit:28};
  /** the nearest path to T that bends no more than it is let: stiff[i+1] is how much it minds bending at frame i, hold[i] how much it minds leaving T there. Solves the five-banded system in place
-  * @param {number[]} T @param {Float64Array} stiff @param {Float64Array} hold */
+  * @param {number[]|Float32Array} T @param {Float64Array} stiff @param {Float64Array} hold */
  function bentPath(T,stiff,hold){const N=hold.length,[d,e,f]=[0,1,2].map(()=>new Float64Array(N+2));/* d, e, f and x are kept two places along, so the first two rows have something to lean on */
   for(let i=0;i<N;i++){const j=i+2,[a,b,c]=stiff.subarray(i,i+3);d[j]=hold[i]+a+4*b+c-d[j-1]*e[j-1]**2-d[j-2]*f[j-2]**2;e[j]=(-2*(b+c)-d[j-1]*e[j-1]*f[j-1])/d[j];f[j]=c/d[j];}
   return [0,1,2].map(c=>{const x=new Float64Array(N+4);for(let j=2;j<N+2;j++)x[j]=hold[j-2]*T[(j-2)*4+c]-e[j-1]*x[j-1]-f[j-2]*x[j-2];for(let j=N+1;j>1;j--)x[j]=x[j]/d[j]-e[j]*x[j+1]-f[j]*x[j+2];return x.subarray(2,N+2);});}
- /** one man's whole path, made one his body could run @param {LivePlay} W @param {FieldMan} q @param {number[]} T rows of [u, v, heading, speed] */
- function bodily(W,q,T){const N=frames(T),turn=2*PI;if(N<6)return;for(let i=1;i<N;i++)T[i*4+2]-=turn*Math.round((T[i*4+2]-T[i*4-2])/turn);
-  const car=q===W.car,/* a hit and a fall stop him sooner than his own legs can */jolts=q.ev.filter(e=>/^(fall|tkd|dive)$/.test(e.k)).map(e=>Math.round(e.t0*30)),usual=car?BODY.carrier:q.big===1?BODY.line:BODY.man,most=(/** @type {number} */i)=>jolts.some(h=>i>h-3&&i<h+10)?BODY.hit:usual;if(car||q===W.tk||W.gang?.some((/** @type {{q:FieldMan}} */z)=>z.q===q))jolts.push(Math.round(W.Tc*30));
-  /* the moments that may not move; one past the end of the play falls off the end of the list */
-  const stiff=new Float64Array(N+2).fill(16,2,N),hold=new Float64Array(N).fill(1),exact=[0,N-1,...jolts];for(const b of W.ball)if(b.k==='h'&&b.a===q)exact.push(Math.round(b.t0*30),Math.round(b.t1*30));
-  if([W.tg,W.brk,W.pick?.q].includes(q))exact.push(Math.round(W.Ta*30));for(const i of exact)hold[i]=1e8;
+ /** one man's whole path, made one his body could run
+  * @param {number[]|Float32Array} T rows of [u, v, heading, speed] @param {number} usual the most he can do @param {number[]} jolts frames where something hits him @param {number[]} exact frames that may not move @param {number} ease0 how much every step is rounded off */
+ function bodied(T,usual,jolts,exact,ease0){const N=frames(T),turn=2*PI;if(N<6)return;for(let i=1;i<N;i++)T[i*4+2]-=turn*Math.round((T[i*4+2]-T[i*4-2])/turn);
+  const most=(/** @type {number} */i)=>jolts.some(h=>i>h-3&&i<h+10)?BODY.hit:usual,stiff=new Float64Array(N+2).fill(ease0,2,N),hold=new Float64Array(N).fill(1);for(const i of [0,N-1,...jolts,...exact])hold[i]=1e8;
   /* wherever it still asks too much of him it is made stiffer, until it does not */
   let Q=bentPath(T,stiff,hold);for(let n=0,over=true;n<14&&over;n++){over=false;const [x,y]=Q;for(let i=1;i<N-1;i++){const a=hyp(x[i+1]+x[i-1]-2*x[i],y[i+1]+y[i-1]-2*y[i])*900/most(i);if(a>1.05){over=true;stiff[i+1]=Math.min(4e4,stiff[i+1]*Math.min(6,a*a));}}if(over)Q=bentPath(T,stiff,hold);}
   for(let i=0;i<N;i++)for(const c of [0,1,2])T[i*4+c]=Q[c][i];}
+ /** his path as the engine ran it @param {LivePlay} W @param {FieldMan} q @param {number[]} T */
+ function bodily(W,q,T){const car=q===W.car,/* a hit and a fall stop him sooner than his own legs can */jolts=q.ev.filter(e=>/^(fall|tkd|dive)$/.test(e.k)).map(e=>Math.round(e.t0*30)),exact=[W.tg,W.brk,W.pick?.q].includes(q)?[Math.round(W.Ta*30)]:[];
+  if(car||q===W.tk||W.gang?.some((/** @type {{q:FieldMan}} */z)=>z.q===q))jolts.push(Math.round(W.Tc*30));for(const b of W.ball)if(b.k==='h'&&b.a===q)exact.push(Math.round(b.t0*30),Math.round(b.t1*30));bodied(T,car?BODY.carrier:q.big===1?BODY.line:BODY.man,jolts,exact,16);}
  /* the runner goes past the quarterback at the hand-off, not through him. Smoothing takes the top off the sidestep, so it starts a little fuller */
  function meshRoom(/** @type {LivePlay} */W,TR){const H=W.mesh,A=H&&H.q&&TR[H.q.n],B=H&&H.r&&TR[H.r.n];if(!A||!B||!(H.t<90))return;const N=Math.min(A.length,B.length)/4|0,k0=Math.max(0,Math.floor((H.t-.7)*30)),L=Math.min(N-1,Math.ceil((H.t+.9)*30))-k0+1;if(!(L>8))return;const X=new Float32Array(L),Y=new Float32Array(L);let lx=0,ly=0;
   for(let i=0;i<L;i++){const k=(k0+i)*4,t=(k0+i)/30-H.t,w=ease(cl((t+.6)/.3,0,1))*(1-ease(cl((t-.45)/.4,0,1)));if(w<=0)continue;let x=(A[k]-B[k])/1.25,y=(A[k+1]-B[k+1])/1.95;const e=hyp(x,y)||.01;if(e>=1)continue;x/=e;y/=e;if(lx||ly){x+=lx*1.5;y+=ly*1.5;const m=hyp(x,y)||1;x/=m;y/=m;}lx=x;ly=y;X[i]=x*(1-e)*1.25*w;Y[i]=y*(1-e)*1.95*w;}
@@ -38227,7 +38228,7 @@ const FVS=(()=>{
  }
 
  const can=p=>!!p&&!p.coachPending&&/^(run|pass|inc|td|sack|int|fum|safety|kneel|spike)$/.test(p.type)&&!p.ret&&!/kick|punt|onside/i.test(p.m&&(p.m.pb||p.m.muff)?'punt':'')&&!(p.type==='td'&&!(p.nul&&p.m)&&!(p.d||[]).some(x=>/^(rY|cY|c|car|tgt|rT|cT|sk|int)$/.test(x[1])));
- return {limit:ms=>{DUE=ms==null?1e15:performance.now()+ms;},finish:fin,warm,can,any,flag,special,scene:best,stand,once:(g,/** @type {number} */i,o)=>scene(g,i,o||{}),info,callOf,AL,route,mkPath};
+ return {limit:ms=>{DUE=ms==null?1e15:performance.now()+ms;},finish:fin,warm,can,any,flag,special,scene:best,stand,once:(g,/** @type {number} */i,o)=>scene(g,i,o||{}),bodied,info,callOf,AL,route,mkPath};
 })();
 /* ===================== the men themselves: one solid model, drawn by the graphics chip =====================
    KIT is the player model (Gridiron Rig Kit): one mesh with a 33-joint skeleton. Its triangles are in three runs: helmet, body, bare head. A man in a helmet is the first two, one without is the last two.
@@ -39323,7 +39324,7 @@ const FVP=(()=>{
  const TIDY=[landAcross,gathers,biteOnPump,evenSpurts,runOutOfSteam,workUpToARun,besideTheKneel,heelDive];
  function flair(/** @type {Scene} */S){if(S.fl9)return;S.fl9=1;S.bam=[];const W=S.play,plain=W&&S.stk!=='fg'&&!W.fg,order=()=>S.bam.sort((a,b)=>a.t-b.t);
   try{
-   if(plain){for(const lay of MOMENTS)lay(S,W);order();}
+   if(plain){for(const lay of MOMENTS)lay(S,W);for(const a of S.act)if(a.tr)FVS.bodied(a.tr,CUT_FORCE,a.ev.filter(e=>/^(fall|tkd|dive|tk|wrap|held)$/.test(e.k)).map(e=>Math.round(e.t0*30)),[],.01);order();}
    if(W&&!S.sh9)evenPace(S,W);
    if(plain)pickSpotlight(S,W);
    if(W&&S.sim)for(const lay of TIDY)lay(S,W);
@@ -39439,26 +39440,21 @@ const FVP=(()=>{
   push.forEach((o,j)=>{const w=glide(j/14)*glide((n-1-j)/7);T[(i0+j)*4]+=o[0]*w;T[(i0+j)*4+1]+=o[1]*w;});}
 
  /* the cut itself. A move is something his feet do to his path: he jabs one way, plants, and is gone the other way. The step is laid over the track and fades back into it, so where and when he is tackled never changes. True if there was room for it */
- function cut(/** @type {Scene} */S,/** @type {LivePlay} */W,/** @type {Actor} */c,/** @type {Loose} */e,/** @type {number} */end){const T=c.tr,N=c.n??T.length/4,t0=e.t0,spin=e.k==='spin',e1=Math.min(t0+(spin?1.25:1.35),end-.04),room=cl((e1-t0-.5)/.55,0,1),q0=on(c,t0),v0=Math.hypot(q0.vx,q0.vy);if(room<.15||v0<2.2)return false;
+ /* the hardest a man can push off one planted foot, yards a second each second */const CUT_FORCE=17;
+ function cut(/** @type {Scene} */S,/** @type {LivePlay} */W,/** @type {Actor} */c,/** @type {Loose} */e,/** @type {number} */end){const T=c.tr,N=c.n??T.length/4,t0=e.t0,spin=e.k==='spin',e1=Math.min(t0+(spin?1.6:1.75),end-.04),room=cl((e1-t0-.5)/.55,0,1),q0=on(c,t0),v0=Math.hypot(q0.vx,q0.vy);if(room<.15||v0<2.2)return false;
   const ux=q0.vx/v0,uy=q0.vy/v0,sd=e.s||1,G=(/** @type {number} */a,/** @type {number} */b,/** @type {number} */t)=>glide((t-a)/(b-a));
   /* how far off his path he is at t: to the side, and along it */
-  const side=(/** @type {number} */t)=>{const u=t-t0;return spin?sd*1.05*G(.04,.4,u)*(1-G(.55,e1-t0,u)):sd*(-.62*G(0,.17,u)*(1-G(.2,.4,u))+1.25*G(.18,.6,u)*(1-G(.72,e1-t0,u)));},along=(/** @type {number} */t)=>{const u=t-t0;return spin?-.3*G(.02,.24,u)*(1-G(.3,.7,u)):-.42*G(.03,.22,u)*(1-G(.28,.72,u));};
+  const side=(/** @type {number} */t)=>{const u=t-t0;return spin?sd*1.05*G(.02,.58,u)*(1-G(.7,e1-t0,u)):sd*(-.2*G(0,.2,u)*(1-G(.2,.5,u))+1.15*G(.16,.74,u)*(1-G(.8,e1-t0,u)));},along=(/** @type {number} */t)=>{const u=t-t0;return spin?-.3*G(.02,.24,u)*(1-G(.3,.7,u)):-.42*G(.03,.22,u)*(1-G(.28,.72,u));};
   const off=(/** @type {number} */t,/** @type {number} */k)=>{const o=side(t)*k,g=along(t)*k;return [-uy*o+ux*g,ux*o+uy*g];},others=S.act.filter(a=>a!==c),up=(/** @type {number} */t)=>others.filter(a=>!a.ev.some(z=>z.k==='fall'&&z.t0+.2<t&&z.t1>t)),reach=(/** @type {number} */t)=>t-t0<.3?.8:1.05;
   const clear=(/** @type {number} */k)=>{for(let t=t0;t<e1;t+=.05){const q=on(c,t),o=off(t,k),x=q.x+o[0],y=q.y+o[1];if(!W.oob&&(y<1.1||y>52.2))return false;for(const a of up(t)){const z=on(a,t),d=Math.hypot(z.x-x,z.y-y);if(d-reach(t)<=-.15&&d<Math.hypot(z.x-q.x,z.y-q.y)-.12)return false;}}return true;};
   /* a tenth of a second at a time, he is never quicker than he was already running, give or take a stride */let top=0;for(let t=Math.max(0,t0-.5);t<e1;t+=1/30)top=Math.max(top,speedAt(c,t));const lim=Math.max(9.2,Math.min(11,top*1.06));
   const j0=Math.max(1,Math.floor((t0-.22)*30)),j1=Math.min(N-1,Math.ceil(Math.min(end-.04,t0+2.7)*30));
-  const plan=(/** @type {number} */k,/** @type {number} */grip)=>{const X=[];for(let i=j0;i<=j1;i++){const t=i/30,o=t<t0||t>e1?[0,0]:off(t,k);X.push([T[i*4]+o[0],T[i*4+1]+o[1]]);}const O=roundTheBend(X,grip,lim);
-   return O&&O.every((p,i)=>up((j0+i)/30).every(a=>{const t=(j0+i)/30,z=on(a,t),b=Math.hypot(z.x-p[0],z.y-p[1]);return b>=reach(t)-.15||b>=Math.hypot(z.x-T[(j0+i)*4],z.y-T[(j0+i)*4+1])-.12;}))?O:null;};
-  /* as big and as smooth as the room allows: a smaller step first, then a sharper one */let k=0,O=null;for(const [grip,sizes] of /** @type {[number,number[]][]} */([[34,[1,.9,.8,.7,.6]],[48,[1,.9,.8,.7,.6]],[70,[.9,.7,.5,.42]]])){for(const x of sizes)if(!O&&x*room>.38&&clear(x*room)&&(O=plan(x*room,grip)))k=x*room;}if(!O)return false;
+  /* his own path with the step laid on it, at a force his legs can find: as big as the room allows */
+  const plan=(/** @type {number} */k)=>{const X=T.slice(j0*4,(j1+1)*4);for(let i=j0;i<=j1;i++){const o=i/30<t0||i/30>e1?[0,0]:off(i/30,k),j=(i-j0)*4;X[j]+=o[0];X[j+1]+=o[1];}FVS.bodied(X,CUT_FORCE,[],[1,j1-j0-1],1);
+   for(let i=j0;i<=j1;i++){const j=(i-j0)*4,t=i/30;if(i>j0+2&&Math.hypot(X[j]-X[j-12],X[j+1]-X[j-11])*10>lim)return null;if(up(t).some(a=>{const z=on(a,t),b=Math.hypot(z.x-X[j],z.y-X[j+1]);return b<reach(t)-.15&&b<Math.hypot(z.x-T[i*4],z.y-T[i*4+1])-.12;}))return null;}return X;};
+  let k=0,O=null;for(const x of [1,.85,.7,.55,.42])if(!O&&x*room>.38&&clear(x*room)&&(O=plan(x*room)))k=x*room;if(!O)return false;
   /* he turns into it */const i0=Math.max(1,Math.floor(t0*30)),i1=Math.min(N-1,Math.ceil(e1*30)),turn=[],h=.02;for(let i=i0;i<=i1;i++){const t=i/30,v=Math.max(3,speedAt(c,t)+(along(t+h)-along(t-h))/(2*h)*k),a=cl(Math.atan2((side(t+h)-side(t-h))/(2*h)*k,v),-1,1);turn.push(spin?a*.35:a*(side(t)*sd<.05&&t<t0+.22?.25:.8));}
-  layTrack(T,j0,O);let th=0;turn.forEach((a,j)=>{th+=(a-th)*.4;T[(i0+j)*4+2]+=th*(1-glide((j-(turn.length-7))/6));});return true;}
- /* a cut has weight: he brakes into it, plants, and drives out. How fast he can go round a bend depends on how sharp it is; the ground he loses there he makes up on the rest of the way X. Null if he would have to run faster than he can */
- function roundTheBend(/** @type {number[][]} */X,/** @type {number} */grip,/** @type {number} */lim){const n=X.length-1,cu=[0];for(let i=0;i<n;i++)cu.push(cu[i]+Math.hypot(X[i+1][0]-X[i][0],X[i+1][1]-X[i][1]));const len=cu[n];if(!(len>=1))return null;
-  const at=(/** @type {number} */d)=>{let a=0,b=n;while(b-a>1){const m=(a+b)>>1;if(cu[m]<=d)a=m;else b=m;}const q=cl((d-cu[a])/((cu[a+1]-cu[a])||1),0,1);return [lerp(X[a][0],X[a+1][0],q),lerp(X[a][1],X[a+1][1],q)];};
-  const M=Math.max(20,Math.round(len/.08)),ds=len/M,bend=/** @type {number[]} */([]);for(let i=0;i<=M;i++){const d=i*ds,a=at(Math.max(0,d-.45)),b=at(d),z=at(Math.min(len,d+.45)),u=[b[0]-a[0],b[1]-a[1]],w=[z[0]-b[0],z[1]-b[1]],A=Math.hypot(...u)<.1||Math.hypot(...w)<.1?0:Math.abs(Math.atan2(u[0]*w[1]-u[1]*w[0],u[0]*w[0]+u[1]*w[1]));bend.push(Math.max(2.6,Math.sqrt(grip/Math.max(.02,A/.45))));}
-  const start=Math.max(2,(cu[1]-cu[0])*30),clock=(/** @type {number} */lim)=>{const v=bend.map(q=>Math.min(q,lim)),t=[0];v[0]=Math.min(v[0],start);for(let i=1;i<=M;i++)v[i]=Math.min(v[i],Math.sqrt(v[i-1]*v[i-1]+2*19*ds));for(let i=M-1;i>=0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]*v[i+1]+2*36*ds));for(let i=0;i<M;i++)t.push(t[i]+2*ds/(v[i]+v[i+1]));return t;};
-  const due=n/30;if(clock(lim)[M]>due)return null;let lo=1,hi=lim;for(let q=0;q<22;q++){const m=(lo+hi)/2;if(clock(m)[M]>due)lo=m;else hi=m;}
-  const tt=clock(hi),O=[];let h=0;for(let i=0;i<n;i++){const t=i/30;while(h<M-1&&tt[h+1]<t)h++;O.push(at(Math.min(len,(h+cl((t-tt[h])/((tt[h+1]-tt[h])||1),0,1))*ds)));}O.push(X[n].slice());return O;}
+  for(let i=j0;i<=j1;i++){T[i*4]=O[(i-j0)*4];T[i*4+1]=O[(i-j0)*4+1];}let th=0;turn.forEach((a,j)=>{th+=(a-th)*.4;T[(i0+j)*4+2]+=th*(1-glide((j-(turn.length-7))/6));});return true;}
 
  /* ---- the men around him ---- */
  /* he had his go: he is not there at the line to push him over it */
