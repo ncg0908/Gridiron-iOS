@@ -100,7 +100,7 @@ interface Chase { d: number; E: number; left: number; e: number[]; de: number; f
 interface Pursuit { fits(q: FieldMan, k: Chase): boolean; run(q: FieldMan, c: FieldMan, k: Chase): void }
 
 type ThrowKind = 'toss'|'flick'|'side'|'touch'|'deep'|'hot'|'quick'|'std'|'run';
-type Mood = 'hips'|'knees'|'fold'|'drape'|'strap'|'call'|'sad'|'head'|'cele0'|'cele1'|'cele2'|'cele3'|'cele4'|'cele5'|'first'|'wave'|'flex'|'accuse'|'ready'|'point'|'pump'|'mike'|'brk'|'clap'|'spike';
+type Mood = 'hips'|'knees'|'fold'|'drape'|'strap'|'call'|'sad'|'head'|'cele0'|'cele1'|'cele2'|'cele3'|'cele4'|'cele5'|'first'|'nope'|'wave'|'flex'|'accuse'|'ready'|'point'|'pump'|'mike'|'brk'|'clap'|'spike';
 interface BodyShape { X: number; Z: number; sw: number; hw: number; hip: number; feet: Joint[]; head: Joint; T: number; rs: number }
 /* a tackle: r whose part he plays (tackler or carrier), T seconds since they met */
 interface Contact { r: 't'|'c'; ty: 'wrap'|'hit'|'trip'|'gang'; T: number; /* which shoulder */ sd?: number; F?: number; sup?: Loose; /* how his free leg comes off the ground */ kicks?: number }

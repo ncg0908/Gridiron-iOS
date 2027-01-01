@@ -36909,6 +36909,10 @@ const FVS=(()=>{
    onHeap(/** @type {FieldMan} */q){if(q.pile&&t>q.pile.up){q.pile=null;q.upd=1;q.downT=null;q.mv=null;q.missd=null;q.pu=null;q.vu=q.vv=0;}
    if(q.pile){/* in the air, then on the heap */const P=q.pile,f=ease((t-P.t)/P.d),u=lerp(P.a[0],P.b[0],f),v=lerp(P.a[1],P.b[1],f);q.k=0;q.vu=(u-q.u)/H;q.vv=(v-q.v)/H;q.u=u;q.v=v;face(q,P.th,16);return true;}},
    heapComesApart(/** @type {FieldMan} */q){if(W.upT&&!W.rec.run&&t>W.upT+.3&&q!==W.rec.q&&q.downT!=null&&!low(q)){/* the heap has come apart: he is up, and gets out from in front of the man who has it */q.downT=null;q.mv=null;q.on=null;}},
+   /* he knocked it away: he walks off waving it dead, and whoever is near comes to slap his helmet */
+   wavesItOff(/** @type {FieldMan} */q){const k=W.brk;if(!k||W.why!=='pbu'||W.rec||W.score||W.dpi||q.tm!==1||t<Ta+.45||low(k))return;
+    if(q===k){if(q.downT!=null&&q.ev.some((/** @type {Loose} */e)=>e.k==='fall'&&t<e.t1))return;q.downT=null;W.wk9??=[q.u+2.5,q.v+(q.v<M.vHi-10?6:-6)];go(q,W.wk9[0],W.wk9[1],1.7,1);if(!q.cel)show(q,'nope',t);return true;}
+    const d=hyp(k.u-q.u,k.v-q.v);if(k.cel&&d<9&&!q.pr&&upright(q)&&!low(q)){go(q,k.u+Math.cos(q.ph)*1.4,k.v-Math.abs(Math.sin(q.ph))*1.3-.3,4.4,.9);face(q,at(q,k.u,k.v),8);if(d<2&&!q.cel)show(q,'clap',t);return true;}},
    /* he made the play: whoever lies on him gets off, he is up and lets everybody know, and those near him come over */
    struts(/** @type {FieldMan} */q){const k=t<Td||W.rec?null:hero(W);if(!k)return;
     if(W.up9==null){const up=W.up9=Td+(W.sack?.62:1.15),off=(/** @type {FieldMan} */z,/** @type {number} */x)=>{z.hu=x;for(const e of z.ev)if(e.k==='fall'&&e.t0<t&&e.t1>x)e.t1=x;};
@@ -37106,7 +37110,9 @@ const FVS=(()=>{
   /* shoulder to shoulder down the field they work each other with their hands, first one and then the other */
   function handFight(/** @type {FieldMan} */q,/** @type {FieldMan} */e,/** @type {number} */d){if(d<1.75&&t>1.2&&e.vu>3.5&&e.big!==1&&(!W.tr||e!==W.tg||t<Ta-.55))leanOn(Math.sin(t*2.1+q.ph)>-.35?q:e,Math.sin(t*2.1+q.ph)>-.35?e:q);}
   const COVER={
-   fooled(/** @type {FieldMan} */q){if(!(W.fakeT&&t<W.fakeT+.35&&/^[MWS]/.test(q.slot)&&t>.35))return false;go(q,q.u0-1.4,q.v0,3.4);face(q,PI);return true;},
+   /* run action: a linebacker comes up to fill, two or three yards before he sees the ball is still back there. The ones who read it well come up less and get out sooner. Then he turns and runs for it */
+   fooled(/** @type {FieldMan} */q){if(!W.fakeT||!/^[MWS]/.test(q.slot))return false;const wise=cl((rate(q.pl,'awr')-60)/35,0,1),sees=W.fakeT+lerp(.5,.22,wise);
+    if(t<sees){if(t<.2+(q.n%3)*.05)return false;go(q,Math.max(1.3,q.u0-lerp(3.4,2.2,wise)),lerp(q.v0,W.mesh?.r?.v??q.v0,.25),5.2,.6);face(q,PI,11);return true;}if(t<sees+.9)q.hard=1;return false;},
    /* he is playing the man, not the ball, and gets there too soon */
    tooSoon(/** @type {FieldMan} */q,c){if(!(q===W.dpi&&q!==W.brk&&c&&t<Ta+.1))return false;const e=W.tg,left=Ta-.3-t,w=q.cw||(q.cw=U(-.35,q.v-c[1]||.3)),z=W.pt?W.pt.at(Math.max(t,Math.min(Ta,Ta-.3))):c;if(!(left<Math.max(.9,need(q,z[0],z[1]))))return false;const gu=e.u+w[0]-q.u,gv=e.v+w[1]-q.v;q.du=e.vu+gu*5;q.dv=e.vv+gv*5;slowTo(q,q.top);if(hyp(gu,gv)<.7)leanOn(q,e);face(q,at(q,e.u,e.v));return true;},
    /* the ball is coming his way: he gets to where it comes down, on the goal side, and goes up for it */
@@ -37127,7 +37133,7 @@ const FVS=(()=>{
     go(q,Math.min(gu,M.uMax-1),gv,q.top*(q.near||e?.9:.72),e?.6:.35);face(q,hyp(gu-q.u,gv-q.v)>7&&q.u<z[0]-6&&z[0]>9?Math.atan2(gv-q.v,gu-q.u)*.55+PI*.25*Math.sign(gv-q.v||1):at(q,qb.u,qb.v),8);return true;}};
   const COVERS=Object.values(COVER);
   /* both of them went up for it, so both of them come down: shoulder to shoulder, on the grass, and neither is in a hurry to get up */
-  function comeDown(/** @type {FieldMan} */q){const e=W.tg,falls=(/** @type {Loose} */x)=>x.k==='fall';if(W.fell||!(t>=Ta&&t<Ta+.3)||!(q===W.brk||q===W.cont||q===W.cv)||!e||e.downT!=null||q.downT!=null||!(W.score?tight():W.why==='pbu')||hyp(q.u-e.u,q.v-e.v)>1.75||q.ev.some(falls)||e.ev.some((/** @type {Loose} */x)=>x.k==='fall'||x.k==='toe'))return;W.fell=1;if((e.ph*7.3)%1>(W.score?.8:.7))return;
+  function comeDown(/** @type {FieldMan} */q){const e=W.tg,falls=(/** @type {Loose} */x)=>x.k==='fall';if(W.fell||!(t>=Ta&&t<Ta+.3)||!(q===W.brk||q===W.cont||q===W.cv)||!e||e.downT!=null||q.downT!=null||!(W.score?tight():W.why==='pbu')||hyp(q.u-e.u,q.v-e.v)>1.75||q.ev.some(falls)||e.ev.some((/** @type {Loose} */x)=>x.k==='fall'||x.k==='toe'))return;W.fell=1;if((e.ph*7.3)%1>(W.score?.8:.35))return;
    const s=speedOf(e),th=acrossScreen(s>1?e.vu:1,s>1?e.vv:e.v-q.v,Math.sign(e.vu)||1,Math.sign(e.v-q.v)||1,.7,.75),up=Ta+(W.score?1.5:1.9);e.ev.push({k:'fall',t0:Ta+.2,d:.44,t1:up,up:1,carry:W.score?1:0,th});q.ev.push({k:'fall',t0:Ta+.14,d:.42,t1:up+.35,up:1,th:th+(q.v>e.v?.35:-.35)});q.downT=Ta+.5;
    for(const x of e.ev){if(x.k==='td')x.t0=Math.max(x.t0,up+.1);if(x.k==='mood')x.t0=up+.1;}W.end=END=Math.max(END,up+1.3);if(W.incEnd)W.incEnd=Math.max(W.incEnd,up+1.3);}
   function coverQ(/** @type {FieldMan} */q){if(!qb)return ease0(q);const c=W.tr&&W.tg?W.tr.cu:null,thrown=t>Tr+(.12+read(q)*.35);for(const step of COVERS)if(step(q,c,thrown))return;}
@@ -38382,6 +38388,7 @@ const FVP=(()=>{
   call:(s,{X,Z,T})=>s>0?[X+.5+.12*Math.sin(T*3.1),.22+.2*Math.sin(T*2.3),Z-.12+.2*Math.max(0,Math.sin(T*4.1))]:[X+.44,-.2,Z-.34+.06*Math.sin(T*2.7)],sad:(s,b)=>[-.02,s*(b.hw+.2),b.hip+.14],head:(s,b)=>[b.head[0]+.06,s*.17,b.head[2]+.05],
   cele0:(s,{X,Z,T})=>[X+.3,s*.24,Z+.12+.6*Math.max(0,Math.sin(T*9))],cele1:(s,{X,Z,T,sw})=>[X+.14,s*(sw+.24),Z+.36+.1*Math.sin(T*9.2)],cele2:(s,{X,Z,T})=>[X+.2,s*(.34+.32*Math.sin(T*8)),Z+.7],cele4:(s,{X,Z,T,sw})=>[X+.06,s*(sw+.62),Z+.08+.05*Math.sin(T*2.2)],cele5:(s,{X,Z,T,sw})=>s>0?[X+.2,s*(sw+.02),Z+.84+.03*Math.sin(T*5)]:[X+.34,-(sw-.1),Z-.5],cele3:(s,{X,Z,T,sw})=>[X+.16+.34*Math.sin(T*10.8),s*(sw+.02),Z-.5+.14*Math.abs(Math.sin(T*10.8))],
   wave:(s,{X,Z,T})=>[X+.46,s*(.34+.4*Math.sin(T*13)),Z-.12],flex:(s,{X,Z,T,sw})=>[X+.12,s*(sw+.2),Z+.34+.05*Math.sin(T*7)],accuse:(s,{X,Z,T,sw})=>s>0?[X+.76,.12,Z-.02+.05*Math.sin(T*9)]:[X+.06,-(sw+.1),Z-.56],ready:(s,{X,Z,sw,rs})=>s===rs?[X+.14,s*sw*.8,Z+.98]:[X+.08,s*(sw+.1),Z-.52],
+  /* no good: both arms cross low in front of him and sweep wide */nope:(s,{X,Z,T,sw})=>{const w=glide(.5-.75*Math.cos(T*5));return [X+.5-.42*w,s*(-.16+(sw+.84)*w),Z-.16+.2*w];},
   /* whichever hand is free goes straight out, chopping down twice first */first:(s,{X,Z,T})=>{const w=Math.max(0,Math.sin(T*6))*.3;return [X+.86-w*.5,s*.16,Z+.06+w];},point:(s,{X,Z,sw})=>s>0?[X+.12,.16,Z+.78]:[X+.1,-(sw+.1),Z-.5],pump:(s,{X,Z,T,sw})=>s>0?[X+.3,.24,Z+.1+.5*Math.max(0,Math.sin(T*8))]:[X+.2,-(sw+.04),Z-.4],mike:(s,{X,Z,T,sw})=>s>0?[X+.66,.1+.05*Math.sin(T*16),Z+.02]:[X+.14,-(sw+.1),Z-.46],
   brk:(s,{X,Z,T})=>{const g=Math.min(1,Math.abs(T-.15)/.13);return [X+.44,s*(.04+.34*g*g),Z+.1];},clap:(s,{X,Z,T})=>[X+.46,s*(.05+.24*Math.abs(Math.sin(T*8))),Z+.12],spike:(s,{X,Z,T,sw})=>s>0?[X+.45*Math.sin(T*3.4),.3,Z+.72*Math.cos(T*3.4)*.9]:[X+.1,-(sw+.1),Z-.4]};
  /* hands on a man across the line, by which of the four stances he is in. x, y: where the other man's chest is */
@@ -40086,7 +40093,7 @@ const FVP=(()=>{
  const CELEBRATE=[[7,.2,.07],[4.6,.1,.13],[6,.15,.11],[5.4,.26,.08],[2.2,0,.05],[2.6,0,.03]];
  function feeling(/** @type {Frame} */fr,/** @type {Posing} */me){const {sec,S,s}=fr,{a,v,o,m,has,off,fv}=me,M=evAt(a,sec,'mood'),D=S.scoreA===a&&evAt(a,sec,'td');
   if(D){/* up he goes, then his own thing */const T=sec-D.t0,k=glide(T/.22)*cl((4.5-v)/1.5,0,1),g=glide((T-(D.st===6?1.3:.62))/.28),st=Math.min(D.st===6?4:D.st??0,5),[pace,high,sway]=CELEBRATE[st];o.up=k*(1-(D.st===6?glide((T-.5)/.2):g));if(st===5)o.kn=k*g;if(g>0){o.mood='cele'+st;o.mk=k*g;o.mt=T;}rise(me,(T<.72?hump((T-.1)/.6)*.62:Math.abs(Math.sin((T-.72)*pace))*high)*s*k);o.roll+=Math.sin(T*pace)*sway*g*k;}
-  else if(M&&!o.fall){const ready=M.m==='ready',out=ready?.6:.3,k=glide((sec-M.t0)/.25)*(ready?1:cl(((/cele4|flex/.test(M.m)?4.5:3)-v)/1.5,0,1))*(M.t1<90?1-glide((sec-M.t1+out)/out):1);if(M.m==='up')o.up=k;else{o.mood=M.m;o.mk=k;o.mt=sec+hash(a.key)*6;if(ready)o.rs=S.dir>0?-1:1;}if(/pump|clap|up/.test(M.m)&&v<1.5)rise(me,Math.max(0,Math.sin(sec*8+a.ph0||0))*s*.2*k);}
+  else if(M&&!o.fall){const ready=M.m==='ready',out=ready?.6:.3,k=glide((sec-M.t0)/.25)*(ready?1:cl(((/cele4|flex|nope/.test(M.m)?4.5:3)-v)/1.5,0,1))*(M.t1<90?1-glide((sec-M.t1+out)/out):1);if(M.m==='up')o.up=k;else{o.mood=M.m;o.mk=k;o.mt=sec+hash(a.key)*6;if(ready)o.rs=S.dir>0?-1:1;}if(/pump|clap|up/.test(M.m)&&v<1.5)rise(me,Math.max(0,Math.sin(sec*8+a.ph0||0))*s*.2*k);}
   if(m.kf>.05&&!has&&m.kl!=null&&!o.fall&&!(o.block>.4)){o.lk=m.kl;if(!off&&fv<-.6)atLeast(o,'pedal',cl(-fv/2,.4,1)*m.kf);}}
  /* --- eyes. Whoever plays the ball is watching it all the way in; whoever is not watching it is the one who does not make the play --- */
  function gaze(/** @type {Frame} */fr,/** @type {Posing} */me){const {S,thr,sec,P,fly,out,hold}=fr,{o,a,q}=me,W=S.play,{Ta,tg}=S;if(!(W.pass&&thr&&tg&&Ta!=null&&Ta<90&&!(o.fall>.3)&&sec>thr.s0-.25&&sec<Ta+(W.why&&a===tg?1.3:.5)))return null;
