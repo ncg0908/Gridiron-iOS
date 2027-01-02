@@ -2923,12 +2923,12 @@ html,button,[data-act]{touch-action:manipulation}
 .fl-cv.fl-wxcv{z-index:3}
 .fl-cv.fl-wxf{z-index:5}
 /* the posts, in yards: the crossbar is 6.17 wide (18 ft 6 in) and stands on the green just past the white border (GP_U, GP_HW), and the uprights rise from its ends. The kick in the live view aims at this crossbar, so a make splits it and a miss goes wide of it */
-.fl-post{position:absolute;top:calc(7px + var(--s,5px)*20.88);width:calc(var(--s,5px)*4.63);height:calc(var(--s,5px)*11.57);overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
+.fl-post{transform:scaleY(calc(1/.62));position:absolute;top:calc(7px + var(--s,5px)*20.88);width:calc(var(--s,5px)*4.63);height:calc(var(--s,5px)*11.57);overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.55))}
 .fl-post path{fill:none;stroke:#FFD83A;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .fl-post path.o{stroke:rgba(0,0,0,.6);stroke-width:4.6}   /* a dark edge keeps the yellow posts readable over a gold end-zone wordmark */
-.fl-post.l{left:calc(var(--s,5px)*-4.5)}.fl-post.r{right:calc(var(--s,5px)*-4.5);transform:scaleX(-1)}   
+.fl-post.l{left:calc(var(--s,5px)*-4.5)}.fl-post.r{right:calc(var(--s,5px)*-4.5);transform:scale(-1,calc(1/.62))}   
 /* the net belongs to the ground: it stays when the picture fades from one play to the next. Only while a kick is in it is it drawn with the men */
-.fl-net{position:absolute;top:calc(7px + var(--s,5px)*19.67);width:calc(var(--s,5px)*4);height:calc(var(--s,5px)*14);pointer-events:none}
+.fl-net{transform:scaleY(calc(1/.62));position:absolute;top:calc(7px + var(--s,5px)*19.67);width:calc(var(--s,5px)*4);height:calc(var(--s,5px)*14);pointer-events:none}
 .fl-net.l{right:calc(100% + var(--s,5px)*3.2)}.fl-net.r{left:calc(100% + var(--s,5px)*3.2)}
 .fl-mid{width:60px;height:60px;margin:-30px 0 0 -30px;opacity:.3;width:calc(var(--s,5px)*11.5);height:calc(var(--s,5px)*11.5);margin:calc(var(--s,5px)*-5.75) 0 0 calc(var(--s,5px)*-5.75)}
 .fl-mid.lg{width:66px;height:66px;margin:-33px 0 0 -33px;opacity:.85;width:calc(var(--s,5px)*11.5);height:calc(var(--s,5px)*11.5);margin:calc(var(--s,5px)*-5.75) 0 0 calc(var(--s,5px)*-5.75)}
@@ -34861,9 +34861,12 @@ function liveFly(g,n,s){
    Units: x is field yards (0 = away goal line, 100 = home's), y is yards across the field (0..53.3). */
 /** @type {any} */
 const FV={cv:null,ctx:null,raf:0,scene:null,drawn:new Map(),ghost:[],cam:{x:50,y:26.67,z:1,ok:0},sc:new Map(),pm:null,pmN:0,gid:null,key:'',nb:0,trail:[],W:0,H:0,dpr:1,ballD:null,idle:0,col:null};
-const FV_Z=2.4,FV_ZW=1.08,FV_VY=31,FV_FW=53.33,FV_T=.8;
+/* FV_IN: how much closer than the shot at the snap it may ever come */
+const FV_Z=2.4,FV_ZW=1.08,FV_IN=1.8,FV_VY=31,FV_FW=53.33,FV_T=.8;
 /* how big a man is drawn: the body is two yards to the top of the helmet, and this makes 6 ft 1 in just that, in his helmet and cleats, beside the yard lines */
 const TALL=1.06;
+/* the seat we watch from: a yard across the field is drawn this much shorter than a yard along it. The bodies are seen from the same seat (FY) */
+const FV_TILT=.62;
 const GP_U=12.2,GP_HW=3.085,GP_NET=14.2,GP_NET_HW=3.35,GP_NET_H=1.12;   /* goalposts: crossbar GP_U yards past goal line, half-width GP_HW (matches .fl-post); catching net stands permanently GP_NET yards past each goal line at goalpost width (GP_NET_HW) so good kicks hit the net and wide misses sail past it */
 const fvEase=s=>s<=0?0:s>=1?1:s*s*(3-2*s);
 /* position along a keyframed path: Hermite between keys, at rest wherever a key is marked as a stop */
@@ -35374,11 +35377,11 @@ function fvHuddleFit(S,at){
 }
 /* start the walk from what is on the field to scene S. False when it is not the same men (a change of possession, a kicking unit): that is a new picture */
 /* pixels to a yard at zoom z */
-const fvScl=z=>{const b=FV.sB;return b?clamp((b[1]+(b[2]-b[1])*fvEase((z-FV_ZW)/(FV_Z-FV_ZW)))*z/FV_Z,Math.max(b[0],b[2]*.74),b[2]*1.25):z;};
+const fvScl=z=>{const b=FV.sB;return b?clamp((b[1]+(b[2]-b[1])*fvEase((z-FV_ZW)/(FV_Z-FV_ZW)))*z/FV_Z,Math.max(b[0],b[2]*.74),b[2]*FV_IN):z;};
 /* the piece of field in the picture when the camera is at x, y, z: the same sum the picture itself is drawn with */
-const fvShot=(x,y,z)=>{const W=FV.W,H=FV.H,q=fvScl(z),sR=Math.round(FV.sB[2]*100)/100,m=7*q/sR,IW=120*q,FH=2*m+FV_FW*q,EM=(FV_END-.55)*q,a=m-FV_APRON*q,l=clamp((x+10)*q-W/2,-EM,Math.max(-EM,IW-W+EM)),t=clamp(m+y*q-H/2,a,Math.max(a,FH-H-a));return [l/q-10,(l+W)/q-10,(t-m)/q,(t+H-m)/q+.8];};
+const fvShot=(x,y,z)=>{const W=FV.W,H=FV.H,q=fvScl(z),sR=Math.round(FV.sB[2]*100)/100,d=q*FV_TILT,m=7*d/sR,IW=120*q,FH=2*m+FV_FW*d,EM=(FV_END-.55)*q,a=m-FV_APRON*d,l=clamp((x+10)*q-W/2,-EM,Math.max(-EM,IW-W+EM)),t=clamp(m+y*d-H/2,a,Math.max(a,FH-H-a));return [l/q-10,(l+W)/q-10,(t-m)/d,(t+H-m)/d+.8];};
 /* the opening shot of scene S */
-function fvOpen(S){const kk=S.sim&&S.stk,o=S.sim?fvOp(S):null,p=o?fvOpAt(o,0):null;return {x:p?p[0]:kk?S.P0+(S.lead||0):S.P0,y:(v=>{if(S.kick||!FV.sB)return v;const hv=FV.H/2/Math.max(1,fvScl(kk&&o?fvKickZoom(S,0):kk?S.z0||FV_Z:FV_Z))-3.4;return hv>0&&hv<FV_FW/2?clamp(v,hv,FV_FW-hv):v;})(p?p[1]:S.by),z:kk?(/^(punt|ko)$/.test(S.stk)&&o?fvKickZoom(S,0):S.z0||FV_Z):FV_Z,o:!!p};}
+function fvOpen(S){const kk=S.sim&&S.stk,o=S.sim?fvOp(S):null,p=o?fvOpAt(o,0):null;return {x:p?p[0]:kk?S.P0+(S.lead||0):S.P0,y:(v=>{if(S.kick||!FV.sB)return v;const hv=FV.H/2/FV_TILT/Math.max(1,fvScl(kk&&o?fvKickZoom(S,0):kk?S.z0||FV_Z:FV_Z))-3.4;return hv>0&&hv<FV_FW/2?clamp(v,hv,FV_FW-hv):v;})(p?p[1]:S.by),z:kk?(/^(punt|ko)$/.test(S.stk)&&o?fvKickZoom(S,0):S.z0||FV_Z):FV_Z,o:!!p};}
 /* how each side takes the last play: 1 lifted, -1 down, and whether the drive goes on */
 function fvFeel(p){const f=/** @type {number[]&{fd:number}} */(Object.assign([0,0],{fd:-1}));if(!p?.post||p.pos==null)return f;const {type,pos,post}=p,kept=post[0]===pos,gain=(post[1]||0)-(p.yl||0),snap=/^(run|pass)$/.test(type);
   const good=type==='td'||snap&&kept&&gain>=12,bad=/^(sack|int|miss)$/.test(type)||(kept?gain<=-3:/^(run|pass|inc)$/.test(type)||/FUMBLES/.test(p.txt||'')),mood=good?1:bad?-1:0;
@@ -35559,9 +35562,9 @@ function fvTorn(){if(FV.torn)return FV.torn;const N=64,cv=document.createElement
   ()=>{for(let i=0;i<8;i++){const y=22+i*2.7+R()*2,x=4+R()*12,l=26+R()*26;p.strokeStyle=i%3?'rgba(58,40,22,.62)':'rgba(30,66,30,.7)';p.lineWidth=1+R()*2;p.beginPath();p.moveTo(x,y);p.quadraticCurveTo(x+l/2,y+(R()-.5)*3,x+l,y+(R()-.5)*4);p.stroke();}blob(50,32,7,7.5,SOIL[1]);blob(53,32,4,5,SOIL[3]);blades(10,20,8);},
   ()=>{const g=p.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(112,92,48,.62)');g.addColorStop(.6,'rgba(112,98,52,.3)');g.addColorStop(1,'rgba(118,104,58,0)');p.fillStyle=g;p.fillRect(0,0,64,64);for(let i=0;i<46;i++){const w=R()*6.283,r=Math.sqrt(R())*27;p.fillStyle=R()<.5?'rgba(74,54,30,.34)':'rgba(150,134,76,.3)';p.fillRect(32+Math.cos(w)*r,32+Math.sin(w)*r,1.6,1.6);}}];
  DRAW.forEach((draw,k)=>{for(let i=0;i<8;i++){p.save();p.beginPath();p.rect(i*N,k*N,N,N);p.clip();p.translate(i*N,k*N);draw();p.restore();}});return FV.torn=cv;}
-/** stamps marks into a picture. at: where a yard is in it, s: how many pixels a yard is @param {CanvasRenderingContext2D} ctx @param {Mark[]} marks @param {(x:number)=>number} px @param {(y:number)=>number} py @param {number} s @param {number} dpr @param {number} [until] */
-function fvStamp(ctx,marks,px,py,s,dpr,until=Infinity){const A=fvTorn();for(const [t,x,y,way,kind,long,dark] of marks){if(t>until)continue;const c=Math.cos(way)*dpr,n=Math.sin(way)*dpr,w=long*s,X=px(x),Y=py(y);if(X<-w||Y<-w||X>ctx.canvas.width/dpr+w||Y>ctx.canvas.height/dpr+w)continue;
-  ctx.setTransform(c,n,-n,c,X*dpr,Y*dpr);ctx.globalAlpha=dark;ctx.drawImage(A,Math.floor(Math.abs(x*7.3+y*3.1)*10)%8*64,kind*64,64,64,-w/2,-w/2,w,w);}
+/** stamps marks into a picture. at: where a yard is in it, s: how many pixels a yard is @param {CanvasRenderingContext2D} ctx @param {Mark[]} marks @param {(x:number)=>number} px @param {(y:number)=>number} py @param {number} s @param {number} dpr @param {number} [until] @param {number} [tilt] 1: straight from above, as in the picture of the whole field */
+function fvStamp(ctx,marks,px,py,s,dpr,until=Infinity,tilt=1){const A=fvTorn();for(const [t,x,y,way,kind,long,dark] of marks){if(t>until)continue;const c=Math.cos(way)*dpr,n=Math.sin(way)*dpr,w=long*s,X=px(x),Y=py(y);if(X<-w||Y<-w||X>ctx.canvas.width/dpr+w||Y>ctx.canvas.height/dpr+w)continue;
+  ctx.setTransform(c,n*tilt,-n,c*tilt,X*dpr,Y*dpr);ctx.globalAlpha=dark;ctx.drawImage(A,Math.floor(Math.abs(x*7.3+y*3.1)*10)%8*64,kind*64,64,64,-w/2,-w/2,w,w);}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;}
 /** the marks a play leaves, and the pieces of turf it throws up @param {Scene} S @returns {{marks:Mark[],clods:Mark[]}} */
 function fvTread(S){if(S.tread)return S.tread;FVP.flair(S);const t={S,marks:/** @type {Mark[]} */([]),clods:/** @type {Mark[]} */([]),R:seeded(Math.round(S.P0*97+(S.secs||0)*1000)+11),from:Math.max(0,S.play?.Tsnap||0),to:S.secs-.1};
@@ -35602,12 +35605,12 @@ function fvWear(g,n){let w=FV.wear;if(w?.gid!==g.id||w.P!==g.plays||n<w.n){const
   const marks=w.seen.get(w.n)||fvTreadUnseen(g,w.n);fvStamp(w.ctx,wet>1?marks.map((/** @type {Mark} */m)=>/** @type {Mark} */([m[0],m[1],m[2],m[3],m[4],m[5]*wet,Math.min(1,m[6]*wet)])):marks,x=>(x+10)*WEAR_RES,y=>y*WEAR_RES,WEAR_RES,1);}
  return w;}
 /** this play's marks as they are made, and the turf in the air @param {Picture} v @param {Framing} z */
-function fvTearing(v,z){const {S,ctx,sec,on,dpr}=v;if(!S?.sim||!S.act||FV.wx==='snow'&&!FV.show)return;const {marks,clods}=fvTread(S),{px,py,s}=z;if(S.laid!==FV.wear)fvStamp(ctx,marks,px,py,s,dpr,sec);if(!on)return;
+function fvTearing(v,z){const {S,ctx,sec,on,dpr}=v;if(!S?.sim||!S.act||FV.wx==='snow'&&!FV.show)return;const {marks,clods}=fvTread(S),{px,py,s}=z;if(S.laid!==FV.wear)fvStamp(ctx,marks,px,py,s,dpr,sec,FV_TILT);if(!on)return;
  for(const [t,x,y,way,hard,size,hue] of clods){const u=sec-t,up=2.1+hard*.6,z0=up*u-5.3*u*u;if(u<0||z0<-.02)continue;const X=px(x+Math.cos(way)*hard*u),Y=py(y+Math.sin(way)*hard*u),r=size*s;ctx.fillStyle='rgba(8,24,10,.3)';ctx.fillRect(X-r*.5,Y-r*.2,r,r*.5);
   const a=way+u*(9+hue*4),c=Math.cos(a)*dpr,n=Math.sin(a)*dpr;ctx.setTransform(c,n,-n,c,X*dpr,(Y-z0*s*.84)*dpr);ctx.fillStyle=hue%2?'#4A3219':'#5A3F22';ctx.fillRect(-r*.5,-r*.35,r,r*.7);ctx.fillStyle=hue<2?'#4F8F3E':'#2F6B30';ctx.fillRect(-r*.5,-r*.6,r,r*.34);ctx.setTransform(dpr,0,0,dpr,0,0);}}
 /** the people, painted on; once more when the lettering for their backs has loaded @param {Game} g @param {Loose} cv @param {CanvasRenderingContext2D} p @param {string} side @param {number} res @param {number} reach */
 function fvEdgePeople(g,cv,p,side,res,reach){const x0=side==='east'?110:-10-reach,y0=side==='north'?-FV_APRON:side==='south'?FV_FW:0,x1=x0+cv.width/res,y1=y0+cv.height/res,font='800 116px "Saira Condensed"';
- const paint=(/** @type {number} */again)=>{try{p.setTransform(1,0,0,1,0,0);p.setLineDash([]);FVP.paint(p,(/** @type {number} */x)=>(x-x0)*res,(/** @type {number} */y)=>(y-y0)*res,res,x0,x1,y0,y1,again);}catch(e){softErr('painting the sidelines',e);}};
+ const paint=(/** @type {number} */again)=>{try{p.setTransform(1,0,0,1/FV_TILT,0,0);p.setLineDash([]);FVP.paint(p,(/** @type {number} */x)=>(x-x0)*res,(/** @type {number} */y)=>(y-y0)*res*FV_TILT,res,x0,x1,y0,y1,again);}catch(e){softErr('painting the sidelines',e);}};
  paint(0);if(M3.ready())return;/* their numbers are on the model */try{if(document.fonts&&!document.fonts.check(font))document.fonts.load(font).then(()=>{if(FV.edgeGame===g&&!cv.still)paint(1);},()=>{});}catch(e){}}
 function fvMountEdge(turf,g){
  if(!g||turf._edgeGame===g)return;
@@ -36941,7 +36944,6 @@ const FVS=(()=>{
     if(q===k){if(q.downT!=null&&q.ev.some((/** @type {Loose} */e)=>e.k==='fall'&&t<e.t1))return;q.downT=null;W.wk9??=[q.u+2.5,q.v+(q.v<M.vHi-10?6:-6)];go(q,W.wk9[0],W.wk9[1],1.7,1);if(!q.cel)show(q,'nope',t);return true;}
     const d=hyp(k.u-q.u,k.v-q.v);if(k.cel&&d<9&&!q.pr&&upright(q)&&!low(q)){go(q,k.u+Math.cos(q.ph)*1.4,k.v-Math.abs(Math.sin(q.ph))*1.3-.3,4.4,.9);face(q,at(q,k.u,k.v),8);if(d<2&&!q.cel)show(q,'clap',t);return true;}},
     /* the whistle has gone and they have let go of him */
-   walksOut(/** @type {FieldMan} */q){if(!W.stood||q!==W.car||t<W.stood+.34)return;q.downT=q.mv=q.on=null;q.k=1;W.wk9??=[q.u-4,q.v+(q.v<M.vHi-10?5:-5)];go(q,W.wk9[0],W.wk9[1],1.7,1);return true;},
    /* he made the play: whoever lies on him gets off, he is up and lets everybody know, and those near him come over */
    isDown(/** @type {FieldMan} */q){if(q.downT!=null&&t>q.downT){q.k=1;return true;}},
    touching(/** @type {FieldMan} */q){if(q.sc){/* the few tenths when the two of them touch are placed exactly: hands on chests, bodies beside each other, never inside each other */const P=q.sc,T=t-P.t0;if(T<P.d){const g=P.f(T),w=ease(T/P.b),x=P.a[0]+P.v[0]*T*(1-w),y=P.a[1]+P.v[1]*T*(1-w);let nu=lerp(x,g[0],w),nv=lerp(y,g[1],w);const mx=12.5*H,L=hyp(nu-q.u,nv-q.v);if(L>mx){nu=q.u+(nu-q.u)*mx/L;nv=q.v+(nv-q.v)*mx/L;}q.k=0;q.vu=(nu-q.u)/H;q.vv=(nv-q.v)/H;q.u=nu;q.v=nv;if(C&&P.look)face(q,at(q,C.u,C.v),14);return true;}q.vu*=.4;q.vv*=.4;q.sc=null;}},
@@ -37353,13 +37355,13 @@ const FVS=(()=>{
    wrap(k,c,{D0,up,th,blow}){if(I.kind==='sack'&&!c.ko)return landsOn(k,c,blow,D0,.14);if(k.trp===2)k.ev=k.ev.filter(z=>!(z.k==='fall'&&z.dive&&z.t0>t-.3));k.ev.push({k:'fall',t0:Math.max(t+.26,D0-.56),d:.5,th,tk:1,sup:0,dive:0,...(W.rec?{t1:99}:up)});}};
   /** @type {(c:FieldMan,k:FieldMan,r:CarryResult,e:At&{du:number,dv:number})=>void} */
   const takeDown=(c,k,r,e)=>{const {trip,hit,kind,on,to,ahead,front,room,over,side}=collides(c,k,r,e),{run,V}=W.tkm;
-   /* wrapped up at a run he is falling while he still moves: how long it takes is how far he is carried. A man who was hardly moving is held up and wrestled down */if((I.kind==='sack'||run>3.5)&&!W.rec&&!I.fum){const quick=.1*+(kind!=='wrap');W.down9=cl(.48-quick+Math.max(0,room)*.7/Math.max(2,V),.72-quick,1.1-quick);W.Td=W.Tc+W.down9-.06;}
+   /* wrapped up at a run he is falling while he still moves: how long it takes is how far he is carried */if(!W.rec&&!I.fum){const quick=.1*+(kind!=='wrap');W.down9=cl(.48-quick+Math.max(0,room)*.7/Math.max(2,V),.72-quick,1.1-quick);W.Td=W.Tc+W.down9-.06;}
    const low=to[1]>.6,lean=cl(to[1],-.42,-.24),fd=alongField(Math.atan2(ahead[1],ahead[0])),th=trip?fd:Math.atan2(low?-.42:-lean,-side);
    k.fz=low?1:-1;k.sq=Math.atan2(low?.42:lean,side);c.th0=c.th;W.gof=over?1:0;k.fd=over?fd:th;
    /* which way he goes down: with the blow, with the weight on his back, or over his own feet */
    const planned=over?fd:Math.atan2(cl(-to[1],-.42,.42),front>.1?-Math.sign(ahead[0]||1):-side),blow=W.b9=theBlow(c,k,to,hit?3.2:2.4),falls=fallsWhere(c,k,r,e,kind,blow,planned),sup=(!W.gof||I.kind==='sack')&&Math.abs(angd(c.th,falls))>PI/2,D0=Td2(),up={up:1,t1:D0+1.7+(k.n%3)*.15};if(W.cut9)k.cq=[k.u,k.v,k.vu,k.vv,k.v>c.v+.35?1:-1];
-   const when=hit?{t0:t+.06,d:sup?.42:.34}:trip?{t0:t+.16,d:.38}:{t0:Math.max(t+.2,D0-.6),d:.5};
-   c.ev.push({k:'tkd',ty:kind,t0:t,t1:D0+.1,sup:sup?1:0,s:to[1]*ahead[0]-to[0]*ahead[1]>0?1:-1},{k:'fall',...when,q9:hit?1:0,t1:99,th:sup?falls+PI:falls,sup:sup?1:0,carry:1});
+   const flip=W.cut9&&run>4.5&&(c.ph*5.3)%1<.55?1:0,when=flip?{t0:t+.03,d:.58,flip}:hit?{t0:t+.06,d:sup?.42:.34}:trip?{t0:t+.16,d:.38}:{t0:Math.max(t+.2,D0-.6),d:.5};
+   c.ev.push({k:'tkd',ty:kind,t0:t,t1:D0+.1,sup:sup?1:0,s:to[1]*ahead[0]-to[0]*ahead[1]>0?1:-1},{k:'fall',...when,q9:hit?1:0,t1:99,th:sup?falls+PI:falls,sup:sup||flip?1:0,carry:1});
    k.ev.push({k:'tk',ty:kind,t0:t,t1:D0+.45,c,fr:trip?0:k.fz});TACKLER[kind](k,c,{D0,up,fd,th:on&&front<=-.1?fd:th,blow});
    k.g9=on&&front>-.1;/* he is going backward under a man who is falling on him: he hangs on and goes down with him */k.downT=1e9;};
   /* the collision. ahead: where the runner is going; to: where the tackler is from him, front: how much of that is in front of him; room: yards he still has to make; on: he is falling forward; side: the tackler slides round until the two of them are side-on to us, so both bodies and the arms between them can be read */
@@ -37388,7 +37390,7 @@ const FVS=(()=>{
    if(W.tkk==='hit'&&!W.rec&&!W.ext&&!W.stf){/* off his feet he keeps the speed the blow gave him, and the turf takes what is left */const f=lastFall(c),lands=f?Math.max(.28,f.t0+(f.d||.34)-W.Tc):.36;W.slf=(/** @type {number} */T)=>T<=0?0:T<lands?.82*T/lands:Math.min(1,.82+.18*(1-Math.exp(-(T-lands)/.06))/(1-Math.exp(-5)));}};
   /* where the tackler is, T seconds into it: his own momentum closes the gap first, then he is carried along, and he swings him down alongside so both men can be seen */
   /** @type {(c:FieldMan,k:FieldMan,e:At,T:number)=>{at:number[],a:number}} */
-  const tacklerAt=(c,k,e,T)=>{const g0=hyp(...k.gap),trip=W.tkk==='trip',hit=W.tkk==='hit',arm=trip?2.2:hit?lerp(1.52,2,ease(cl((T-.03)/.26,0,1))):(k.fz>0?.22:0)+lerp(1.22,W.stood?1.22:k.g9?1.9:1.62,ease(cl((t-Td2()+.46)/.36,0,1))),g=g0<1.6?lerp(g0,arm,ease(T/(trip?.2:.22))):Math.max(arm,g0-7*T);
+  const tacklerAt=(c,k,e,T)=>{const g0=hyp(...k.gap),trip=W.tkk==='trip',hit=W.tkk==='hit',arm=trip?2.2:hit?lerp(1.52,2,ease(cl((T-.03)/.26,0,1))):(k.fz>0?.22:0)+lerp(1.22,k.g9?1.9:1.62,ease(cl((t-Td2()+.46)/.36,0,1))),g=g0<1.6?lerp(g0,arm,ease(T/(trip?.2:.22))):Math.max(arm,g0-7*T);
    const a0=Math.atan2(k.gap[1],k.gap[0]),a=a0+angd(a0,trip?k.fd+PI:k.sq)*ease(cl(T/(trip?.6:.3),0,1))*(hit?.3:1),push=T*Math.exp(-T/.07)*(g0<1.9?0:.8);let u=c.u+Math.cos(a)*g+k.rv[0]*push,v=c.v+Math.sin(a)*g+k.rv[1]*push;
    if(k.dt9){const q=k.dt9,z=ease(cl((T-q[2])/.36,0,1));u=lerp(u,c.u-q[0]*.95,z);v=lerp(v,c.v-q[1]*.95+q[3],z);}
    if(W.cut9&&k.cq){const q=k.cq,z=1-Math.exp(-T/.1);u=q[0]+cl(q[2]*.1,-.4,.4)*z;v=q[1]+(e.v+q[4]*.8-q[1])*z;}return {at:[u,v],a};};
@@ -37398,8 +37400,8 @@ const FVS=(()=>{
   const goDown=(c,k,r,e,T)=>{const f=W.slf(T*(W.stf?1.3:1)),to=[lerp(e.u,r.end[0],f),lerp(e.v,r.end[1],f)];
    for(const m of W.imp||[]){/* a second hit may rock a man reaching for the sticks, but it cannot take back the spot that gives him the first down: only the sideways part of it stays */const g=1-Math.exp(-(t-m.t)/.13);to[0]+=m.p[0]*g*(W.runMarkReach?1-ease(cl((t-m.t)/.42,0,1)):1);to[1]+=m.p[1]*g;}
    /* the tackle was over before the ball came loose: whoever is on the ground stays where he is */
-   const jumps=(/** @type {FieldMan} */q,/** @type {number[]} */z)=>T>.12&&hyp(z[0]-q.u,z[1]-q.v)>.45,own=!!c.hu&&t>c.hu;if(!own)c.k=0;
-   if(!(t<Td2()+.3)||jumps(c,to)){if(!own)c.vu=c.vv=0;if(!k)return;if(k.hu&&t>k.hu){/* back on his feet after the hit */k.downT=null;k.k=1;if(k.on)k.on=null;}else{k.k=0;k.vu=k.vv=0;}return;}
+   const jumps=(/** @type {FieldMan} */q,/** @type {number[]} */z)=>T>.12&&hyp(z[0]-q.u,z[1]-q.v)>.45;c.k=0;
+   if(!(t<Td2()+.3)||jumps(c,to)){c.vu=c.vv=0;if(!k)return;if(k.hu&&t>k.hu){/* back on his feet after the hit */k.downT=null;k.k=1;if(k.on)k.on=null;}else{k.k=0;k.vu=k.vv=0;}return;}
    carryTo(c,to);c.fa=c.th0??null;if(!k)return;k.k=0;const w=tacklerAt(c,k,e,T);if(jumps(k,w.at))k.vu=k.vv=0;else{carryTo(k,w.at);face(k,w.a+PI,14);}};
   /* ---- everybody who can get there helps ---- */
   /* the way in has to be clear of the men already down there, and may not cut across the runner's front */
@@ -37408,19 +37410,14 @@ const FVS=(()=>{
    const L=[to[0]-x.u,to[1]-x.v],d=hyp(L[0],L[1])||1;return ![c,k,{u:r.end[0],v:r.end[1]}].some(o=>{if(!o)return false;const f=cl(((o.u-x.u)*L[0]+(o.v-x.v)*L[1])/(d*d),0,1);return hyp(x.u+L[0]*f-o.u,x.v+L[1]*f-o.v)<.75&&f<.92&&f>.08;});};
   /* one more man takes the open side and goes down with him, or gets hold of him from the far side. Two men bring him down, and you can see all three of them */
   /** @type {(c:FieldMan,k:FieldMan|null,r:CarryResult)=>void} */
-  const callHelp=(c,k,r)=>{W.gT=t+.05;if(!W.stood)W.gang=[];const trip=W.tkk==='trip',hit=W.tkk==='hit',sq=k?Math.sign(Math.cos(k.sq??0)):0,kx=k?sq*(trip?Math.sign(k.u-c.u||1)*(sq||1):1):0,open=k?-(kx||1):-Math.sign(c.vu||1),until=Td2()+(W.dvc?.35:.02),[E,G]=r.end;
+  const callHelp=(c,k,r)=>{W.gT=t+.05;W.gang=[];const trip=W.tkk==='trip',hit=W.tkk==='hit',sq=k?Math.sign(Math.cos(k.sq??0)):0,kx=k?sq*(trip?Math.sign(k.u-c.u||1)*(sq||1):1):0,open=k?-(kx||1):-Math.sign(c.vu||1),until=Td2()+(W.dvc?.35:.02),[E,G]=r.end;
    const legs=-(Math.sign(Math.cos((lastFall(c)||{}).th??0))||1)*1.3,noLegs=trip||hit/* he is on his back with his legs in the air */||k&&k.fz>0&&W.tkk==='wrap'&&Math.sign(legs)===sq;/* that end belongs to the man who has his ankles */
    const SPOTS=[{n:'opp',x:open,to:[E+open*1.4,G-.1],early:trip||hit?.5:.22,fits:()=>true},{n:'far',x:-open*.12,to:[E+-open*.12,G-1],early:0,fits:(/** @type {FieldMan} */x)=>!(x.v>Math.min(c.v,G)-.15)},...(noLegs?[]:[{n:'leg',x:legs,to:[E+legs,G+.78],early:0,fits:(/** @type {FieldMan} */x)=>!(x.v<Math.max(c.v,G)+.1)}])];
-   const free=men.filter(x=>x.tm!==c.tm&&x!==k&&!x.pr&&upright(x)&&x.on==null&&x!==qb&&gapTo(x,c)<(W.stood?9:6)&&!W.gang.some((/** @type {Loose} */g)=>g.q===x));
+   const free=men.filter(x=>x.tm!==c.tm&&x!==k&&!x.pr&&upright(x)&&x.on==null&&x!==qb&&gapTo(x,c)<6);
    /* whoever can get in without running across the front of the runner goes first; the other way round he swings wide. He joins in while there is still a tackle to make, never onto a man who is already down */
    for(const wide of [0,1])for(const s of SPOTS){if(W.gang.some((/** @type {Loose} */g)=>g.sl.n===s.n))continue;const far=(/** @type {FieldMan} */x)=>hyp(s.to[0]-x.u,s.to[1]-x.v)-(x===W.lnk?.6:0);
     const q=bestOf(free.filter(x=>{const cross=s.n!=='far'&&x.v>c.v+.3&&(x.u-c.u)*(s.to[0]-c.u)<.25?1:0;return cross<=wide&&!(t+(far(x)/(x.top*.9)+.12+cross*.12)>until-s.early)&&s.fits(x)&&wayIn(x,s.to,c,k,r);}),far);
     if(!q)continue;q.lat=0;W.gang.push({q,d:far(q),sl:{n:s.n,x:s.x}});if(s.n==='opp'&&k&&W.gof&&W.tkk==='wrap'&&s.x*DS(c)>0)meetHeadOn(c,k,q,far(q),r);return;}};
-  /* help is there and his legs are still going: nobody goes down. They hold him up until the whistle, then they let go of him and he walks out of it with the ball */
-  /** @type {(c:FieldMan,k:FieldMan,r:CarryResult)=>void} */
-  const stoodUp=(c,k,r)=>{W.stood=t+1.5+(c.ph%1)*.35;W.down9=W.stood-W.Tc;W.Td=W.stood-.06;W.setEnd(W.stood+2.3);c.hu=k.hu=W.stood+.34;r.end=[r.end[0]+DS(c)*(/** @type {number} */(W.off9)-.25),r.end[1]];W.slf=null;
-   for(const q of [c,k]){q.ev=q.ev.filter(z=>z.k!=='fall'||z.t0<t);for(const z of q.ev)if(/^tkd?$/.test(z.k))z.t1=W.stood+.3;}callHelp(c,k,r);};
-  const staysUp=(/** @type {FieldMan} */c)=>!W.stood&&W.gang?.length&&W.tkk==='wrap'&&W.off9!=null&&!W.stf&&!W.ext&&!W.rec&&!W.st&&!W.sack&&!I.fum&&!I.td&&!I.oob&&!hero(W)&&((c.ph*7.3)%1)*40<rate(c.pl,'str')-58;
   /* the first man is only being dragged; the second one is coming from the front with a full head of steam. Weigh the two sides against each other */
   /** @type {(c:FieldMan,k:FieldMan,q:FieldMan,d:number,r:CarryResult)=>void} */
   const meetHeadOn=(c,k,q,d,r)=>{const both=lbs(c,210,70)+lbs(k,205,75),his=lbs(q,205,75),there=t+d/(q.top*.9)+.05,v=Math.min(q.top,hyp(q.vu,q.vv)+2.5),V=((W.tkm&&W.tkm.V)||3)*cl(1-(there-t)/.9,.2,1),f=lastFall(c),tkd=c.ev.filter(z=>z.k==='tkd').pop();W.early=1;
@@ -37436,7 +37433,7 @@ const FVS=(()=>{
   const hitsPile=(g,c,k,D0)=>{const z=g.q,far=g.sl.n!=='opp',mc=lbs(c,210,70),mk=k?lbs(k,205,75):0,mz=lbs(z,205,75),share=mz/(mc+mk+mz)*.42*cl((D0+.12-t)/.35,.15,1),w=(g.rv||[0,0]).map((/** @type {number} */x)=>x*share),dn=DS(c),l=hyp(...w),most=W.stf&&!far?.95:.5,s=l>most?most/l:1,rise=(z.n%3)*.08;
    g.on=z.on=t;w[0]*=s;w[1]*=s;if(w[0]*dn>.1)w[0]=.1*dn;(W.imp=W.imp||[]).push({t,p:w});rocks(c,.34,cl(l*1.6,.2,1),w[1]);
    z.downT=1e9;z.ev.push({k:'wrap',t0:t-.12,t1:D0+(far?.2:.35),kind:'gang'});
-   g.up=!W.dvc&&!W.stf&&k&&(W.stood&&!far||(z.n*7+c.n*3+Math.round(W.Tc*30))%5<(far?4:3));if(g.up)z.ev.push({k:'over',t0:t+.02,t1:D0+.62+rise});else if(far||W.dvc)z.ev.push({k:'knee',t0:Math.max(t+.08,D0-.22),t1:Math.max(t+.45,D0+.3+rise)});else z.ev.push({k:'fall',t0:Math.max(t+.12,D0-.36),d:.42,t1:D0+1.55+(z.n%3)*.18,up:1,tk:1,wrap:1,th:Math.atan2(0,-g.sl.x)});};
+   g.up=!W.dvc&&!W.stf&&k&&(z.n*7+c.n*3+Math.round(W.Tc*30))%5<(far?4:3);if(g.up)z.ev.push({k:'over',t0:t+.02,t1:D0+.62+rise});else if(far||W.dvc)z.ev.push({k:'knee',t0:Math.max(t+.08,D0-.22),t1:Math.max(t+.45,D0+.3+rise)});else z.ev.push({k:'fall',t0:Math.max(t+.12,D0-.36),d:.42,t1:D0+1.55+(z.n%3)*.18,up:1,tk:1,wrap:1,th:Math.atan2(0,-g.sl.x)});};
   /** @type {(g:Loose,c:FieldMan,k:FieldMan|null)=>void} */
   const helps=(g,c,k)=>{if(g.out)return;const z=g.q,D0=Td2(),on=g.on!=null;
    if((g.up||g.sl.n!=='opp')&&!W.dvc&&on&&t>D0+.42+(z.n%3)*.08){/* the job is done: he pushes himself up off the pile and backs away from it */g.out=1;z.downT=null;z.on=null;z.k=1;return;}
@@ -37449,7 +37446,6 @@ const FVS=(()=>{
   const bringDown=()=>{const c=W.car,r=W.res;if(!r||!r.end||!(t>=W.Tc)||!c||W.upT&&t>W.upT+.3)return false;const T=t-W.Tc,left=Td2()-W.Tc,e=r.P.end();if(!W.hit&&hitLands(c,r,e))return true;const k=W.tk;
    if(!W.slf&&!W.spotd)spotBall(c,k,r,e);if(!W.slf)planSlide(c,r,e,left);goDown(c,k,r,e,T);
    if(!W.rec&&(!W.gang||!W.gang.length&&t>=W.gT&&t<Td2()-.3))callHelp(c,k,r);/* nobody had a way in: he looks again in a moment */
-   if(k&&staysUp(c))stoodUp(c,k,r);else if(W.stood&&t>W.gT+.15&&t<W.stood-.5&&W.gang.length<3)callHelp(c,k,r);
    for(const g of W.gang||[])helps(g,c,k);return false;};
   /* a blocker who never got to his man has lost him once that man is closer to the ball than to the block: he is free, and he plays the runner */
   const blockLost=()=>{const c=W.car;if(!c||W.sack||W.st||!(t>(W.pass?W.Ta:(W.Tm||snap)+.15)))return;for(const p of [...W.pairs]){if(p.st!==0||p.d.tm===c.tm||p.d.downT!=null)continue;const D=gapTo(p.d,c),B=gapTo(p.d,p.b);if(D<3.4&&B>1.75&&D<B+.9)shed(p,0);}};
@@ -37513,7 +37509,7 @@ const FVS=(()=>{
    /* with a second man on, the first stands off to one side: the block is measured from the rusher, or the three of them walk sideways into the next block */p.a[0]+=(lerp((b.u+d.u)/2,d.u-p.n[0]*h,two)-p.a[0])*.12;p.a[1]+=(lerp((b.v+d.v)/2,d.v-p.n[1]*h,two)-p.a[1])*.12;};
   /** @type {(C:FieldMan|null)=>void} */
   /** a yard to get, and no room: the blocks nearest the ball go down with the runner, the blocker over his man, and it ends in a heap @type {(p:Block,C:FieldMan|null)=>boolean} */
-  const heaps=(p,C)=>{if(!C||!W.hit||W.pass||W.st||W.rec||!W.res?.end||W.stood||I.gain>2||p.hk||p.k==='stalk'||t>W.Tc+.45)return false;const {b,d}=p,l=U(d.u-b.u,d.v-b.v),tight=splits(W)<1.4;
+  const heaps=(p,C)=>{if(!C||!W.hit||W.pass||W.st||W.rec||!W.res?.end||I.gain>2||p.hk||p.k==='stalk'||t>W.Tc+.45)return false;const {b,d}=p,l=U(d.u-b.u,d.v-b.v),tight=splits(W)<1.4;
    if(p.hp==null)p.hp=W.rr(0,1)<(tight?.8:.3)?W.Tc+.06+p.r*.3:99;if(t<p.hp||d===W.tk||!upright(b)||!upright(d)||gapTo(d,C)>4.6||gapTo(d,C)<1.5||men.some(z=>z!==b&&z!==d&&!(z.big===1&&upright(z))&&hyp(z.u-d.u-l[0]*.9,z.v-d.v-l[1]*.9)<1.1))return false;
    shed(p);const th=Math.atan2(l[1]*.4,l[0]),up=W.Tc+2+p.r*1.1;d.mv=[l[0]*1.5,l[1]*1.5];b.mv=[l[0]*1.1,l[1]*1.1];d.ev.push({k:'fall',t0:t,d:.46,t1:up+.35,up:1,sup:1,th:th+PI});b.ev.push({k:'fall',t0:t+.1,d:.5,t1:up,up:1,th});return true;};
   const blockTicks=(/** @type {FieldMan|null} */C)=>{for(const p of W.pairs){if(p.st>1||p.st===0&&!meets(p))continue;const {b}=p,pass=p.k==='pass'&&W.pass,T=t-p.t;if(pancakes(p,T)||heaps(p,C))continue;if(blockOver(p)){shed(p);b.job='lead';continue;}
@@ -38527,7 +38523,7 @@ const FVP=(()=>{
   run:{...OVER,arm:[[0,-.18,.62,.04],[.18,-.26,.64,.22],[.34,-.04,.6,.34],[.5,.5,.42,.36],[.64,.62,.14,.02],[.84,.34,-.2,-.34],[1,.26,-.22,-.42]],body:[[0,.9,0,0,0,0,.14,.04,-.46,0],[.3,.9,0,.02,.1,0,.14,.04,-.44,0],[.5,.94,0,.06,.14,0,.2,-.06,.36,0],[.75,.92,0,.06,.14,0,.34,-.12,.66,.05],[1,.92,0,.03,.05,0,.3,-.04,.4,0]],front:[],back:[]}};
  /* doing nothing at all */
  /** @type {Partial<Pose>} */
- const STILL={big:0,low:0,back:0,pedal:0,long:0,sprint:0,chop:0,sm:0,block:0,pb:0,sway:0,wrap:0,held:0,stum:0,rk:0,hipt:0,qb:0,shuf:0,press:0,sc:0,yw:0,dk9:0,fall:0,mk:0,rk9:0,wl:0,toe:0,stop:0,sink:0,over:0,fire:0,turn9:0,dig9:0,past:0,spn:0,hit:0,clamp:0,dn9:0,kn:0,pin:0,carry:0,give:0,ga:0,pocket:0,swat:0,up:0,nod:0,shv:0,ext:0,show:0,st:1,idk:1,tb:1,qhi:0,tup:0,sky:0,dvc:0,roll:0};
+ const STILL={big:0,low:0,back:0,pedal:0,long:0,sprint:0,chop:0,sm:0,block:0,pb:0,sway:0,wrap:0,held:0,stum:0,rk:0,hipt:0,qb:0,shuf:0,press:0,sc:0,yw:0,dk9:0,fall:0,flip:0,mk:0,rk9:0,wl:0,toe:0,stop:0,sink:0,over:0,fire:0,turn9:0,dig9:0,past:0,spn:0,hit:0,clamp:0,dn9:0,kn:0,pin:0,carry:0,give:0,ga:0,pocket:0,swat:0,up:0,nod:0,shv:0,ext:0,show:0,st:1,idk:1,tb:1,qhi:0,tup:0,sky:0,dvc:0,roll:0};
  class Figure{
   /** @param {FullPose} o */
   constructor(o){
@@ -38888,13 +38884,17 @@ const FVP=(()=>{
   if(show>.01){const h=reach(from,[X+.16,ns*(sw+.12),Z+.72],.8);armTo(b,J,near,h,show,.42,[.1,ns*.9,-.1]);ball=toward(ball,[h[0]+.03,h[1],h[2]+.12],show);tip=toward(tip,[h[0]+.12,h[1],h[2]+.42],show);if(show>.3)J.tk=null;}
   J.ball=ball;J.btip=tip;
  }
+ /* hit low at a run: round his own hips, all the way over, to where a man flat on his back would be. w: 0 on his feet, 1 down */
+ /** @type {(J:Joints,w:number)=>void} */
+ function headOverHeels(J,w){const [hx,,hz]=J.hip,a=w*(2*Math.PI-1.45),c=Math.cos(a),s=Math.sin(a),e=Math.cos(1.45),d=Math.sin(1.45),x=lerp(hx,hx*e-hz*d+.8,w),z=lerp(hz,hz*e+hx*d+.05,w*w)+.42*Math.sin(Math.PI*w);
+  moveAll(J,q=>[x+(q[0]-hx)*c+(q[2]-hz)*s,q[1],Math.max(.12,z+(q[2]-hz)*c-(q[0]-hx)*s)]);}
  /* the whole body leans into a turn, and as he falls it turns about his feet until it lies on the turf */
  /** @type {(b:Figure,J:Joints)=>void} */
  function tipOver(b,J){
-  const {roll,big,ph,block,fall,sup,gr}=b.o,ro=(1-Math.min(1,fall*3))*.6*Math.tanh(roll/.6)+.075*big*b.run*Math.sin(ph)*(block?0:1);if(b.crouch)moveAll(J,q=>[q[0]-.3*b.crouch,q[1],q[2]]);
+  const {roll,big,ph,block,fall,flip,sup,gr}=b.o,ro=(1-Math.min(1,fall*3))*.6*Math.tanh(roll/.6)+.075*big*b.run*Math.sin(ph)*(block?0:1);if(b.crouch)moveAll(J,q=>[q[0]-.3*b.crouch,q[1],q[2]]);
   if(ro)moveAll(J,q=>[q[0],q[1]+ro*q[2],q[2]*(1-.18*Math.abs(ro))]);if(!fall)return;
   if(gr?.roll){/* over onto his side */const c=Math.cos(gr.roll),s=Math.sin(gr.roll);moveAll(J,q=>[q[0]*c-q[1]*s,q[0]*s+q[1]*c,q[2]],['head','ball','btip']);}
-  const a=(sup?-1:1)*fall*1.45,c=Math.cos(a),s=Math.sin(a),bk=(sup?.8:-.8)*fall;moveAll(J,q=>[q[0]*c+q[2]*s+bk,q[1],Math.max(.12,q[2]*c-q[0]*s+.05*fall)]);J.tip=fall;if(gr)onGround(J,gr,sup);
+  const a=(sup?-1:1)*fall*1.45,c=Math.cos(a),s=Math.sin(a),bk=(sup?.8:-.8)*fall;if(flip&&fall<1)headOverHeels(J,fall);else moveAll(J,q=>[q[0]*c+q[2]*s+bk,q[1],Math.max(.12,q[2]*c-q[0]*s+.05*fall)]);J.tip=fall;if(gr)onGround(J,gr,sup);
  }
  /** @type {(q:Joint,x:number,y:number,z:number,w:number)=>Joint} */
  const shift=(q,x,y,z,w)=>[q[0]+x*w,q[1]+y*w,q[2]+z*w];
@@ -38928,7 +38928,7 @@ const FVP=(()=>{
   tipOver(b,J);handsOf(o,J);return J;
  }
 
- const FY=.62,UZ=.84;   /* ground depth of the body itself, and how tall an upright yard draws */
+ const FY=FV_TILT,UZ=.84;   /* ground depth of the body itself, and how tall an upright yard draws */
  /* each jersey number is drawn once, large, and kept as a picture, so it can never re-set itself, shimmer or change shape while he runs */
  const nums=new Map();let watchNumFonts=false;
  function numArt(n,col){if(!watchNumFonts&&document.fonts?.addEventListener){
@@ -39252,15 +39252,15 @@ const FVP=(()=>{
   const N=Q.map((q,/** @type {number} */i)=>{const A=Q[Math.max(0,i-1)],B=Q[Math.min(Q.length-1,i+1)],x=B[0]-A[0],y=B[1]-A[1],l=Math.hypot(x,y)||1,k=w*(1-D[i]/len);return [-y/l*k,x/l*k];}),a=Q[0],z=Q[Q.length-1],g=ctx.createLinearGradient(a[0],a[1],z[0],z[1]);g.addColorStop(0,'rgba(255,248,220,.34)');g.addColorStop(.5,'rgba(255,248,220,.13)');g.addColorStop(1,'rgba(255,248,220,0)');
   ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();Q.forEach((q,/** @type {number} */i)=>ctx.lineTo(q[0]+N[i][0],q[1]+N[i][1]));for(let i=Q.length-1;i>=0;i--)ctx.lineTo(Q[i][0]-N[i][0],Q[i][1]-N[i][1]);ctx.closePath();ctx.fill();}
  /* where a ball in the air is, and which way it points */
- const ARC=.62;
+ const ARC=.62,POSTS=1.475/FV_TILT-1;
  const airZ=(a,b,arc,f)=>lerp(a,b,f)+4*arc*f*(1-f);
- function kickY(b,/** @type {number} */t){const f=cl((t-b.s0)/((b.s1-b.s0)||1e-6),0,1),y=lerp(b.A[1],b.B[1],f),up=b.u2?lerp(b.u2[0],b.u2[1],f):0;return y+(y-FV_FW/2)*.475*up-airZ(b.z0,b.z1,(b.hz||0)*ARC,f)*UZ;}
+ function kickY(b,/** @type {number} */t){const f=cl((t-b.s0)/((b.s1-b.s0)||1e-6),0,1),y=lerp(b.A[1],b.B[1],f),up=b.u2?lerp(b.u2[0],b.u2[1],f):0;return (y+(y-FV_FW/2)*POSTS*up)*FY-airZ(b.z0,b.z1,(b.hz||0)*ARC,f)*UZ;}
  function air(b,s){const f=cl((s-b.s0)/((b.s1-b.s0)||1e-6),0,1),h=(b.hz||0)*ARC,T=(b.s1-b.s0)||1,fr=b.sp==='roll'?1-(1-f)*(1-f):f,x=lerp(b.A[0],b.B[0],fr),y=lerp(b.A[1],b.B[1],fr),z=airZ(b.z0,b.z1,h,f),vx=(b.B[0]-b.A[0])/T,vy=(b.B[1]-b.A[1])/T,vz=(b.z1-b.z0+4*h*(1-2*f))/T;let ax,roll;const u=Math.hypot(vx,vy)||.01,t=s-b.s0;
   if(b.sp==='thr'&&!b.toss){ax=[vx,vy,vz*.8];roll=s*30;}else if(b.sp==='snap'){ax=[vx||1,vy,vz];roll=s*20;}else if(b.toss){ax=[-vy*Math.cos(t*7)+vx*Math.sin(t*7)*.4,vx*Math.cos(t*7),u*Math.sin(t*7)];roll=.4;}
   else if(b.sp==='pin'||b.sp==='tee'){ax=[.12,0,1];roll=.3;}else if(b.sp==='drop'){ax=[vx||1,vy,.1];roll=0;}else if(b.sp==='still'||b.sp==='roll'){const g=b.a0||0;ax=[Math.cos(g),Math.sin(g),.06];roll=b.sp==='roll'?Math.hypot(b.B[0]-b.A[0],b.B[1]-b.A[1])*fr*5+.4:.4;}
   else if(b.sp==='kick'||b.sp==='punt'){/* end over end, nose going up and over */const a=t*(b.sp==='punt'?15:13);ax=[vx/u*Math.cos(a),vy/u*Math.cos(a),Math.sin(a)];roll=0;}
   else{const a=t*(b.k2||9)+(b.a0??b.s0*3);ax=[vx/u*Math.cos(a)-vy/u*.35,vy/u*Math.cos(a)+vx/u*.35,Math.sin(a)];roll=a*.7;}
-  if(b.u2){const up=lerp(b.u2[0],b.u2[1],f);return {x:x+(b.upD||1)*1.85*up,y:y+(y-FV_FW/2)*.475*up,z,ax,roll,f,up,gx:x};}
+  if(b.u2){const up=lerp(b.u2[0],b.u2[1],f);return {x:x+(b.upD||1)*1.85*up,y:y+(y-FV_FW/2)*POSTS*up,z,ax,roll,f,up,gx:x};}
   return {x,y,z,ax,roll,f};}
  // Actor events are authored before playback. Index their original references
  // once and retain last-match order, including when the timeline is scrubbed.
@@ -39416,7 +39416,7 @@ const FVP=(()=>{
  /* a move has to beat somebody and there has to be room to plant his foot. Otherwise he just runs */
  function onlyRealMoves(/** @type {Run} */r){const {S,W,c,foes,from,end}=r;let last=-9;
   for(const e of c.ev.filter(e=>/^(juke|spin)$/.test(e.k)&&e.t0>=from-.35).sort(byStart)){if((e.k==='juke'?inHisWay(c,foes,e.t0):beatenBySpin(r,e))&&e.t0>last+.7&&cut(S,W,c,e,end)){last=e.t0;continue;}
-   const [at,near]=e.k==='juke'?[.16,.3]:[.12,.2];if(e.k==='juke')forgetJuke(foes,e);c.ev.splice(c.ev.indexOf(e),1);S.bam=S.bam.filter(b=>!(b.k==='dig'&&b.a===c&&Math.abs(b.t-e.t0-at)<near));}}
+   const [at,near]=e.k==='juke'?[.16,.3]:[.12,.2];if(e.k==='juke')forgetJuke(foes,e);c.ev=c.ev.filter((/** @type {Loose} */x)=>x!==e);S.bam=S.bam.filter(b=>!(b.k==='dig'&&b.a===c&&Math.abs(b.t-e.t0-at)<near));}}
  function forgetJuke(/** @type {Actor[]} */foes,/** @type {Loose} */e){for(const a of foes)a.ev=a.ev.filter(z=>!(z.k==='bite'&&Math.abs(z.t0-e.t0-.1)<.26||z.k==='fall'&&z.up&&z.sup&&Math.abs(z.t0-e.t0-.36)<.05||e.sa===a&&z.k==='stum'&&z.t0>e.t0-.2&&z.t0<e.t0+.9));}
  /* a juke is for a man in his way: ahead of him, within reach of his path, still on his feet, and with no blocker already between them */
  function inHisWay(/** @type {Actor} */c,/** @type {Actor[]} */foes,/** @type {number} */t0){const t=t0+.12,q=on(c,t),p=on(c,Math.max(0,t0-.1)),s=Math.hypot(p.vx,p.vy)||1;
@@ -39757,17 +39757,17 @@ const FVP=(()=>{
  /* --- one picture of the play ---
     fr is the frame: the play, the clock, the ball and everybody's place. me is one man in it, and me.o the pose being built for him. */
  /* the exchange itself. He opens a pocket, the passer puts it in his stomach, he shuts both arms on it, and it goes round the front of him to the arm he carries it in */
-  function grip9(/** @type {Frame} */fr,out){const {fly,seg,sec,qb,s,S,ds}=fr;if(!fr.bw||!live.lb||solidMen())return;if(fly){/* and as it leaves him it goes over the helmet, not behind it */const u=seg.sp==='thr'&&!seg.toss?(sec-seg.s0)/.2:1,z=u<1&&u>=0&&out.find(z=>z.a===qb);if(z&&z.J.head){const L=live.lb,k=z.L.hs||TALL,c=Math.cos(z.th),n=Math.sin(z.th),H=z.J.head,dx=(L.x-z.q.x)/k-(H[0]*c-H[1]*n),dy=(L.y-z.q.y)/k-L.z*UZ/k-((H[0]*n+H[1]*c)*FY-H[2]*UZ-z.lift/s/k),d=Math.hypot(dx,dy)||1;if(d<.5&&dy<.3){const g=(.5-d)*(1-ez(cl((u-.6)/.4,0,1)));L.x+=dx/d*g*k;L.z-=dy/d*g*k/UZ;}}return;}const z=out.find(z=>z.has&&z.o.thr!=null&&z.o.hasBall);if(!z||!z.J.sh||!z.J.head)return;const L=live.lb,L0=[L.x,L.z],k=z.L.hs||TALL,w=cl((z.o.tb??1)*1.6,0,1),c=Math.cos(z.th),n=Math.sin(z.th),H=z.J.head,lf=z.lift/s;
+  function grip9(/** @type {Frame} */fr,out){const {fly,seg,sec,qb,s,S,ds}=fr;if(!fr.bw||!live.lb||solidMen())return;if(fly){/* and as it leaves him it goes over the helmet, not behind it */const u=seg.sp==='thr'&&!seg.toss?(sec-seg.s0)/.2:1,z=u<1&&u>=0&&out.find(z=>z.a===qb);if(z&&z.J.head){const L=live.lb,k=z.L.hs||TALL,c=Math.cos(z.th),n=Math.sin(z.th),H=z.J.head,dx=(L.x-z.q.x)/k-(H[0]*c-H[1]*n),dy=(L.y-z.q.y)/k*FY-L.z*UZ/k-((H[0]*n+H[1]*c)*FY-H[2]*UZ-z.lift/s/k),d=Math.hypot(dx,dy)||1;if(d<.5&&dy<.3){const g=(.5-d)*(1-ez(cl((u-.6)/.4,0,1)));L.x+=dx/d*g*k;L.z-=dy/d*g*k/UZ;}}return;}const z=out.find(z=>z.has&&z.o.thr!=null&&z.o.hasBall);if(!z||!z.J.sh||!z.J.head)return;const L=live.lb,L0=[L.x,L.z],k=z.L.hs||TALL,w=cl((z.o.tb??1)*1.6,0,1),c=Math.cos(z.th),n=Math.sin(z.th),H=z.J.head,lf=z.lift/s;
    /* the helmet and the ball as they are seen: if they would touch, the ball goes round it */
-   const hx=H[0]*c-H[1]*n,hy=(H[0]*n+H[1]*c)*FY-H[2]*UZ-lf/k,bx=(L.x-z.q.x)/k,by=(L.y-z.q.y)/k-L.z*UZ/k,R=.5,bk=-S.dir;let dx=bx-hx,dy=by-hy,d;/* cocked, it stays behind his ear, where the arm that has it can be seen; it only comes over the top as he lets it go */if(dy<.35&&!/toss|flick|side/.test(z.o.tt||'')){const wn=.5*(1-ez(cl((z.o.thr-.38)/.12,0,1)))*ez(cl((.35-dy)/.4,0,1)),g=(wn-dx*bk)*w;if(g>0){dx+=bk*g;L.x+=bk*g*k;}}d=Math.hypot(dx,dy);if(d<R){const u=(R-d)*w,vy=dy-.3*(1-d/R),l9=Math.hypot(dx,vy)||1;/* up and round, never through the middle */let X9=dx+dx/l9*u,Y9=dy+vy/l9*u;const d9=Math.hypot(X9,Y9)||1;if(d9<R){const g=1+(R-d9)/d9*w;X9*=g;Y9*=g;}L.x+=(X9-dx)*k;L.z-=(Y9-dy)*k/UZ;}{/* it is carried there, it does not hop there */const M=z.m,t=[L.x-L0[0],L.z-L0[1]],o=M.gs9&&sec-M.gt9<.1&&sec>=M.gt9?M.gs9:[0,0],f=1-Math.exp(-ds/.016);M.gs9=t.map((q,j)=>o[j]+(q-o[j])*f);M.gt9=sec;L.x=L0[0]+M.gs9[0];L.z=L0[1]+M.gs9[1];}
-   const X=(L.x-z.q.x)/k,Y=(L.y-z.q.y)/k/FY,b=[X*c+Y*n,-X*n+Y*c,(L.z-lf/UZ)/k],E=z.J.elbow[1],v=b.map((q,j)=>q-E[j]),l=Math.hypot(...v)||1,h=reach(z.J.sh[1],b.map((q,j)=>q-v[j]/l*.09),1.06),o=z.J.hand[1],D=h.map((q,j)=>(q-o[j])*w);
+   const hx=H[0]*c-H[1]*n,hy=(H[0]*n+H[1]*c)*FY-H[2]*UZ-lf/k,bx=(L.x-z.q.x)/k,by=(L.y-z.q.y)/k*FY-L.z*UZ/k,R=.5,bk=-S.dir;let dx=bx-hx,dy=by-hy,d;/* cocked, it stays behind his ear, where the arm that has it can be seen; it only comes over the top as he lets it go */if(dy<.35&&!/toss|flick|side/.test(z.o.tt||'')){const wn=.5*(1-ez(cl((z.o.thr-.38)/.12,0,1)))*ez(cl((.35-dy)/.4,0,1)),g=(wn-dx*bk)*w;if(g>0){dx+=bk*g;L.x+=bk*g*k;}}d=Math.hypot(dx,dy);if(d<R){const u=(R-d)*w,vy=dy-.3*(1-d/R),l9=Math.hypot(dx,vy)||1;/* up and round, never through the middle */let X9=dx+dx/l9*u,Y9=dy+vy/l9*u;const d9=Math.hypot(X9,Y9)||1;if(d9<R){const g=1+(R-d9)/d9*w;X9*=g;Y9*=g;}L.x+=(X9-dx)*k;L.z-=(Y9-dy)*k/UZ;}{/* it is carried there, it does not hop there */const M=z.m,t=[L.x-L0[0],L.z-L0[1]],o=M.gs9&&sec-M.gt9<.1&&sec>=M.gt9?M.gs9:[0,0],f=1-Math.exp(-ds/.016);M.gs9=t.map((q,j)=>o[j]+(q-o[j])*f);M.gt9=sec;L.x=L0[0]+M.gs9[0];L.z=L0[1]+M.gs9[1];}
+   const X=(L.x-z.q.x)/k,Y=(L.y-z.q.y)/k,b=[X*c+Y*n,-X*n+Y*c,(L.z-lf/UZ)/k],E=z.J.elbow[1],v=b.map((q,j)=>q-E[j]),l=Math.hypot(...v)||1,h=reach(z.J.sh[1],b.map((q,j)=>q-v[j]/l*.09),1.06),o=z.J.hand[1],D=h.map((q,j)=>(q-o[j])*w);
    z.J.hand[1]=o.map((q,j)=>q+D[j]);z.J.elbow[1]=E.map((q,j)=>q+D[j]*.45);z.gf=!(chest(z)<.05&&dy>.22);}
  function back9(z){/* running straight away from us, with a little give so it does not flicker */const c=Math.abs(Math.cos(z.th)),on9=(z.b9||0)>(z.m.bk9?.35:.5)&&c<(z.m.bk9?.52:.4);return z.m.bk9=on9;}
  /* --- hands and the ball. A body's own terms are [ahead, to his left, up]; the field's are [x, y, z] --- */
  const scaleOf=z=>z.L.hs||TALL,mix3=(a,b,w)=>a.map((q,j)=>lerp(q,b[j],w)),sideSign=(/** @type {number} */i)=>i?1:-1;
  const turned=(z,p)=>{const c=Math.cos(z.th),n=Math.sin(z.th);return [p[0]*c-p[1]*n,p[0]*n+p[1]*c,p[2]];};
- const toField=(z,p,s)=>{const t=turned(z,p),k=scaleOf(z);return [z.q.x+t[0]*k,z.q.y+t[1]*k*FY,p[2]*k+z.lift/s/UZ];};
- const toBody=(z,p,s)=>{const c=Math.cos(z.th),n=Math.sin(z.th),k=scaleOf(z),dx=(p[0]-z.q.x)/k,dy=(p[1]-z.q.y)/k/FY;return [dx*c+dy*n,-dx*n+dy*c,(p[2]-z.lift/s/UZ)/k];};
+ const toField=(z,p,s)=>{const t=turned(z,p),k=scaleOf(z);return [z.q.x+t[0]*k,z.q.y+t[1]*k,p[2]*k+z.lift/s/UZ];};
+ const toBody=(z,p,s)=>{const c=Math.cos(z.th),n=Math.sin(z.th),k=scaleOf(z),dx=(p[0]-z.q.x)/k,dy=(p[1]-z.q.y)/k;return [dx*c+dy*n,-dx*n+dy*c,(p[2]-z.lift/s/UZ)/k];};
  /* one hand goes to a place, w of the way, and the elbow follows it */
  const putHand=({J},/** @type {number} */i,h,w,at,pole)=>{J.hand[i]=mix3(J.hand[i],h,w);J.elbow[i]=mid(J.sh[i],J.hand[i],at,pole);};
  const grabs=(z,/** @type {number} */i,h,w)=>putHand(z,i,h,w,.43,[-.1,sideSign(i)*.7,-.5]);
@@ -39804,7 +39804,7 @@ const FVP=(()=>{
  function plantFeet(z,s,dt){const {m,o,J}=z;if(!solidMen()||!(dt>0))return;const loose=z.lift>.5||J.tip||(o.fall||0)>.05||o.tw,F=m.ft||(m.ft=[0,1].map(()=>({x:0,y:0,bx:0,by:0,on:false,step:0}))),fade=Math.exp(-dt/.055);
   const feet=F.map((/** @type {Loose} */p,/** @type {number} */i)=>{const f=J.feet[i],[x,y]=toField(z,f,s),down=!loose&&f[2]<.1;
    if(down&&p.on&&!p.step){p.bx=p.x-x;p.by=p.y-y;}else{p.bx*=fade;p.by*=fade;}
-   const far=Math.hypot(p.bx,p.by/FY)/REACH;if(far>3||loose)p.bx=p.by=0;else if(far>1){p.bx/=far;p.by/=far;}if(down&&far>(o.v||o.block?1:.2)&&!p.step&&!F[1-i].step)p.step=STEP;
+   const far=Math.hypot(p.bx,p.by)/REACH;if(far>3||loose)p.bx=p.by=0;else if(far>1){p.bx/=far;p.by/=far;}if(down&&far>(o.v||o.block?1:.2)&&!p.step&&!F[1-i].step)p.step=STEP;
    p.step=loose?0:Math.max(0,p.step-dt);p.on=down;p.x=x+p.bx;p.y=y+p.by;
    const to=toBody(z,[p.x,p.y,0],s);return [to[0],to[1],f[2]+(p.step?.09*Math.sin(Math.PI*p.step/STEP):0)];});
   z.J={...J,feet};}
@@ -39844,7 +39844,7 @@ const FVP=(()=>{
  function swatArm({S,thr,sec,s},z){const d=sec-S.Ta,w=glide((d+.28)/.24)*(1-glide((d-.035)/.16));if(!(w>0))return;const h=toBody(z,[thr.B[0],thr.B[1],thr.z1],s),i=h[1]<0?0:1;putHand(z,i,reach(z.J.sh[i],h,.9),w,.46,[-.1,sideSign(i)*.55,-.45]);}
  /* a ball that is caught comes to the hands, not to the middle of the man. His hands dart about as he reaches: the ball does not */
  function bendToHands(/** @type {Frame} */fr,z){const {fly,seg,sec,ds,s}=fr,E=evAt(z.a,sec,'catch');if(!E||E.no||!(Math.abs(E.t-seg.s1)<.06))return;const left=seg.s1-sec,w=glide(1-left/Math.min(.42,(seg.s1-seg.s0)*.7));if(!(w>0))return;
-  const A=air(seg,seg.s1),now=on(z.a,sec),then=on(z.a,seg.s1),b=inHands(z),t=turned(z,b),k=scaleOf(z),to=[z.q.x+then.x-now.x+t[0]*k-A.x,z.q.y+then.y-now.y+t[1]*k*FY-A.y,b[2]*k+z.lift/s/UZ-A.z],ease=live.bs===seg&&live.bd?1-Math.exp(-ds/.1):1;live.bd=ease===1?to:mix3(live.bd,to,ease);live.bs=seg;
+  const A=air(seg,seg.s1),now=on(z.a,sec),then=on(z.a,seg.s1),b=inHands(z),t=turned(z,b),k=scaleOf(z),to=[z.q.x+then.x-now.x+t[0]*k-A.x,z.q.y+then.y-now.y+t[1]*k-A.y,b[2]*k+z.lift/s/UZ-A.z],ease=live.bs===seg&&live.bd?1-Math.exp(-ds/.1):1;live.bd=ease===1?to:mix3(live.bd,to,ease);live.bs=seg;
   const d=fr.bend=live.bd.map(q=>q*w);if(left<.12){fr.bz=z;z.hb=t[1];}fr.bw={...fly,x:fly.x+d[0],y:fly.y+d[1],z:fly.z+d[2]};}
  const armSide=({m,J})=>m.cb!=null?2*m.cb-1:J.tk[0]?1:-1;
  /* tucked away. In the far arm it is carried up against the front of his chest, where it can be seen; from behind it sits out on his hip, measured from his ribs, wherever he is leaning */
@@ -39981,7 +39981,7 @@ const FVP=(()=>{
  function hisJob(/** @type {Frame} */{S,P,hold,qb,ds},/** @type {Posing} */{a,o,q,m,c,n},/** @type {Loose} */pr,/** @type {number} */k){
   const edge=/^L[04]$|^[HY]$/.test(pr.b.slot),out=Math.sign((pr.b.k[0].y-S.by)*(S.dir>0?1:-1))*(pr.b===a?1:-1)||1;
   if(o.pb){if(edge)o.turn9=out*k*(.55+.45*pr.r);else if(pr.b===a)o.dig9=k*(.5+.5*pr.r);}
-  const y=hold&&hold!==qb&&hold.tm===pr.b.tm?P.get(hold):null;let to=0;if(y){const X=y.x-q.x,Y=(y.y-q.y)/FY,d=Math.hypot(X,Y),side=(-X*n+Y*c)/(d||1);to=cl((4.6-d)/1.6,0,1)*side*(pr.b===a?-.45:1)*k;}
+  const y=hold&&hold!==qb&&hold.tm===pr.b.tm?P.get(hold):null;let to=0;if(y){const X=y.x-q.x,Y=y.y-q.y,d=Math.hypot(X,Y),side=(-X*n+Y*c)/(d||1);to=cl((4.6-d)/1.6,0,1)*side*(pr.b===a?-.45:1)*k;}
   m.past=(m.past||0)+cl(to-(m.past||0),-ds/.22,ds/.22);if(Math.abs(m.past)>.03){if(pr.b===a)o.turn9=(o.turn9||0)+m.past;else o.past=m.past;}}
  function leaning(/** @type {Frame} */fr,/** @type {Posing} */me){const {sec,S,P,ds}=fr,{a,o,q,m,c,n,v}=me,E=me.pr?null:evAt(a,sec,'lean'),x=E&&P.get(S.of.get(E.d));if(!x)return;
   const k=glide((sec-E.t0)/.18)*(1-glide((sec-E.t1+.16)/.16));o.block=k;o.role='b';gripAt(o,sec/.95+a.n*.37,a.n*3.7);o.pb=S.play.pass?1:0;o.sway=.12*Math.sin(sec*2.9+a.n)*k;o.roll+=.08*Math.sin(sec*2.2+a.n*2)*k;o.chop=(m.ch=(m.ch||q.y*3)+ds*(13+v*2));reachTo(o,m,q,x,c,n,k,.5);}
@@ -40000,7 +40000,7 @@ const FVP=(()=>{
    const stays=!won&&m.cs&&m.cs!==cs&&(Math.abs(c9)<.25||evAt(a,sec,'spin')||S.act.some(x=>x.tm!==a.tm&&Math.hypot(P.get(x).x-q.x,P.get(x).y-q.y)<1.3));if(!stays&&m.cs!==cs){m.cs=cs;m.ct=sec;}}
   o.carry=m.cs;const g=m.cs>0?1:0;m.cb=m.cb==null?g:m.cb+cl(g-m.cb,-ds/.34,ds/.34);o.cb=m.cb;}
  /* the hand goes to the tackler's chest, wherever he is, and stays there until he is gone */
- function stiffArm(/** @type {Frame} */fr,/** @type {Posing} */me){const {S,sec,P}=fr,{a,o,q,m,c,n}=me,E=evAt(a,sec,'sarm'),who=E&&S.of.get(E.q);if(!who)return;const y=P.get(who),X=y.x-q.x,Y=(y.y-q.y)/FY,L=Math.hypot(X,Y)||1,k=ramp(sec,E.t0,E.t1,.1,.16),ll=(-X*n+Y*c)/L;
+ function stiffArm(/** @type {Frame} */fr,/** @type {Posing} */me){const {S,sec,P}=fr,{a,o,q,m,c,n}=me,E=evAt(a,sec,'sarm'),who=E&&S.of.get(E.q);if(!who)return;const y=P.get(who),X=y.x-q.x,Y=y.y-q.y,L=Math.hypot(X,Y)||1,k=ramp(sec,E.t0,E.t1,.1,.16),ll=(-X*n+Y*c)/L;
   if(sec<E.t0+.1){const c9=Math.cos(on(a,Math.min(S.secs-.1,sec+.5)).th);m.cs=Math.abs(c9)>.3?(c9>0?1:-1):ll>0?-1:1;}if(sec<E.t1-.16)m.ct=sec-.2;o.stiff=[(X*c+Y*n)/L,ll,k];o.roll-=.3*k*Math.sign(ll||1);m.sq9=sec<E.t1?who:null;o.sq=k;}
  function runsWithIt(/** @type {Frame} */fr,/** @type {Posing} */me){const {S,sec,P,ds}=fr,{a,o,q,m,c,n,v,pl}=me;whichArm(fr,me);let D=null,dd=9;for(const x of S.act)if(x.tm!==a.tm){const y=P.get(x),d=Math.hypot(y.x-q.x,y.y-q.y);if(d<dd&&(y.x-q.x)*q.vx+(y.y-q.y)*q.vy>-v*d*.4){dd=d;D=y;}}
   m.low=(m.low??1)+((dd>5.5&&v>6?0:1)-(m.low??1))*(1-Math.exp(-ds/.25));o.low=m.low*1.4-.4;o.sprint=1-m.low;o.long=1.4*(1-m.low);
@@ -40020,7 +40020,7 @@ const FVP=(()=>{
   else if(E){o.give=hump((sec-E.t0)/(E.t1-E.t0)*1.1);o.shuf=0;}
   if(a===qb&&thr&&sec>thr.s0+.2&&fly)o.lk=Math.atan2(fly.y-q.y,fly.x-q.x);}
  /* where the ball sits, in the kicker's own terms, when he meets it */
- const kickSpot=(a,E,B,h)=>{const z=on(a,E.t),b=B.find(b=>b.k==='a'&&Math.abs(b.s0-E.t)<.02),c=Math.cos(z.th),n=Math.sin(z.th),x=b?(b.A[0]-z.x)/h:.6,y=b?(b.A[1]-z.y)/h/FY:0;return [cl(x*c+y*n,.42,.86),cl(-x*n+y*c,-.3,.4),b?Math.max(.1,b.z0/h-.1):.2];};
+ const kickSpot=(a,E,B,h)=>{const z=on(a,E.t),b=B.find(b=>b.k==='a'&&Math.abs(b.s0-E.t)<.02),c=Math.cos(z.th),n=Math.sin(z.th),x=b?(b.A[0]-z.x)/h:.6,y=b?(b.A[1]-z.y)/h:0;return [cl(x*c+y*n,.42,.86),cl(-x*n+y*c,-.3,.4),b?Math.max(.1,b.z0/h-.1):.2];};
  function kicking(/** @type {Frame} */fr,/** @type {Posing} */me){const {sec,B,S,s}=fr,{a,L,o,has}=me,E=evAt(a,sec,'kick',.1);
   if(E){if(!E.C)E.C=kickSpot(a,E,B,L.hs||TALL);const l=sec-E.t;o.boot={l,C:E.C,low:!E.punt,k:glide((l+.5)/.16)*(1-glide((l-.56)/.24))};o.qb=0;o.carry=0;if(E.punt&&has)o.give=glide((l+.52)/.16);}
   const H=evAt(a,sec,'kneel');if(H){o.kn=1-glide((sec-H.t1+.4)/.4);o.pin=glide((sec-H.pin+.16)/.2)*(1-glide((sec-S.play.Tr)/.12));o.mode='';o.qb=0;o.carry=0;o.shuf=0;}
@@ -40061,7 +40061,7 @@ const FVP=(()=>{
   if(E.bob&&left<0&&left>-.42){/* he fights it: it pops loose and he gathers it again */o.bob=Math.abs(Math.sin(left/.21*Math.PI))*(left>-.21?1:.45);atLeast(o,'rk',glide((left+.52)/.2));o.clamp=1-o.rk;o.reach=[.5,0,1.3+.2*o.bob];o.hh=o.rk;}
   if(kind.body)kind.body(fr,me,E,left);}
  /* his hands meet it out in front of him, together, never inside his own chest */
- function meetsBall(/** @type {Loose} */ball,/** @type {Posing} */{q,m},/** @type {number[]} */H,/** @type {boolean} */low,/** @type {number} */left){const k=cl(1-left/.22,0,1),t=q.th+(m.bt||0),c=Math.cos(t),n=Math.sin(t),x=(ball.x-q.x)/1.2,y=(ball.y-q.y)/1.2/FY,wide=low?.85:.32;
+ function meetsBall(/** @type {Loose} */ball,/** @type {Posing} */{q,m},/** @type {number[]} */H,/** @type {boolean} */low,/** @type {number} */left){const k=cl(1-left/.22,0,1),t=q.th+(m.bt||0),c=Math.cos(t),n=Math.sin(t),x=(ball.x-q.x)/1.2,y=(ball.y-q.y)/1.2,wide=low?.85:.32;
   return [lerp(H[0],cl(x*c+y*n,low?.62:Math.max(.5,H[0]),low?1.1:.8),k*.8),lerp(H[1],cl(-x*n+y*c,-wide,wide),k*.8),lerp(H[2],cl(ball.z/1.2,.3,2.55),k*.6)];}
  /* a hand up at the ball. Any defender it is about to go past sees it coming: his eyes follow it and his hand is up when it gets there */
  function swatting(/** @type {Frame} */fr,/** @type {Posing} */me){const {S,sec,s}=fr,{a,o,m,c,n}=me;if(!(S.play.dpi&&S.of.get(S.play.dpi)===a)){const w=breaksItUp(fr,me);if(w!=null){const [up,near]=w;o.swat=up*lerp(.55,1,near);rise(me,up*near*s*.5);}lands(fr,me);if(!o.swat&&!o.fall)sticksHandUp(fr,me);}
@@ -40077,7 +40077,7 @@ const FVP=(()=>{
  function dragging({sec,S,P},{a,o,q}){const E=evAt(a,sec,'drag');if(!E)return;const w=ramp(sec,E.t0,E.t1,.12,.16),c=S.play.car&&S.of.get(S.play.car),y=P.get(c);atLeast(o,'wrap',w);o.block=0;atLeast(o,'low',.35*w);if(y&&Math.hypot(y.x-q.x,(y.y-q.y)/.75)<2.3)o.clasp=[c,w,'waist'];}
  /* a foot that is on the grass stays where it was put down while the rest of him goes over it. Where that is in his own terms now, for each foot: ahead, to his right, and how firmly. began: when the move started, t: how far into it he is */
  /** @type {(me:Posing,M:Keyed,began:number,t:number,s:number)=>(Joint|null)[]} */
- const planted=({a,q,L,o},M,began,t,s)=>[M.plant,M.drive].map((K,j)=>{const D=K&&M.down?.[j];if(!D)return null;const [from,to]=D,k=ramp(t,from-.02,to+.05,.03,.06);if(!(k>0))return null;const at=on(a,began+from),f=key(K,from),h=L.hs||TALL,y=f[1]*s,now=on(a,began+t),T=at.th+(o.tw?M.near?spun(from)*-s:0:0),c=Math.cos(T),n=Math.sin(T),dx=at.x-now.x+(f[0]*c-y*n)*h,dy=(at.y-now.y)/FY+(f[0]*n+y*c)*h,th=q.th+(o.tw||0),C=Math.cos(th),N=Math.sin(th);return [(dx*C+dy*N)/h,(-dx*N+dy*C)/h,k];});
+ const planted=({a,q,L,o},M,began,t,s)=>[M.plant,M.drive].map((K,j)=>{const D=K&&M.down?.[j];if(!D)return null;const [from,to]=D,k=ramp(t,from-.02,to+.05,.03,.06);if(!(k>0))return null;const at=on(a,began+from),f=key(K,from),h=L.hs||TALL,y=f[1]*s,now=on(a,began+t),T=at.th+(o.tw?M.near?spun(from)*-s:0:0),c=Math.cos(T),n=Math.sin(T),dx=at.x-now.x+(f[0]*c-y*n)*h,dy=at.y-now.y+(f[0]*n+y*c)*h,th=q.th+(o.tw||0),C=Math.cos(th),N=Math.sin(th);return [(dx*C+dy*N)/h,(-dx*N+dy*C)/h,k];});
  /** one of the keyed moves, t seconds in, toward side s. began: when it started on the play's clock @type {(me:Posing,M:Keyed,t:number,s:number,began:number,k:number)=>void} */
  const keyed=(me,M,t,s,began,k)=>{const {o}=me;o.mv={m:M,t,s,k,pin:planted(me,M,began,t,s)};o.stiff=null;};
  /** each man has his own way of doing it, and not the same one every time @type {(E:Loose,a:Actor,L:Keyed[])=>Keyed} */
@@ -40115,7 +40115,7 @@ const FVP=(()=>{
   ['stg',(E,{sec},{o,has})=>{if(!has||o.fall>.05)return;const T=sec-E.t0,k=glide(T/.16)*(1-glide((T-.42)/Math.max(.2,E.t1-E.t0-.42)));o.stg=[k,T,E.s,E.dn];o.roll+=E.s*.2*k*Math.cos(T*9);o.clamp=0;o.stiff=null;o.held=(o.held||0)*(1-k);}],
   ['shoe',(E,{sec},{o,has})=>{/* his foot has been clipped from behind: it whips across, he throws his chest out over his feet, a hand goes to the grass, he nearly has it back, and then he has not */if(!has)return;const T=sec-E.t0,L=E.t1-E.t0,k=glide(T/.13),z=glide((T-L*.55)/(L*.45));o.stg=[k,T-.1,E.s,1];atLeast(o,'stum',.92*k*hump(T/(L*.52))+.85*z);o.roll+=E.s*(.36*Math.cos(T*7.5)*k*(1-.6*z));o.shoe=[1-glide((T-.1)/.24),E.s,z,k*glide((T-L*.3)/.18),T];o.clamp=0;o.stiff=null;o.held=0;o.sprint=0;}],
   ['bite',(E,{sec},{o})=>{/* he goes for the fake: weight on the wrong foot, arms out, a beat to get it back */if(o.fall)return;const k=Math.sin(Math.PI*Math.sqrt(prog(E,sec)));o.plant=[k*.9,-E.s];o.roll+=E.s*.34*k;atLeast(o,'stum',.35*k);}],
-  ['fall',(E,{sec,S,s},/** @type {Posing} */me)=>{const {a,o}=me,u=cl((sec-E.t0)/(E.d||(E.dive?.26:.34)),0,1);let k=E.q9?1-Math.pow(1-u,1.9):ez(u);if(E.dive)o.dv=1;if(E.lay9)o.lay=1;
+  ['fall',(E,{sec,S,s},/** @type {Posing} */me)=>{const {a,o}=me,u=cl((sec-E.t0)/(E.d||(E.dive?.26:.34)),0,1);let k=E.flip?u*(1.45-.45*u):E.q9?1-Math.pow(1-u,1.9):ez(u);o.flip=E.flip||0;if(E.dive)o.dv=1;if(E.lay9)o.lay=1;
    if(E.lv){/* on the heap: each one lands on the men already there */rise(me,s*(.46*(E.lv-1)*k+.55*Math.sin(Math.PI*k)));o.hp=[S.Y(E.yc)+.25+E.lv*.55,k];}if(E.up)k*=1-glide((sec-E.t1+.7)/.6);o.fall=k;o.sup=E.sup||0;o.fsd=hash(a.key+'f'+E.t0)<.5?-1:1;
    if(!E.lv)o.fth=E.h9??(E.h9=landsFacing(E,a));else if(E.th!=null)o.fth=E.th;
    o.block=0;if(E.wrap)atLeast(o,'wrap',1-k*.4);if(!E.dvc)o.rk=(o.rk||0)*(1-k);o.stiff=null;if(E.cover||E.ct)o.lay=0;if(E.cover)o.clamp=1;else if(E.ct)atLeast(o,'clamp',glide((sec-E.ct+.1)/.25));}],
@@ -40211,14 +40211,18 @@ const FVP=(()=>{
 const mixTo=(a,b,f)=>a+(b-a)*f;
 /* the operator. A play is known from snap to whistle, so the shot is planned once: what he is looking at (the quarterback, the man the
    ball is going to, whoever has it), run through one smooth move with no lag and no snap changes of direction. [x, y] every 1/30 s */
-/** @param {Scene} S @returns {{X:Float32Array,Y:Float32Array,n:number,z:number}|null} */
+/** @param {Scene} S @returns {{X:Float32Array,Y:Float32Array,Z:Float32Array,n:number}|null} */
 function fvOp(S){
   if(S.op!==undefined)return S.op;S.op=null;const W=S.play,quiet=!S.stk||/^(punt|ko)$/.test(S.stk)&&!S.krLoss&&!onsideOf(S.p||{});if(!S.sim||!quiet||S.focusKick||!(S.secs>0)||!W)return null;
   const n=Math.ceil(S.secs*30)+2,X=new Float32Array(n),Y=new Float32Array(n),kick=S.stk&&S.ball.find(b=>b.sp===(S.stk==='punt'?'punt':'kick')),eye=kick?fvKickEye(S,kick):fvPlayEye(S),man=W.pass&&S.tg?.tr&&W.Ta<90&&!S.stk&&FV.sB?S.tg.tr:null;
   let at=[S.P0+(S.stk==='punt'?-S.dir*4.4:S.stk==='ko'?0:S.dir*3),S.by];
   for(let i=0;i<n;i++){const u=i/30,t=S.inv(u*1000),b=fvBall(S,t,t);if(b)at=eye(b,u,at);if(man)at=fvKeepIn(W,man,b,i,at);X[i]=at[0];Y[i]=at[1];}
-  fvSmooth(X,6);fvSmooth(Y,7);return S.op={X,Y,n,z:man?fvCatchZoom(W,man,X,Y):1};
+  fvSmooth(X,6);fvSmooth(Y,7);return S.op={X,Y,n,Z:fvLens(S,man?fvCatchZoom(W,man,X,Y):1,n)};
 }
+/** how close he is, every 1/30 s. wide: as far out as the man the ball is thrown to needs @param {Scene} S @param {number} wide @param {number} n */
+function fvLens(S,wide,n){const Z=new Float32Array(n),W=S.play,end=Math.min(S.Tgl??99,S.deadT??99),runs=W.pass?W.Tr<90?W.Ta+.3:99:W.Tm<90?W.Tm:0;let z=1;
+  for(let i=0;i<n;i++){const u=i/30,t=S.inv(u*1000),b=u<end?fvBall(S,t,t):null;if(b)z=b.a&&(u>runs||b.a.tm!==S.ot)?mixTo(1.35,FV_IN,fvEase(clamp(Math.abs(b.x-S.P0)/16,0,1))):W.pass?u>W.Tr-.5?wide:1.12:1.05;Z[i]=z*FV_Z;}
+  fvSmooth(Z,11);return Z;}
 /** a kick: with the ball to where it comes down, then with whoever has it @param {Scene} S @param {Loose} kick @returns {(b:Loose,u:number,at:number[])=>number[]} */
 function fvKickEye(S,kick){const d=S.dir,end=Math.min(S.Tgl??99,S.deadT??99),x0=S.P0+(S.stk==='punt'?-d*4.4:0),y0=S.by,[tx,ty]=kick.B;
   return (b,u)=>{if(u<kick.s0)return [x0,y0];const f=b.f||0;if(b.seg===kick)return [mixTo(x0,mixTo(b.x,tx-d*1.5,fvEase(f)*.5),fvEase(clamp(f/.35,0,1))),mixTo(y0,ty,fvEase(clamp(f/.8,0,1)))];
@@ -40232,16 +40236,16 @@ function fvPlayEye(S){const W=S.play,d=S.dir,qb=S.ball.find(b=>b.k==='h')?.a,up=
     /* a ball that was broken up: near where it was going, whichever way it bounces */if(W.dead!=null&&W.dead<90)return aim?[aim[0]+clamp((b.x-aim[0])*.3,-4,4),aim[1]+clamp((b.y-aim[1])*.3,-4,4)]:at;
     return from=[b.x,b.y];};}
 /** the man it is going to is part of the planned shot, and the ball in the air is never given up for him @param {Loose} W @param {Float32Array} man @param {Loose|null} b @param {number} i @param {number[]} at */
-function fvKeepIn(W,man,b,i,[x,y]){const u=i/30,z=Math.max(1,FV.sB[2]*1.04),w=FV.W/2/z,h=FV.H/2/z,from=(W.Tr<90?W.Tr:W.Ta-.6)+.1,on=fvEase(clamp((u-from)/Math.max(.2,W.Ta-.06-from),0,1))*(1-fvEase(clamp((u-W.Ta-.1)/.7,0,1)));if(!(on>0))return [x,y];
+function fvKeepIn(W,man,b,i,[x,y]){const u=i/30,z=Math.max(1,FV.sB[2]*1.04),w=FV.W/2/z,h=FV.H/2/FV_TILT/z,from=(W.Tr<90?W.Tr:W.Ta-.6)+.1,on=fvEase(clamp((u-from)/Math.max(.2,W.Ta-.06-from),0,1))*(1-fvEase(clamp((u-W.Ta-.1)/.7,0,1)));if(!(on>0))return [x,y];
   const k=clamp(i,0,man.length/4-1)*4,near=(/** @type {number} */v,/** @type {number} */c,/** @type {number} */r)=>clamp(v,c-r,c+r);x=mixTo(x,near(x,man[k],Math.max(0,w-3)),on);y=mixTo(y,near(y,man[k+1]-.8,Math.max(0,h-3)),on);
-  return b&&!b.a?[near(x,b.x,w-2.6),near(y,b.y-(b.h||0)/z,h-2.2)]:[x,y];}
+  return b&&!b.a?[near(x,b.x,w-2.6),near(y,b.y-(b.h||0)/FV_TILT/z,h-2.2)]:[x,y];}
 /** how far out the lens has to be for him to be in the picture when it gets there @param {Loose} W @param {Float32Array} man @param {Float32Array} X @param {Float32Array} Y */
-function fvCatchZoom(W,man,X,Y){const s=Math.max(1,FV.sB[2]);let z=1;for(let u=W.Ta-.34;u<W.Ta;u+=.05){const i=clamp(Math.round(u*30),0,X.length-1),k=clamp(i,0,man.length/4-1)*4;z=Math.min(z,FV.W/2/s/(Math.abs(man[k]-X[i])+1.7),FV.H/2/s/(Math.abs(man[k+1]-.9-Y[i])+1.8));}return clamp(z,.7,1);}
+function fvCatchZoom(W,man,X,Y){const s=Math.max(1,FV.sB[2]);let z=1.14;for(let u=W.Ta-.34;u<W.Ta;u+=.05){const i=clamp(Math.round(u*30),0,X.length-1),k=clamp(i,0,man.length/4-1)*4;z=Math.min(z,FV.W/2/s/(Math.abs(man[k]-X[i])+1.7),FV.H/2/FV_TILT/s/(Math.abs(man[k+1]-.9-Y[i])+2.6));}return clamp(z,.7,1.14);}
 /** three passes of a running average, r to either side @param {Float32Array} A @param {number} r */
 function fvSmooth(A,r){const n=A.length,T=new Float32Array(n);for(let p=0;p<3;p++){let s=0;for(let k=-r;k<=r;k++)s+=A[clamp(k,0,n-1)];for(let i=0;i<n;i++){T[i]=s/(2*r+1);s+=A[Math.min(n-1,i+r+1)]-A[Math.max(0,i-r)];}A.set(T);}}
 /* one move of the lens on a kick: the formation, out with the ball, and in on the man who catches it */
-function fvKickZoom(S,u){const b=S.ball.find(b=>b.sp===(S.stk==='punt'?'punt':'kick'))||S.ball.find(b=>b.sp==='boot'),a=S.stk==='punt'?1.86:2.05;if(!b)return a;
-  const out=fvEase(clamp((u-b.s0+.1)/1.1,0,1)),inn=fvEase(clamp((u-b.s1+1.15)/1.5,0,1));return mixTo(mixTo(a,1.5,out),2.23,inn);}
+function fvKickZoom(S,u){const b=S.ball.find(b=>b.sp===(S.stk==='punt'?'punt':'kick'))||S.ball.find(b=>b.sp==='boot'),a=S.stk==='punt'?2.1:2.2;if(!b)return a;
+  const out=fvEase(clamp((u-b.s0+.1)/1.1,0,1)),inn=fvEase(clamp((u-b.s1+1.15)/1.5,0,1));return mixTo(mixTo(a,1.84,out),FV_Z*1.35,inn);}
 const fvOpAt=(o,u)=>{const f=clamp(u*30,0,o.n-1.001),i=f|0,k=f-i;return [mixTo(o.X[i],o.X[i+1],k),mixTo(o.Y[i],o.Y[i+1],k)];};
 /* the painter of the players, with what it leaves for the camera and the name plate: how high the ball is, how clear the plate, the box of every man */
 const PLAYERS=/** @type {Loose} */(FVP);
@@ -40325,13 +40329,10 @@ function fvVerdict({sc,S,sec,now}){
    shot by the operator (fvOp); fvFollow is for everything else: placekicks, onside kicks, flags on a kicker, men standing */
 const fvPxAt=(/** @type {Loose} */z)=>{const [,base,close]=FV.sB;return (base+(close-base)*fvEase((z-FV_ZW)/(FV_Z-FV_ZW)))*z/FV_Z;};
 /* yards from the middle of the frame to its edge, up or down */
-const fvReach=(/** @type {Loose} */z)=>FV.H/2/Math.max(1,fvPxAt(z));
-const fvPlayZoom=(/** @type {Loose} */S,/** @type {boolean} */wide)=>FV_Z*(wide?.93:S.play.pass&&!S.play.scr?.84:.93);
+const fvReach=(/** @type {Loose} */z)=>FV.H/2/FV_TILT/Math.max(1,fvPxAt(z));
 /** @type {(v:Picture,o:Loose)=>View} */
 function fvOperator({S,sec},o){
-  const [x,y]=fvOpAt(o,sec);if(S.stk)return {x,y,z:fvKickZoom(S,sec)};let z=fvPlayZoom(S,false);
-  if(o.z<1){/* a wide throw: out as it leaves him, and in again */const from=(S.play.Tr<90?S.play.Tr:S.Ta-.6)-.8;z*=1-(1-o.z)*fvEase(clamp((sec-from)/Math.max(.4,S.Ta-.75-from),0,1))*(1-fvEase(clamp((sec-S.Ta-.1)/1,0,1)));}
-  return {x,y,z};
+  const [x,y]=fvOpAt(o,sec);if(S.stk)return {x,y,z:fvKickZoom(S,sec)};return {x,y,z:o.Z[clamp(Math.round(sec*30),0,o.n-1)]};
 }
 /* held steady between the hashes, follows out to the numbers; the wide kick shot stays centred, to keep both sidelines in it */
 /** @type {(v:Picture,by:number,aim:number,z:number)=>number} */
@@ -40343,7 +40344,7 @@ function fvLevel({S,on,ball},by,aim,z){
 /** @type {(v:Picture)=>View} */
 function fvFollow(v){
   const {S,sc,on,t,ball}=v,man=S.focusKick&&fvAt(S.focusKick.k,t),filmed=!!man&&on,lead=S.stk==='ko'?0:S.lead,quiet=!on&&!sc.coachClose&&S.sim;
-  /** @type {{x:number,z:number,look:number}} */let shot={x:man?man[0]:(ball?ball.x:S.P0)+lead,look:0,z:S.sim&&!S.stk?fvPlayZoom(S,!on&&!sc.coachClose):S.zw&&t>=S.zw[0]&&t<=S.zw[1]?FV_ZW:S.z0};
+  /** @type {{x:number,z:number,look:number}} */let shot={x:man?man[0]:(ball?ball.x:S.P0)+lead,look:0,z:S.sim&&!S.stk?fvOp(S)?.Z[0]??FV_Z:S.zw&&t>=S.zw[0]&&t<=S.zw[1]?FV_ZW:S.z0};
   if(on&&!man&&ball){shot=fvLooksAhead(v,shot,lead);if(S.zw)shot=fvOnReturner(v,shot);}else if(on&&!man&&S.zw)shot=fvOnReturner(v,shot);
   if(quiet&&!S.stk)shot.x=S.P0+S.dir*3;if(!on&&S.stk==='punt'){shot.x=S.P0-S.dir*4.4;shot.z=fvKickZoom(S,0);}
   const by=filmed?man[1]:ball?ball.y:FV_FW/2;return {x:shot.x,y:fvLevel(v,by,by+shot.look-(filmed?0:ball?.h||0)*.55/Math.max(FV.sB[2],1),shot.z),z:shot.z};
@@ -40369,7 +40370,7 @@ function fvAim(v,show){
   /* he is centred until he nears a sideline; there the shot holds, so it never fills with the bench */
   if(!S.kick){const far=fvReach(cam.ok?cam.z:a.z)-3.4;if(far>0&&far<FV_FW/2)a.y=clamp(a.y,far,FV_FW-far);}
   /* a throw never leaves the top of the picture, however high it goes */
-  if(on&&!S.stk&&ball&&!ball.a&&ball.seg.sp==='thr'&&PLAYERS.lz>0)a.y=Math.min(a.y,ball.y-PLAYERS.lz*.86+v.H/2/Math.max(1,FV.sc9||FV.sB[2])-1.3);
+  if(on&&!S.stk&&ball&&!ball.a&&ball.seg.sp==='thr'&&PLAYERS.lz>0)a.y=Math.min(a.y,ball.y-(PLAYERS.lz*.84+1.3)/FV_TILT+v.H/2/FV_TILT/Math.max(1,FV.sc9||FV.sB[2]));
   return a;
 }
 /** @type {(v:Picture,aim:View)=>void} */
@@ -40384,20 +40385,20 @@ function fvMoveCamera(v,aim){
 /* which piece of the field that is: pixels to a yard, and the top left corner. It stops at the artwork on all four sides */
 /** @type {(v:Picture,free:boolean)=>Framing} */
 function fvFraming(v,free){
-  const {S,on,ball,W,H}=v,cam=FV.cam,[sMin,,close]=FV.sB,s=clamp(fvPxAt(cam.z),Math.max(sMin,close*.74),close*1.62),sR=Math.round(close*100)/100,k=s/sR,m=7*k,wide=120*s,
-    e=(FV_END-.55)*s,yMin=m-FV_APRON*s,yMax=Math.max(yMin,2*m+FV_FW*s-H-yMin),xMax=Math.max(-e,wide-W+e),inX=(/** @type {number} */x)=>clamp(x,-e,xMax),inY=(/** @type {number} */y)=>clamp(y,yMin,yMax);FV.sc9=s;
-  let left=inX((cam.x+10)*s-W/2),top=inY(m+cam.y*s-H/2);
+  const {S,on,ball,W,H}=v,cam=FV.cam,[sMin,,close]=FV.sB,s=clamp(fvPxAt(cam.z),Math.max(sMin,close*.74),close*FV_IN),d=s*FV_TILT,sR=Math.round(close*100)/100,k=s/sR,m=7*k*FV_TILT,wide=120*s,
+    e=(FV_END-.55)*s,yMin=m-FV_APRON*d,yMax=Math.max(yMin,2*m+FV_FW*d-H-yMin),xMax=Math.max(-e,wide-W+e),inX=(/** @type {number} */x)=>clamp(x,-e,xMax),inY=(/** @type {number} */y)=>clamp(y,yMin,yMax);FV.sc9=s;
+  let left=inX((cam.x+10)*s-W/2),top=inY(m+cam.y*d-H/2);
   if(ball&&free){/* the ball is never out of frame: the picture is pushed just far enough, and the camera takes that place as its own */
-    const mx=Math.min(34,W*.12),my=Math.min(26,H*.2),bx=(ball.x+10+(ball.upD||0)*1.85*(ball.up||0))*s-left,by=m+ball.y*s-top-(ball.h||0),l=left,u=top;
+    const mx=Math.min(34,W*.12),my=Math.min(26,H*.2),bx=(ball.x+10+(ball.upD||0)*1.85*(ball.up||0))*s-left,by=m+ball.y*d-top-(ball.h||0),l=left,u=top;
     left=inX(left+(bx<mx?bx-mx:Math.max(0,bx-(W-mx))));top=inY(top+(by<my?by-my:Math.max(0,by-(H-my))));
-    if(left!==l&&left>-e&&left<xMax)cam.x=(left+W/2)/s-10;if(top!==u&&top>yMin&&top<yMax)cam.y=(top+H/2-m)/s;}
+    if(left!==l&&left>-e&&left<xMax)cam.x=(left+W/2)/s-10;if(top!==u&&top>yMin&&top<yMax)cam.y=(top+H/2-m)/d;}
   /* a big hit: the whole picture takes the blow, turf and all */
   if(FV.k9&&on){left=inX(left+FV.k9[0]);top=inY(top+FV.k9[1]);}FV.k9=null;
   /* a high kick lifts the shot a little before it needs to, and the camera itself stays where the returner is */
   const g=ball?.seg;if(on&&S.sim&&!S.focusKick&&!ball?.a&&(g?.sp==='kick'||S.stk==='punt'&&g?.sp==='punt')){
     const pad=Math.min(30,H*.12),need=Math.min(26,H*.2)-(m+PLAYERS.kickY(g,v.sec)*s-top);if(need>-pad)top=Math.max(yMin,top-(need<pad?(need+pad)**2/(4*pad):need));}
-  FV.vis=[left/s-10,(left+W)/s-10,(top-m)/s,(top+H-m)/s+.8];
-  return {s,sR,k,wide,left,top,px:x=>(x+10)*s-left,py:y=>m+y*s-top};
+  FV.vis=[left/s-10,(left+W)/s-10,(top-m)/d,(top+H-m)/d+.8];
+  return {s,sR,k,wide,left,top,px:x=>(x+10)*s-left,py:y=>m+y*d-top};
 }
 /* the painted turf slides under the picture. After a cut the last picture goes out on its own turf: the field moves once the men are gone */
 /** @type {(v:Picture,fld:HTMLElement,z:Framing)=>boolean} */
@@ -40409,7 +40410,7 @@ function fvMoveTurf(v,fld,{sR,k,wide,left,top}){
     if(hold){const was=FV.pS[turf?0:1];if(was)set(el,'cssText',was);}
     else if(!turf){set(el,'width',wide.toFixed(2)+'px');el.style.transform=`translate3d(${(-left).toFixed(3)}px,0,0)`;}
     else{if(FV.sR!==sR){Object.assign(el.style,{width:(120*sR).toFixed(2)+'px',height:(14+FV_FW*sR).toFixed(2)+'px',bottom:'auto',transformOrigin:'0 0'});el.style.setProperty('--s',sR+'px');}
-      el.style.transform=`translate3d(${(-left).toFixed(3)}px,${(-top).toFixed(3)}px,0) scale(${k.toFixed(5)})`;}}
+      el.style.transform=`translate3d(${(-left).toFixed(3)}px,${(-top).toFixed(3)}px,0) scale(${k.toFixed(5)},${(k*FV_TILT).toFixed(5)})`;}}
   FV.sR=hold?0:sR;return hold;
 }
 /* ---- weather: wet grass, snow and footprints under the men, what is falling over them. At the final whistle it stops falling ---- */
@@ -40431,7 +40432,7 @@ function fvWetGround(v,sky){
   const keep=rain&&was&&old&&old.cv===FV.wcv&&old.W===W&&old.H===H&&old.dpr===dpr;if(ws&&!rain)ws.rainBack=null;
   for(const el of [FV.wcv,FV.fcv])if(el&&el.style.display!==(sky?'':'none'))el.style.display=sky?'':'none';
   if(sky||was){if(c&&!keep)fvWipe(c,v);if(FV.fctx)fvWipe(FV.fctx,v);}FV.wOn=!!sky;if(!sky||!c||keep)return;
-  c.save();try{/* snow lies on the field, not on the benches */if(sky.kind==='snow'){c.beginPath();c.rect(sky.px(-10),sky.py(0),120*sky.sc2,FV_FW*sky.sc2);c.clip();}fvWeather(c,W,H,v.now,"ground",sky);if(rain)ws.rainBack={cv:FV.wcv,W,H,dpr};}finally{c.restore();}
+  c.save();try{/* snow lies on the field, not on the benches */if(sky.kind==='snow'){c.beginPath();c.rect(sky.px(-10),sky.py(0),120*sky.sc2,FV_FW*FV_TILT*sky.sc2);c.clip();}fvWeather(c,W,H,v.now,"ground",sky);if(rain)ws.rainBack={cv:FV.wcv,W,H,dpr};}finally{c.restore();}
 }
 /** @type {(v:Picture,sky:Loose)=>void} */
 function fvFalling(v,sky){
@@ -40526,7 +40527,7 @@ function fvDraw(shown){
   if(FV.show&&BOWLSHOW.draw(ctx,W,H,now))v.more=true;fvDissolve(v);return v.more&&!L.freeze;
 }
 /** pixels to a yard: the whole field, the kick shot, the close shot. A phone's shallow frame still gets a close one, 28 yards wide @param {number} W @param {number} H */
-function fvScales(W,H){const all=Math.max(W/(120+2*FV_END),H/(FV_FW+2*FV_APRON)),base=Math.max(all,(H-14)/FV_VY);return [all,base,Math.max(all,Math.min(H/(H<260?14:18),Math.max(base,W/28,(H-14)/34)))];}
+function fvScales(W,H){const all=Math.max(W/(120+2*FV_END),H/FV_TILT/(FV_FW+2*FV_APRON)),base=Math.max(all,(H-14)/FV_VY);return [all,base,Math.max(all,Math.min(H/(H<260?14:18),Math.max(base,W/28,(H-14)/34)))];}
 /** between plays the ball is carried to the new spot @param {Picture} v */
 function fvCarryBall(v){const {from,to,t0,dur}=FV.spot,f=clamp((v.now-t0)/dur,0,1),e=fvEase(f);v.ball={x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,spot:FV.spot};v.more=f<1;}
 /** everything on the grass, from the ground up @param {Picture} v @param {Framing} z @param {boolean} hold */
@@ -40539,7 +40540,7 @@ function fvPaintField(v,z,hold){const {S,sc,on,now,W,ctx,ball}=v,sky=fvSky(v,z,h
 /** the nets while a kick is in one, or the ball is behind one (over). The rest of the time the still pictures on the ground are enough @param {Picture} v @param {Framing} z @param {boolean} over */
 function fvNetDraw({ctx,S,sc,te,W},{px,py,s},over){let moving=false;
   for(const dir of [-1,1]){const still=FV.nets?.[dir>0?1:0],x=px(50+dir*(50+GP_NET)),hit=S?.fgNet?.dir===dir&&S.fgNet.tHit!=null&&sc&&!sc.set&&te>=S.fgNet.tHit?S.fgNet:null,since=hit?(S.rt?S.fwd(te)-S.fwd(hit.tHit):(te-hit.tHit)*FV_T)/1000:99;
-    const live=x>-s*7&&x<W+s*7&&(over||since<1.5);moving||=live&&since<1.5;if(still&&still.hidden!==live)still.hidden=live;if(live||!still)fvNet(ctx,dir,hit,since,px,py,s);}
+    const live=x>-s*7&&x<W+s*7&&(over||since<1.5);moving||=live&&since<1.5;if(still&&still.hidden!==live)still.hidden=live;if(live||!still)fvNet(ctx,dir,hit,since,px,(/** @type {number} */y)=>py(FV_FW/2)+(y-FV_FW/2)*s,s);}
   return moving;}
 /** both nets at rest, to lay on the ground @returns {HTMLCanvasElement[]} */
 function fvNets(){return [-1,1].map(dir=>{const cv=document.createElement('canvas'),k=3,s=10,x0=dir>0?113.2:-17.2;cv.className='fl-net '+(dir>0?'r':'l');cv.setAttribute('aria-hidden','true');cv.width=4*s*k;cv.height=14*s*k;const p=cv.getContext('2d');if(p){p.scale(k,k);fvNet(p,dir,null,99,x=>(x-x0)*s,y=>(y-19.67)*s,s);}return cv;});}
@@ -40648,14 +40649,14 @@ function fvWxLines(ctx,geo,W,H){
     const cr=cv.getBoundingClientRect();for(let i=0;i<nodes.length;i++){const el=nodes[i],r=el.getBoundingClientRect();
       draw(r.left-cr.left,r.top-cr.top,r.width,r.height,el.classList.contains('fd'));}return;
   }
-  const tx=+(-geo.left).toFixed(3),ty=+(-geo.top).toFixed(3),z=+geo.k.toFixed(5);
+  const tx=+(-geo.left).toFixed(3),ty=+(-geo.top).toFixed(3),z=+geo.k.toFixed(5),d=z*FV_TILT;
   if(!l.box||l.n!==nodes.length||l.first!==nodes[0]||l.last!==nodes[nodes.length-1]||l.W!==W||l.H!==H||l.sR!==geo.sR){
     const cr=cv.getBoundingClientRect(),ax=cr.width/W||1,ay=cr.height/H||1;
     l.ax=ax;l.ay=ay;l.n=nodes.length;l.first=nodes[0];l.last=nodes[nodes.length-1];l.W=W;l.H=H;l.sR=geo.sR;l.box=[];
     for(let i=0;i<nodes.length;i++){const el=nodes[i],r=el.getBoundingClientRect();
-      l.box.push([(r.left-cr.left-tx*ax)/z,(r.top-cr.top-ty*ay)/z,r.width/z,r.height/z,el.classList.contains('fd')]);}
+      l.box.push([(r.left-cr.left-tx*ax)/z,(r.top-cr.top-ty*ay)/d,r.width/z,r.height/d,el.classList.contains('fd')]);}
   }
-  for(const b of l.box)draw(tx*l.ax+b[0]*z,ty*l.ay+b[1]*z,b[2]*z,b[3]*z,b[4]);
+  for(const b of l.box)draw(tx*l.ax+b[0]*z,ty*l.ay+b[1]*d,b[2]*z,b[3]*d,b[4]);
 }
 /** Rain and snow. ground: what it does to the field, painted under the men. air: what is falling, over them @type {Record<string,{ground:SkyPainter,air:SkyPainter}>} */
 const FV_SKY={rain:{ground:fvWetTurf,air:fvRainAir},snow:{ground:fvSnowField,air:fvSnowAir}};
@@ -40668,7 +40669,7 @@ const fvSnowDepth=sky=>.22+.74*Math.pow(sky.prog,.78);
 /** a wet sheen over the grass, and rings spreading where somebody went down @type {SkyPainter} */
 function fvWetTurf(ctx,W,H,now,{ws,px,py,sc2}){
   ctx.fillStyle='rgba(5,18,30,.23)';ctx.fillRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'rgba(162,216,255,.075)');g.addColorStop(.45,'rgba(120,185,235,.015)');g.addColorStop(1,'rgba(160,214,255,.055)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  for(const r of ws.ripples){if(now<r.born)continue;const u=(now-r.born)/r.dur,rx=(r.r0+(r.r1-r.r0)*(1-(1-u)*(1-u)))*sc2;ctx.strokeStyle=`rgba(222,245,255,${((1-u)*.8*r.amp).toFixed(3)})`;ctx.lineWidth=1.55*(1-u)+.45;fvOval(ctx,px(r.x),py(r.y),rx,rx*.78);ctx.stroke();}
+  for(const r of ws.ripples){if(now<r.born)continue;const u=(now-r.born)/r.dur,rx=(r.r0+(r.r1-r.r0)*(1-(1-u)*(1-u)))*sc2;ctx.strokeStyle=`rgba(222,245,255,${((1-u)*.8*r.amp).toFixed(3)})`;ctx.lineWidth=1.55*(1-u)+.45;fvOval(ctx,px(r.x),py(r.y),rx,rx*FV_TILT);ctx.stroke();}
 }
 /** white from the kickoff and only getting whiter; the yard lines still show faintly through. On it the banks along the sidelines, the soft patches and the footprints @type {SkyPainter} */
 function fvSnowField(ctx,W,H,now,sky){const {ws,px,py,sc2}=sky,acc=fvSnowDepth(sky),dpr=FV.dpr||1;
@@ -40676,13 +40677,13 @@ function fvSnowField(ctx,W,H,now,sky){const {ws,px,py,sc2}=sky,acc=fvSnowDepth(s
   /* (the soft patches change only from play to play: they are painted once into a layer of their own, which is laid over the field each frame) */const soft=fvMoundLayer(ws,acc,sc2);
   for(const d of ws.edges||(ws.edges=ws.drifts.filter((/** @type {Loose} */d)=>d.edge))){if(acc<=d.th)continue;
     if(d.acc!==acc){const f=clamp((acc-d.th)/(1-d.th+.14),0,1),e=f*f*(3-2*f);Object.assign(d,{acc,growth:e,shade:'rgba(146,182,218,'+(.24*e+.06).toFixed(3)+')',crest:'rgba(248,252,255,'+(.48*e+.22).toFixed(3)+')'});}
-    const x=px(d.x),y=py(d.y),k=.62+.52*d.growth,rx=d.rx*sc2*k,ry=d.ry*sc2*k;if(x+rx*1.4<0||x-rx*1.4>W||y+ry*1.4<0||y-ry*1.4>H)continue;
+    const x=px(d.x),y=py(d.y),k=.62+.52*d.growth,rx=d.rx*sc2*k,ry=d.ry*FV_TILT*sc2*k;if(x+rx*1.4<0||x-rx*1.4>W||y+ry*1.4<0||y-ry*1.4>H)continue;
     /* cool winter shadow underneath, bright piled crest on top */ctx.save();ctx.translate(x,y);ctx.rotate(d.ang);ctx.fillStyle=d.shade;fvOval(ctx,1.2,1.3,rx*1.04,ry*1.06);ctx.fill();ctx.fillStyle=d.crest;fvOval(ctx,0,0,rx,ry);ctx.fill();ctx.restore();}
-  if(soft)ctx.drawImage(soft.cv,px(soft.X0),py(soft.Y0),soft.cv.width/soft.res*sc2,soft.cv.height/soft.res*sc2);
+  if(soft)ctx.drawImage(soft.cv,px(soft.X0),py(soft.Y0),soft.cv.width/soft.res*sc2,soft.cv.height/soft.res*FV_TILT*sc2);
   /* footprints and scuffs, one stamp each, which the falling snow gradually fills back in */
   const stamp={step:fvPrintSprite('step',clamp(sc2*.2,1.3,2.3),clamp(sc2*.12,.8,1.4),dpr),scuff:fvPrintSprite('scuff',clamp(sc2*.64,3.4,6.2),clamp(sc2*.38,2.1,3.7),dpr)};
   for(const p of /** @type {Loose[]} */(ws.prints)){const x=px(p.x),y=py(p.y),k=p.kind==='scuff'?stamp.scuff:stamp.step;if(!k||x<-12||x>W+12||y<-12||y>H+12)continue;const seen=fvPrintVis(ws,p);if(seen<=.03)continue;
-    if(p.ca===undefined){p.ca=Math.cos(p.ang);p.sa=Math.sin(p.ang);}const c=p.ca*dpr,s=p.sa*dpr;ctx.setTransform(c,s,-s,c,x*dpr,y*dpr);ctx.globalAlpha=seen;ctx.drawImage(k.cv,-k.ox,-k.oy,k.w,k.h);}
+    if(p.ca===undefined){p.ca=Math.cos(p.ang);p.sa=Math.sin(p.ang);}const c=p.ca*dpr,s=p.sa*dpr;ctx.setTransform(c,s*FV_TILT,-s,c*FV_TILT,x*dpr,y*dpr);ctx.globalAlpha=seen;ctx.drawImage(k.cv,-k.ox,-k.oy,k.w,k.h);}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;
   /* the line of scrimmage and the first-down line lie under this layer: drawn again on top */fvWxLines(ctx,sky,W,H);
 }
