@@ -37673,10 +37673,6 @@ const FVS=(()=>{
    b.B=P;b.z1=h;b.h=(b.h||0)*f*f;b.t1=t;W.ball=W.ball.filter(x=>!(x.k==='a'&&x.t0>=t));
    const ways=Array.from({length:12},(_,k)=>[P[0]+Math.cos(k*Math.PI/6)*1.9,P[1]+Math.sin(k*Math.PI/6)*1.9]),to=bestOf(ways,([X,Y])=>{let near=9;for(const x of men)if(x!==z){const dy=Y-x.v;near=Math.min(near,hyp(X-x.u,dy<0?dy*.7:dy));}return hyp(z.u-X,z.v-Y)*.8+Math.max(0,2.4-near)*1.4+(X<M.uMin+1||X>M.uMax-1||Y<M.vLo+1||Y>M.vHi-1?9:0);});
    const B=loose(W,t,P,h,[0,0],1.7,{to,live:1,fum:1}),hop=B.hops[Math.min(1,B.hops.length-1)];L.at=[hop[2][0],hop[2][1]];L.t1=hop[0];};
-  /* somebody is right there: he reaches the ball over the line */
-  /** @type {(C:FieldMan|null)=>void} */
-  const reachesOver=C=>{const c=W.car;if(!W.score||!c||W.extd||W.Tgl==null||W.pass&&!W.back&&!W.scr&&!(W.Tgl>Ta+.5)||!(t>=W.Tgl-.42)||!(t<W.Tgl)||c!==C||c.ev.some(e=>e.k==='held'&&e.t1>t))return;
-   const near=Math.min(9,...men.filter(x=>x.tm!==c.tm&&upright(x)&&!locked(x)).map(x=>gapTo(x,c)));if(near<2.5||!W.back&&!W.st&&I.toGoal<=3&&t>=W.Tgl-.38){W.extd=1;c.ev.push({k:'ext',t0:t,t1:W.Tgl+.14});}};
   /* the first bounce of a missed throw kicks off to where nobody stands */
   const missBounces=()=>{const X=W.mis;if(!X||X.d||!(t>=X.t))return;X.d=1;const L=W.ball.filter(b=>b.k==='a'&&b.t0>=X.t-1e-6),o=L[0]&&L[0].A;if(!o)return;
    const turn=(/** @type {number[]} */p,/** @type {number} */a)=>{const x=p[0]-o[0],y=p[1]-o[1],c=Math.cos(a),s=Math.sin(a);return [o[0]+x*c-y*s,o[1]+x*s+y*c];};
@@ -37754,7 +37750,7 @@ const FVS=(()=>{
    if(n%6===5)yield;
    const C=W.car;for(const q of men){q.k=1;think(q);}
    if(bringDown())return {err:99};
-   blockLost();blockTicks(C);countCrowd(C);closeCalls(C);moveLegs();noOverlap();roomToTackle();squirtsOut();reachesOver(C);missBounces();
+   blockLost();blockTicks(C);countCrowd(C);closeCalls(C);moveLegs();noOverlap();roomToTackle();squirtsOut();missBounces();
    if(W.tip&&!W.tip.at&&t>=Ta)W.tip.pick();
    clearTip();coversIt();clearThrow();loiter();clearCatch();clearRunner();clearLoose();stepOver();noRetreat();men.forEach(settleMan);
   }
@@ -39309,7 +39305,7 @@ const FVP=(()=>{
   return others.every(w=>{for(let u=from;u<to;u+=step){const v=on(w,ts+T*u);runIn(P,0,u,q,v0,x,y,v1);if(Math.hypot(P[0]-v.x,P[1]-v.y)<near&&Math.hypot(q.x-v.x,q.y-v.y)>was)return false;}return true;});}
 
  /* before the pace of the run is evened out, and after it: the order matters, each step sees what the ones before it did */
- const MOMENTS=[handoffStep,goRound,onTheirBacks,atThePaint,runnerMoves,layOut,keepChasing,pileOn,looseBallPile,shovedOut,stayDown,stepOver,leftBehind,slideToStop,squirtsOut,overTheTop,handsUp,roundTheFallen];
+ const MOMENTS=[handoffStep,goRound,onTheirBacks,atThePaint,runnerMoves,overTheLine,layOut,keepChasing,pileOn,looseBallPile,shovedOut,stayDown,stepOver,leftBehind,slideToStop,squirtsOut,overTheTop,handsUp,roundTheFallen];
  /* every hard turn in a man's path is a foot in the grass: where his line bends most, and which way */
  function plantAndGo(/** @type {Scene} */S){const AT=6,c=S.of.get(S.play?.car);for(const a of S.act){const T=a.tr;if(!T)continue;const N=T.length/4,least=a===c?.3:.42,/** @type {(i:number,d:number)=>number[]} */step=(i,d)=>[(T[(i+d)*4]-T[i*4])*30/d,(T[(i+d)*4+1]-T[i*4+1])*30/d],
    bend=(/** @type {number} */i)=>{const [x,y]=step(i,-AT),[u,w]=step(i,AT),v=Math.hypot(x,y),z=Math.hypot(u,w);return v<2.6||z<1.6?0:unwound(Math.atan2(w,u)-Math.atan2(y,x));};
@@ -39473,6 +39469,11 @@ const FVP=(()=>{
  /* he had his go: he is not there at the line to push him over it */
  function noShove(/** @type {Actor} */c,/** @type {Actor} */a,/** @type {number} */t){for(const e of a.ev.filter(e=>e.k==='shove'&&e.t0>t))c.ev=c.ev.filter(z=>!(/^(stum|held)$/.test(z.k)&&Math.abs(z.t0-e.t0-.12)<.12));a.ev=a.ev.filter(e=>!/^(shove|lean)$/.test(e.k)||e.t0<t);}
  /* nobody runs beside a carrier and watches him go: a man who gets that close and has no other part in the play lays out for his legs, and comes up with grass */
+ /* somebody is there and the line is two strides away: he leaves his feet, the ball out in front of him. From a yard or two out he goes over the top of the pile. Then he gets up, and then he celebrates */
+ function overTheLine(/** @type {Scene} */S,/** @type {LivePlay} */W){const c=S.of.get(W.car),g=W.Tgl;if(!c?.tr||W.score!==1||W.dvc||!(g<90))return;const t0=g-.3,p=on(c,t0),pile=W.I.toGoal<=3&&!W.pass;
+  if(speedAt(c,t0)<3.4||doing(c,/^(fall|catch|held|shoe)$/,t0-.25)||Math.abs(p.vx)<Math.abs(p.vy)||hash(c.key+S.P0+'gl')>(pile?.75:.6)||!S.act.some(a=>a.tm!==c.tm&&!doing(a,/^fall$/,t0-.2,t0)&&gapAt(c,a,t0)<(pile?3:2.6)))return;
+  c.ev=c.ev.filter(e=>/^(td|spike)$/.test(e.k)||e.t1<t0);for(const e of c.ev)if(/^(td|spike)$/.test(e.k))e.t0=Math.max(e.t0,t0+(e.k==='td'?1.65:2.35));
+  c.ev.push({k:'ext',t0:t0-.04,t1:t0+.85},{k:'fall',t0,d:.44,t1:t0+1.5,up:1,carry:1,over:pile?.95:.5,th:Math.atan2(p.vy,p.vx)});thud(S,t0+.5,.4,c);const N=c.tr.length/4;restHere(c.tr,N,Math.round((t0+.46)*30),Math.round((t0+1.05)*30),null);const l=Math.hypot(p.vx,p.vy);stepAside(S,[c],c.tr,Math.round((t0+.1)*30),p.vx/l,p.vy/l,{off:0,long:2.6,wide:1.5,fade:1.4},t0+2.4);}
  function layOut(/** @type {Scene} */S,/** @type {LivePlay} */W){const c=S.of.get(W.car);if(!c||(W.sack&&!W.back))return;const start=began(S,W,true),end=(S.sh9?S.sh9.t:W.Tc<90?W.Tc:W.Tgl<90?W.Tgl:0)-.55,L=[];if(!(start<60)||end-start<.5)return;
   /* on a run out of bounds nobody has to bring him down, so the nearest man can go for him too */const tackler=W.res&&W.res.oob?null:S.of.get(W.tk);
   for(const a of S.act){if(a.tm===c.tm||a===tackler||!a.tr)continue;let m=9,tm=0;
@@ -40132,7 +40133,7 @@ const FVP=(()=>{
   ['stg',(E,{sec},{o,has})=>{if(!has)return;const T=sec-E.t0,L=E.t1-E.t0,k=glide(T/.18)*(1-glide((T-(E.into?L-.2:L*.55))/(E.into?.2:L*.45)))*(1-(o.fall||0));o.stg=[k,T,E.s,E.dn];o.roll+=E.s*.2*k*Math.cos(T*9);o.clamp=0;o.stiff=null;o.held=(o.held||0)*(1-k);}],
   ['shoe',(E,{sec},{o,has})=>{/* his foot has been clipped from behind: it whips across, he throws his chest out over his feet, a hand goes to the grass, he nearly has it back, and then he has not */if(!has)return;const T=sec-E.t0,L=E.t1-E.t0,k=glide(T/.13),z=glide((T-L*.55)/(L*.45));o.stg=[k,T-.1,E.s,1];atLeast(o,'stum',.92*k*hump(T/(L*.52))+.85*z);o.roll+=E.s*(.36*Math.cos(T*7.5)*k*(1-.6*z));o.shoe=[1-glide((T-.1)/.24),E.s,z,k*glide((T-L*.3)/.18),T];o.clamp=0;o.stiff=null;o.held=0;o.sprint=0;}],
   ['bite',(E,{sec},{o})=>{/* he goes for the fake: weight on the wrong foot, arms out, a beat to get it back */if(o.fall)return;const k=Math.sin(Math.PI*Math.sqrt(prog(E,sec)));o.plant=[k*.9,-E.s];o.roll+=E.s*.34*k;atLeast(o,'stum',.35*k);}],
-  ['fall',(E,{sec,S,s},/** @type {Posing} */me)=>{const {a,o}=me,u=cl((sec-E.t0)/(E.d||(E.dive?.26:.34)),0,1);let k=E.flip?u*(1.45-.45*u):E.q9?1-Math.pow(1-u,1.9):ez(u);o.flip=E.flip||0;if(E.dive)o.dv=1;if(E.lay9)o.lay=1;
+  ['fall',(E,{sec,S,s},/** @type {Posing} */me)=>{const {a,o}=me,u=cl((sec-E.t0)/(E.d||(E.dive?.26:.34)),0,1);let k=E.flip?u*(1.45-.45*u):E.q9?1-Math.pow(1-u,1.9):ez(u);o.flip=E.flip||0;if(E.dive)o.dv=1;if(E.over)me.lift=s*E.over*Math.sin(Math.PI*cl((sec-E.t0)/.5,0,1));if(E.lay9)o.lay=1;
    if(E.lv){/* on the heap: each one lands on the men already there */rise(me,s*(.46*(E.lv-1)*k+.55*Math.sin(Math.PI*k)));o.hp=[S.Y(E.yc)+.25+E.lv*.55,k];}if(E.up)k*=1-glide((sec-E.t1+.7)/.6);o.fall=k;o.sup=E.sup||0;o.fsd=hash(a.key+'f'+E.t0)<.5?-1:1;
    if(!E.lv)o.fth=E.h9??(E.h9=landsFacing(E,a));else if(E.th!=null)o.fth=E.th;
    o.block=0;if(E.wrap)atLeast(o,'wrap',1-k*.4);if(!E.dvc)o.rk=(o.rk||0)*(1-k);o.stiff=null;if(E.cover||E.ct)o.lay=0;if(E.cover)o.clamp=1;else if(E.ct)atLeast(o,'clamp',glide((sec-E.ct+.1)/.25));}],
