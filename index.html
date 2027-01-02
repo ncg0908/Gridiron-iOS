@@ -39269,7 +39269,8 @@ const FVP=(()=>{
   const v=ix.by[k];if(v)for(let i=v.length-1;i>=0;i--){const e=v[i];if(s>=e.t0-p0&&s<=e.t1+p1)return e;}return null;},ramp=(s,a,b,/** @type {number} */i,o)=>ez(cl((s-a)/i,0,1))*(1-ez(cl((s-b+o)/o,0,1)));
  /* where a man is on his track */
  function on(a,s){const N=a.n-1,x=cl(s*30,0,N),i=Math.min(N-1,Math.floor(x)),f=x-i,T=a.tr,A=i*4,B=A+4,p=Math.max(0,i-1)*4,n=Math.min(N,i+2)*4,h=(k)=>{const p0=T[p+k],p1=T[A+k],p2=T[B+k],p3=T[n+k];return p1+.5*f*(p2-p0+f*(2*p0-5*p1+4*p2-p3+f*(3*(p1-p2)+p3-p0)));};
-  const vx=(T[n]-T[p])/((n-p)/4)*30,vy=(T[n+1]-T[p+1])/((n-p)/4)*30;return {x:h(0),y:h(1),th:T[A+2]+angd(T[A+2],T[B+2])*f,vx:s<=0?0:vx,vy:s<=0?0:vy,en:T[A+3]};}
+  /* his speed at a sample is taken over the two before it and the two after. Between samples it has to move too: one value for both pictures in between and everything that leans on it shakes */
+  const at=(/** @type {number} */j,/** @type {number} */k)=>{const a=Math.max(0,j-2),b=Math.min(N,j+2);return (T[b*4+k]-T[a*4+k])/(b-a)*30;},v=(/** @type {number} */k)=>s<=0?0:lerp(at(i,k),at(i+1,k),f);return {x:h(0),y:h(1),th:T[A+2]+angd(T[A+2],T[B+2])*f,vx:v(0),vy:v(1),en:T[A+3]};}
  const EASE={st:.2,pedal:.2,block:.15,wrap:.15,held:.12,stum:.15,shuf:.18,clamp:.15,low:.25,sprint:.25,long:.3,up:.16,give:.15,pocket:.15,press:.22,swat:.12,hit:.09,kn:.2,rk:.09};
  /** @type {Loose} */
  const live={S:null,off:[0,0,0],seg:null,ph:new Map(),ls:0};
