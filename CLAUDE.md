@@ -35,6 +35,9 @@ Styles first, then one script. Big sections start with `/* =====================
 - Going down: once his legs are taken he is on the turf in about .35 s, and only a man knocked onto his back leaves his feet. `gr.rest` then lays his legs flat. The lean of his run ends as he falls (`wl` fades with `fall`), or his chest rises again off the ground.
 - Every man who is wrapped up goes to the ground, within a second of contact. Nobody is held upright until a whistle.
 - Hit low at full speed (`W.cut9`, event `fall` with `flip`) he goes over the top of the tackler and lands on his back (`headOverHeels`).
+- Off balance (`stagger`, event `stg`): contact, a landing or a hard move can cost him his feet. His chest goes level with the grass, his back leg flies up, and either he has it back in a second or he stumbles into the next tackle (`into`).
+- Jukes: with a stride and a second to spare he gathers first (`GATHER`, `STEPS.gather`): long last stride, sinks, comes up off the outside foot, and his path slows and steps sideways with him. Without the room it is one of the short `JUKES`.
+- A kick returner gets behind the ball and runs up through the catch, with a partner in front of him.
 - A sack is one motion (`landsOn`): the rusher wraps the passer up, drives through him and lands on him, contact to turf in about .7 s. They never fall apart from each other.
 - Check movement at 25 to 60 frames a second, every frame in order, on the real live screen. Stills half a second apart hid a stance that popped upright in a tenth of a second on every snap.
 - A watched game at normal speed goes between plays like a broadcast (`fvAfter`): the play winds down where it ended (`aft` seconds: men get up, `fvHandUp`, react, stroll), then a cut to both teams at the line, then a look around (`looksAround`) before the snap. Nobody runs to his place in the picture. The next play is worked out in that time, so it may take its time (`FVS.limit`). 3x still uses the quick walk.
