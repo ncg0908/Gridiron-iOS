@@ -107,10 +107,8 @@ interface Contact { r: 't'|'c'; ty: 'wrap'|'hit'|'trip'|'gang'; T: number; /* wh
 interface OnGround { i: number; leg: number; push: number; br: number; head: number; sit: number; roll: number; /* the leg that comes over as he lands */ whip: number; /* how far his legs have come to rest */ rest: number }
 /* what a man is doing in one drawn frame. Numbers are amounts from 0 to 1 unless the name in the code says otherwise */
 type PoseAmount = 'big'|'low'|'back'|'pedal'|'long'|'sprint'|'chop'|'sr'|'sr2'|'sm'|'block'|'pb'|'sway'|'wrap'|'held'|'stum'|'rk'|'hipt'|'qb'|'shuf'|'press'|'sc'|'yw'|'dk9'|'fall'|'flip'|'mk'|'rk9'|'wl'|'toe'|'spn'|'hit'|'clamp'|'dn9'|'kn'|'pin'|'carry'|'cb'|'give'|'ga'|'pocket'|'swat'|'up'|'nod'|'stop'|'sink'|'over'|'fire'|'turn9'|'dig9'|'past'|'shv'|'ext'|'show'|'st'|'idl'|'idk'|'rip'|'swim'|'roll'|'qhi'|'tb'|'tup'|'thr'|'sky'|'dvc'|'kick'|'strip';
-/* the recorded body he has just now: how much of him it is (w), its numbers (q, see `recorded men` in index.html) and which feet are on the ground */
-interface Recorded { w: number; q: Float32Array; down: boolean[] }
 interface Pose extends Partial<Record<PoseAmount, number>> {
-  rec?: Recorded;
+  /** which way of standing about is his, 0 to 1 */ who?: number;
   v: number; ph: number; mt: number; role?: string; mode?: ''|'three'|'two'|'ready'|'qb'|'wr'; ck?: string; mood?: Mood; tt?: ThrowKind; tk?: Contact|null; gr?: OnGround|null;
   sup?: Loose; lay?: Loose; dv?: Loose; und?: Loose; has?: boolean; hasBall?: boolean; lk?: number; one?: number|null; rs?: number;
   ms?: Pair; reach?: Joint; sa?: number[]; stiff?: Joint|null; plant?: Pair; bd9?: Pair; sig?: Pair; lg9?: Pair; pt9?: Joint; mv?: { m: Keyed; t: number; s: number; k: number; pin: Loose }|null; fsd?: number; stg?: number[]; shoe?: number[]; grab?: [number, number, number, number];
@@ -122,7 +120,7 @@ type Single = 'head'|'ball'|'btip'|'hip'|'shoulder';
 type Rare = 'sr'|'sr2'|'thr'|'kick'|'strip'|'idl'|'rip'|'swim'|'cb';
 type FullPose = Omit<Pose, PoseAmount> & Record<Exclude<PoseAmount, Rare>, number> & Partial<Record<Rare, number>> & { mode: '' | 'three'|'two'|'ready'|'qb'|'wr'; mood: Mood };
 /* where every joint is */
-interface Joints extends Record<Paired, Joint[]> { head: Joint; hip: Joint; shoulder: Joint; ball: Joint|null; btip?: Joint; so: Pair; lk?: number; tk?: number[]|null; dn?: boolean; ex?: number|null; tip?: number;
+interface Joints extends Record<Paired, Joint[]> { /** which feet bear his weight, when he is on the move */ down?: boolean[]|null; head: Joint; hip: Joint; shoulder: Joint; ball: Joint|null; btip?: Joint; so: Pair; lk?: number; tk?: number[]|null; dn?: boolean; ex?: number|null; tip?: number;
   /** for the solid model, left and right: how far the fingers are closed (0 to 1), how far the wrist is cocked back, in radians */ grip?: number[]; palm?: number[];
   /** how stiff and pointed the kicking foot is, 0 to 1 */ lock?: number;
   /** how straight each index finger is held (1 is pointing), and how far the head is bent down */ point?: number[]; nod?: number }
